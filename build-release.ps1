@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$Version = '1.2.1',
+    [string]$Version = '1.2.2',
     [string]$MSBuildPath
 )
 
@@ -244,6 +244,7 @@ $manifest = @(
     'ExitAllPolicy=Per-client confirmation; current user SID/session; exact main image and signature-allowlisted proven descendants; held native identity handles; graceful close then bounded cleanup and three stable empty samples',
     'ThemeNavigation=Main header toggles between theme settings and the main workspace',
     'TargetCount=Read once from data/settings.ini at startup and save valid user changes with atomic file replacement',
+    'SettingsDiagnostics=Show local settings read/write status and open the current copy data directory',
     'UpgradePolicy=Prompt before closing exact-path running helper',
     'UpdatePolicy=Optional automatic download and verification from this repository GitHub Release; installation always requires explicit confirmation; manual browser download remains available',
     'UpdateVerification=Static Release update manifest is primary and quota-free; GitHub API digest is optional enrichment; SHA256SUMS and downloaded setup must match',

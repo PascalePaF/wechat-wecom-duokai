@@ -122,6 +122,8 @@ namespace WechatDuokai.App
             };
             Activated += (sender, args) =>
             {
+                if (_showingSettings && GeneralSettingsPanel.Visibility == Visibility.Visible)
+                    RefreshSettingsFileStatus();
                 if (ThemeManager.RefreshSystemTheme())
                 {
                     UpdateThemeButton();
@@ -493,6 +495,7 @@ namespace WechatDuokai.App
             IncreaseButton.IsEnabled = !busy;
             TargetCountBox.IsEnabled = !busy;
             DiagnosticsButton.IsEnabled = !busy;
+            OpenDataDirectoryButton.IsEnabled = !busy;
             AutoUpdateCheckBox.IsEnabled = !busy;
             AutoDownloadUpdatesCheckBox.IsEnabled = !busy && !_preparingUpdate;
             RunAtStartupCheckBox.IsEnabled = !busy;
@@ -632,6 +635,7 @@ namespace WechatDuokai.App
 
             var enabled = AutoUpdateCheckBox.IsChecked == true;
             UserPreferences.SaveAutoCheckForUpdates(enabled);
+            RefreshSettingsFileStatus();
             RefreshUpdateScheduleText();
             SetStatus(enabled
                 ? "已开启每日版本检查"
@@ -668,6 +672,7 @@ namespace WechatDuokai.App
 
             var enabled = AutoDownloadUpdatesCheckBox.IsChecked == true;
             UserPreferences.SaveAutoDownloadUpdates(enabled);
+            RefreshSettingsFileStatus();
             SetStatus(enabled
                 ? "发现新版本后会自动下载并校验 · 安装前仍需确认"
                 : "已关闭更新包自动下载", "SuccessBrush");
@@ -726,6 +731,7 @@ namespace WechatDuokai.App
             }
 
             UserPreferences.SaveStartupRegistration(enabled, enabled ? executablePath : null);
+            RefreshSettingsFileStatus();
             StartupSynchronizationWarning = null;
             StartMinimizedCheckBox.IsEnabled = !_busy && enabled;
             SetStatus(result.Message, result.Conflict ? "InfoBrush" : "SuccessBrush");
@@ -740,6 +746,7 @@ namespace WechatDuokai.App
 
             var enabled = StartMinimizedCheckBox.IsChecked == true;
             UserPreferences.SaveStartMinimizedOnAutoStart(enabled);
+            RefreshSettingsFileStatus();
             SetStatus(enabled
                 ? "开机自动启动时将最小化显示"
                 : "开机自动启动时将正常显示窗口", "SuccessBrush");
@@ -810,6 +817,7 @@ namespace WechatDuokai.App
 
             if (_showingSettings)
             {
+                if (section == SettingsSection.General) RefreshSettingsFileStatus();
                 SetStatus(showAbout
                     ? "软件介绍 · 使用说明与安全边界"
                     : showThemes ? "主题 · 即时预览，自动记住选择" : "常规设置 · 更改会自动保存在本机", "InfoBrush");
@@ -1123,6 +1131,30 @@ namespace WechatDuokai.App
                     "没有执行更新安装包。\r\n\r\n" + ex.Message +
                     "\r\n\r\n你仍可打开 GitHub 发布页手动下载并核对 SHA-256。", true);
             }
+        }
+
+        private void RefreshSettingsFileStatus()
+        {
+            SettingsFileStatusText.Text = "设置文件 · " + UserPreferences.GetSettingsFileStatus();
+        }
+
+        private void OpenDataDirectoryButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                ApplicationStorage.EnsureReady();
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = ApplicationStorage.DataDirectory,
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException ||
+                                       ex is System.ComponentModel.Win32Exception || ex is System.Security.SecurityException)
+            {
+                SetStatus("无法打开数据目录，请检查程序目录权限。", "WarningBrush");
+            }
+            RefreshSettingsFileStatus();
         }
 
         private void DiagnosticsButton_Click(object sender, RoutedEventArgs e)

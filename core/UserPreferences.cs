@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security;
+using System.Security.AccessControl;
 using System.Text;
 
 namespace WechatDuokai.Core
@@ -9,6 +11,8 @@ namespace WechatDuokai.Core
     {
         internal const string DataMarkerName = ApplicationStorage.DataMarkerName;
         internal const string DataMarkerValue = ApplicationStorage.DataMarkerValue;
+        private const string SettingsFileName = "settings.ini";
+        private const int MaximumSettingsBytes = 64 * 1024;
 
         internal static string DataDirectory
         {
@@ -16,6 +20,62 @@ namespace WechatDuokai.Core
             {
                 ApplicationStorage.EnsureReady();
                 return ApplicationStorage.DataDirectory;
+            }
+        }
+
+        public static string GetSettingsFileStatus()
+        {
+            return GetSettingsFileStatus(ApplicationStorage.DataDirectory);
+        }
+
+        internal static string GetSettingsFileStatus(string dataDirectory)
+        {
+            var path = Path.Combine(dataDirectory, SettingsFileName);
+            var exists = true;
+            try
+            {
+                LocalFileSafety.RejectReparsePoints(path);
+                if (!HasValidMarker(dataDirectory)) return "数据目录不可用";
+                try
+                {
+                    LocalFileSafety.ReadTextBounded(path, MaximumSettingsBytes);
+                }
+                catch (FileNotFoundException)
+                {
+                    exists = false;
+                }
+            }
+            catch (InvalidDataException)
+            {
+                return "文件过大 / 不可写";
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+            {
+                return "不可读 / 不可写";
+            }
+
+            var readStatus = exists ? "可读" : "尚未创建";
+            try
+            {
+                // Check staging permissions without creating settings or leaving a probe behind.
+                var probe = Path.Combine(dataDirectory, ".settings-write-" + Guid.NewGuid().ToString("N") + ".tmp");
+                LocalFileSafety.RejectReparsePoints(probe);
+                using (new FileStream(probe, FileMode.CreateNew, FileAccess.Write, FileShare.None,
+                           4096, FileOptions.DeleteOnClose))
+                {
+                    if (exists)
+                    {
+                        LocalFileSafety.RejectReparsePoints(path);
+                        // Opening the current file checks both write and replacement access.
+                        using (new FileStream(path, FileMode.Open, FileSystemRights.WriteData | FileSystemRights.Delete,
+                                   FileShare.ReadWrite | FileShare.Delete, 4096, FileOptions.None)) { }
+                    }
+                }
+                return readStatus + " / 可写";
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+            {
+                return readStatus + " / 不可写";
             }
         }
 
@@ -282,12 +342,12 @@ namespace WechatDuokai.Core
         private static Dictionary<string, string> LoadValues(string dataDirectory)
         {
             var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            var settingsPath = Path.Combine(dataDirectory, "settings.ini");
+            var settingsPath = Path.Combine(dataDirectory, SettingsFileName);
             if (!HasValidMarker(dataDirectory)) return result;
             string[] lines;
             try
             {
-                lines = LocalFileSafety.ReadLinesBounded(settingsPath, 64 * 1024);
+                lines = LocalFileSafety.ReadLinesBounded(settingsPath, MaximumSettingsBytes);
             }
             catch (FileNotFoundException)
             {
@@ -311,7 +371,7 @@ namespace WechatDuokai.Core
             LocalFileSafety.EnsureDirectory(dataDirectory);
             if (!HasValidMarker(dataDirectory))
                 LocalFileSafety.WriteTextAtomic(Path.Combine(dataDirectory, DataMarkerName), DataMarkerValue);
-            var settingsPath = Path.Combine(dataDirectory, "settings.ini");
+            var settingsPath = Path.Combine(dataDirectory, SettingsFileName);
             var lines = new List<string>();
             string target;
             if (values.TryGetValue("TargetInstanceCount", out target)) lines.Add("TargetInstanceCount=" + target);

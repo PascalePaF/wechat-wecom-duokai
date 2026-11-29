@@ -89,6 +89,7 @@ namespace WechatDuokai.Tests
                 Run("WeCom extended launch policy is temporary and reaches three instances", TestWeComExtendedLaunchPolicy);
                 Run("WeCom registry journal recovers crashes and preserves external changes", TestWeComCrashRecovery);
                 Run("Diagnostics stay inside the selected local application directory", TestLocalDiagnostics);
+                Run("Settings diagnostics detect missing, writable, read-only and locked files without changing settings", TestSettingsFileStatus);
                 Run("All persistent runtime data stays below the application directory", TestApplicationStorageLayout);
                 Run("Legacy AppData settings migrate into the application directory", TestLegacyStorageMigration);
                 Run("GitHub release metadata exposes only verified one-click update assets", TestReleaseMetadataParsing);
@@ -823,6 +824,9 @@ namespace WechatDuokai.Tests
                        window.FindName("LightThemeRadio") != null &&
                        window.FindName("DarkThemeRadio") != null &&
                         window.FindName("DiagnosticsButton") != null &&
+                        window.FindName("OpenDataDirectoryButton") is Button &&
+                        ((TextBlock)window.FindName("SettingsFileStatusText")).Text ==
+                            "设置文件 · " + UserPreferences.GetSettingsFileStatus() &&
                         window.FindName("SettingsReleaseButton") != null &&
                         window.FindName("GeneralSettingsTabButton") != null &&
                         window.FindName("AboutSettingsTabButton") != null,
@@ -1578,6 +1582,47 @@ namespace WechatDuokai.Tests
             {
                 DeleteTestDirectoryWithRetries(folder);
             }
+        }
+
+        private static void TestSettingsFileStatus()
+        {
+            var folder = Path.Combine(Path.GetTempPath(), "wechat-duokai-settings-status-" + Guid.NewGuid().ToString("N"));
+            var settings = Path.Combine(folder, "settings.ini");
+            try
+            {
+                Assert(UserPreferences.GetSettingsFileStatus(folder) == "数据目录不可用" && !Directory.Exists(folder),
+                    "Status initialized a directory instead of reporting it unavailable.");
+                Directory.CreateDirectory(folder);
+                File.WriteAllText(Path.Combine(folder, UserPreferences.DataMarkerName), UserPreferences.DataMarkerValue);
+                Assert(UserPreferences.GetSettingsFileStatus(folder) == "尚未创建 / 可写" &&
+                       Directory.GetFiles(folder).Length == 1,
+                    "Status created settings or left a write probe for a fresh copy.");
+
+                const string saved = "TargetInstanceCount=7";
+                File.WriteAllText(settings, saved);
+                var savedAt = File.GetLastWriteTimeUtc(settings);
+                Assert(UserPreferences.GetSettingsFileStatus(folder) == "可读 / 可写" &&
+                       File.GetLastWriteTimeUtc(settings) == savedAt && File.ReadAllText(settings) == saved,
+                    "Status modified settings or failed to recognize an ordinary writable file.");
+                File.SetAttributes(settings, FileAttributes.ReadOnly);
+                try
+                {
+                    Assert(UserPreferences.GetSettingsFileStatus(folder) == "可读 / 不可写",
+                        "Read-only settings were reported writable.");
+                }
+                finally { File.SetAttributes(settings, FileAttributes.Normal); }
+                using (new FileStream(settings, FileMode.Open, FileAccess.Read, FileShare.Read))
+                    Assert(UserPreferences.GetSettingsFileStatus(folder) == "可读 / 不可写",
+                        "A shared reader blocked replacement but status reported writable.");
+                using (new FileStream(settings, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                    Assert(UserPreferences.GetSettingsFileStatus(folder) == "不可读 / 不可写",
+                        "An exclusively locked file was reported accessible.");
+                File.WriteAllText(settings, new string('x', 65537));
+                Assert(UserPreferences.GetSettingsFileStatus(folder) == "文件过大 / 不可写" &&
+                       Directory.GetFiles(folder).Length == 2,
+                    "Status overlooked the settings size limit or left a write probe.");
+            }
+            finally { DeleteTestDirectoryWithRetries(folder); }
         }
 
         private static void TestLocalDiagnostics()
