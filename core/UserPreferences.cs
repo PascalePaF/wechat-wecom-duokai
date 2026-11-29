@@ -284,26 +284,18 @@ namespace WechatDuokai.Core
             var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var settingsPath = Path.Combine(dataDirectory, "settings.ini");
             if (!HasValidMarker(dataDirectory)) return result;
-            var backupPath = settingsPath + ".bak";
-            LocalFileSafety.RejectReparsePoints(settingsPath);
-            LocalFileSafety.RejectReparsePoints(backupPath);
-            if (!File.Exists(settingsPath) && !File.Exists(backupPath)) return result;
             string[] lines;
             try
             {
-                lines = LocalFileSafety.ReadLinesBounded(File.Exists(settingsPath) ? settingsPath : backupPath, 64 * 1024);
+                lines = LocalFileSafety.ReadLinesBounded(settingsPath, 64 * 1024);
             }
-            catch (IOException) when (File.Exists(backupPath))
+            catch (FileNotFoundException)
             {
-                lines = LocalFileSafety.ReadLinesBounded(backupPath, 64 * 1024);
+                return result;
             }
-            catch (InvalidDataException) when (File.Exists(backupPath))
+            catch (DirectoryNotFoundException)
             {
-                lines = LocalFileSafety.ReadLinesBounded(backupPath, 64 * 1024);
-            }
-            catch (UnauthorizedAccessException) when (File.Exists(backupPath))
-            {
-                lines = LocalFileSafety.ReadLinesBounded(backupPath, 64 * 1024);
+                return result;
             }
             foreach (var line in lines)
             {
@@ -320,10 +312,6 @@ namespace WechatDuokai.Core
             if (!HasValidMarker(dataDirectory))
                 LocalFileSafety.WriteTextAtomic(Path.Combine(dataDirectory, DataMarkerName), DataMarkerValue);
             var settingsPath = Path.Combine(dataDirectory, "settings.ini");
-            var temporaryPath = settingsPath + "." + Guid.NewGuid().ToString("N") + ".new";
-            var backupPath = settingsPath + ".bak";
-            LocalFileSafety.RejectReparsePoints(settingsPath);
-            LocalFileSafety.RejectReparsePoints(backupPath);
             var lines = new List<string>();
             string target;
             if (values.TryGetValue("TargetInstanceCount", out target)) lines.Add("TargetInstanceCount=" + target);
@@ -353,39 +341,7 @@ namespace WechatDuokai.Core
             if (values.TryGetValue("WeComExecutableBase64", out weCom)) lines.Add("WeComExecutableBase64=" + weCom);
             string qq;
             if (values.TryGetValue("QQExecutableBase64", out qq)) lines.Add("QQExecutableBase64=" + qq);
-            try
-            {
-                using (var output = new FileStream(temporaryPath, FileMode.CreateNew,
-                           FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
-                using (var writer = new StreamWriter(output, Encoding.UTF8, 1024, true))
-                {
-                    foreach (var line in lines) writer.WriteLine(line);
-                    writer.Flush();
-                    output.Flush(true);
-                }
-
-                if (File.Exists(settingsPath))
-                {
-                    LocalFileSafety.RejectReparsePoints(settingsPath);
-                    LocalFileSafety.RejectReparsePoints(backupPath);
-                    File.Replace(temporaryPath, settingsPath, backupPath, true);
-                }
-                else
-                {
-                    File.Move(temporaryPath, settingsPath);
-                }
-            }
-            finally
-            {
-                try
-                {
-                    if (File.Exists(temporaryPath)) File.Delete(temporaryPath);
-                }
-                catch (IOException)
-                {
-                    // A failed save must not discard the previous settings file.
-                }
-            }
+            LocalFileSafety.WriteTextAtomic(settingsPath, string.Join(Environment.NewLine, lines) + Environment.NewLine);
         }
 
         private static bool LoadBooleanPreference(string dataDirectory, string key,

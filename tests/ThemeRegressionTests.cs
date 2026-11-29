@@ -308,7 +308,7 @@ namespace WechatDuokai.Tests
                 var settings = Path.Combine(directory, "settings.ini");
                 File.WriteAllText(settings, new string('x', 65537));
                 File.WriteAllText(settings + ".bak", "TargetInstanceCount=4");
-                Assert(UserPreferences.LoadTargetCount(directory) == 4, "Oversized settings did not recover from a bounded backup.");
+                Assert(UserPreferences.LoadTargetCount(directory) == 2, "Oversized settings read from a stale backup.");
                 File.WriteAllText(Path.Combine(directory, UpdateCheckSchedule.StateFileName), new string('x', 65537));
                 Assert(UpdateCheckSchedule.Load(directory).ConsecutiveFailures == 0, "Oversized update state did not fail safely.");
                 foreach (var anchor in new[] { typeof(MainWindow), typeof(InstallWindow), Program.LoadCleanupWindowType() })
@@ -385,7 +385,7 @@ namespace WechatDuokai.Tests
             finally { window.Close(); Program.BootstrapWpf(typeof(MainWindow), "Light"); }
         }
 
-        internal static void HeaderThemeCycle()
+        internal static void HeaderThemeNavigation()
         {
             Program.BootstrapWpf(typeof(MainWindow), "Light");
             var window = new MainWindow();
@@ -393,28 +393,29 @@ namespace WechatDuokai.Tests
             {
                 ShowOffscreen(window);
                 typeof(MainWindow).GetMethod("SetBusy", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(window, new object[] { false });
-                var manager = typeof(MainWindow).Assembly.GetType("WechatDuokai.Presentation.ThemeManager", true);
                 var button = (Button)window.FindName("ThemeButton");
-                foreach (var expected in new[] { "Dark", "HalloweenLight", "Halloween", "Light", "Dark" })
+                var settings = (Button)window.FindName("SettingsButton");
+                var workspace = (FrameworkElement)window.FindName("WorkspaceGrid");
+                var themes = (FrameworkElement)window.FindName("ThemeSettingsPanel");
+                var light = (RadioButton)window.FindName("LightThemeRadio");
+                var dark = (RadioButton)window.FindName("DarkThemeRadio");
+                foreach (var fromSettings in new[] { false, true })
                 {
+                    if (fromSettings) settings.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     FlushLayout(window);
-                    Assert(manager.GetProperty("Current", StaticInternal).GetValue(null).ToString() == expected,
-                        "Header cycle skipped or repeated a theme: " + expected);
-                    Assert(((FrameworkElement)window.FindName("SettingsWorkspace")).Visibility == Visibility.Collapsed,
-                        "Cycling a theme navigated away from the main view.");
-                    Assert(Convert.ToString(button.ToolTip).Contains("下一主题") &&
-                           AutomationProperties.GetName(button) == "切换到下一个主题",
-                        "Theme cycle lost its accessible action or next-theme hint.");
+                    Assert(themes.IsVisible && !workspace.IsVisible && !settings.IsVisible &&
+                           AutomationProperties.GetName(button) == "关闭主题页面，回到主界面",
+                        "Header did not open themes with the same button as its only return action.");
+                    Assert(fromSettings ? dark.IsChecked == true : light.IsChecked == true,
+                        "Opening themes changed the active theme.");
+                    dark.IsChecked = true;
+                    Assert(themes.IsVisible, "Selecting a theme closed the theme page.");
+                    button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Assert(workspace.IsVisible && !themes.IsVisible && settings.IsVisible &&
+                           Equals(settings.Content, "设置") && AutomationProperties.GetName(button) == "打开主题页面",
+                        "The second header click did not restore the home page.");
                 }
-                window.SetSettingsViewVisible(true);
-                window.SetSettingsSection(MainWindow.SettingsSection.General);
-                button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                Assert(((FrameworkElement)window.FindName("GeneralSettingsPanel")).Visibility == Visibility.Visible &&
-                       ((RadioButton)window.FindName("HalloweenLightThemeRadio")).IsChecked == true,
-                    "Theme cycle changed the active settings page or left stale selection controls.");
-                var preference = manager.GetProperty("Preference", StaticInternal).GetValue(null);
-                Assert(preference.ToString() == "HalloweenLight", "A direct theme cycle must leave follow-system mode.");
             }
             finally { window.Close(); Program.BootstrapWpf(typeof(MainWindow), "Light"); }
         }

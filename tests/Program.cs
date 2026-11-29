@@ -51,7 +51,8 @@ namespace WechatDuokai.Tests
                 Run("Null application has zero instances", () =>
                     Assert(new InstanceManager().GetInstanceCount(null) == 0, "Expected zero."));
                 Run("Shared target count migrates V1.0.6 preferences and survives a restart", TestPreferenceRoundTrip);
-                Run("Settings replace atomically and recover from a saved backup", TestPreferenceBackupRecovery);
+                Run("Settings replace atomically in one file and preserve data on write failure", TestSingleSettingsFile);
+                Run("A reopened main window restores the last valid target without writing during startup", TestTargetCountWindowReopen);
                 Run("Per-user startup registration distinguishes moved and separate copies", TestWindowsStartupIntegration);
                 Run("A second launch restores the minimized control window", TestSingleInstanceActivation);
                 Run("Footer counts and settings navigation stay live and visible", TestFooterCountsAndSettings);
@@ -63,7 +64,7 @@ namespace WechatDuokai.Tests
                 Run("Seasonal artwork, native window icons and classic resources switch together", ThemeRegressionTests.SeasonalArtworkRoundTrip);
                 Run("Seasonal layouts keep decoration passive and button labels inside controls", ThemeRegressionTests.SeasonalLayoutMatrix);
                 Run("Theme choices have a dedicated responsive and accessible settings tab", ThemeRegressionTests.ThemePageNavigation);
-                Run("Header button cycles every visual theme without leaving the current view", ThemeRegressionTests.HeaderThemeCycle);
+                Run("Header theme button opens the theme page and returns to the main window", ThemeRegressionTests.HeaderThemeNavigation);
                 Run("Oversized local configuration fails safely and theme write failures are reported", ThemeRegressionTests.BoundedLocalState);
                 Run("Closing during startup recovery cannot revive timers or access disposed cancellation", ThemeRegressionTests.CloseDuringStartupRecovery);
                 Run("Renamed executables cannot impersonate an official client", TestClientExecutableValidation);
@@ -456,7 +457,7 @@ namespace WechatDuokai.Tests
             }
         }
 
-        private static void TestPreferenceBackupRecovery()
+        private static void TestSingleSettingsFile()
         {
             var root = Path.Combine(Path.GetTempPath(),
                 "wechat-duokai-settings-recovery-" + Guid.NewGuid().ToString("N"));
@@ -474,16 +475,27 @@ namespace WechatDuokai.Tests
                 }
                 var settings = Path.Combine(root, "settings.ini");
                 var backup = settings + ".bak";
-                Assert(File.Exists(settings) && File.Exists(backup) &&
-                       File.ReadAllText(backup, Encoding.UTF8).Contains("TargetInstanceCount=4"),
-                    "Saving preferences did not retain the previous complete settings file.");
-
-                File.Delete(settings);
-                Assert(UserPreferences.LoadTargetCount(root) == 4,
-                    "A missing settings file did not recover from its saved backup.");
+                Assert(Directory.GetFiles(root, "settings.ini*").SequenceEqual(new[] { settings }),
+                    "Saving preferences created an additional settings file.");
+                File.WriteAllText(backup, "TargetInstanceCount=9");
+                using (var reader = new FileStream(settings, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    try
+                    {
+                        UserPreferences.SaveTargetCount(root, 6);
+                        throw new Exception("A locked settings file was replaced.");
+                    }
+                    catch (IOException) { }
+                    Assert(UserPreferences.LoadTargetCount(root) == 4 &&
+                           !UserPreferences.LoadAutoCheckForUpdates(root),
+                        "A failed save changed the last complete settings.");
+                }
                 UserPreferences.SaveTargetCount(root, 6);
-                Assert(UserPreferences.LoadTargetCount(root) == 6 && File.Exists(settings),
-                    "Preferences could not be saved after backup recovery.");
+                Assert(UserPreferences.LoadTargetCount(root) == 6 &&
+                       !UserPreferences.LoadAutoCheckForUpdates(root) &&
+                       File.ReadAllText(backup) == "TargetInstanceCount=9" &&
+                       Directory.GetFiles(root, "settings.ini*").Length == 2,
+                    "Saving changed the old backup, lost a setting or left staging files.");
 
                 var executable = Path.Combine(root, "wechat_duokai.exe");
                 UserPreferences.SaveStartupRegistration(root, true, executable);
@@ -498,6 +510,45 @@ namespace WechatDuokai.Tests
             finally
             {
                 DeleteTestDirectoryWithRetries(root);
+            }
+        }
+
+        private static void TestTargetCountWindowReopen()
+        {
+            var settings = Path.Combine(UserPreferences.DataDirectory, "settings.ini");
+            var previous = File.Exists(settings) ? File.ReadAllBytes(settings) : null;
+            try
+            {
+                UserPreferences.SaveTargetCount(7);
+                var savedAt = File.GetLastWriteTimeUtc(settings);
+                var first = new MainWindow();
+                try
+                {
+                    var countBox = (TextBox)first.FindName("TargetCountBox");
+                    Assert(countBox.Text == "7" && File.GetLastWriteTimeUtc(settings) == savedAt,
+                        "Opening the UI changed the stored target.");
+                    ((Button)first.FindName("IncreaseButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Assert(countBox.Text == "8" && UserPreferences.LoadTargetCount() == 8,
+                        "The plus button did not save the changed target.");
+                    countBox.Text = "10";
+                    countBox.Text = "11";
+                    Assert(UserPreferences.LoadTargetCount() == 10,
+                        "A valid typed target was not saved or was overwritten by invalid input.");
+                }
+                finally { first.Close(); }
+
+                var reopened = new MainWindow();
+                try
+                {
+                    Assert(((TextBox)reopened.FindName("TargetCountBox")).Text == "10",
+                        "The reopened window did not restore the last valid target.");
+                }
+                finally { reopened.Close(); }
+            }
+            finally
+            {
+                if (previous == null) File.Delete(settings);
+                else File.WriteAllBytes(settings, previous);
             }
         }
 
@@ -891,7 +942,7 @@ namespace WechatDuokai.Tests
                     var themeButton = window.FindName("ThemeButton") as DependencyObject;
                     Assert(themeButton != null &&
                            string.Equals(AutomationProperties.GetName(themeButton), window is MainWindow
-                               ? "切换到下一个主题" : "切换日间或夜间主题", StringComparison.Ordinal),
+                               ? "打开主题页面" : "切换日间或夜间主题", StringComparison.Ordinal),
                         window.GetType().Name + " theme switch is missing.");
                     var logoName = window is MainWindow ? "BrandLogo" : "HeaderLogo";
                     var logo = window.FindName(logoName) as Image;
@@ -2427,14 +2478,16 @@ namespace WechatDuokai.Tests
             Assert(InstallerEngine.ValidateInstallDirectory(target),
                 "Upgrade test requires the verified fresh test installation.");
             var settings = Path.Combine(target, "data", "settings.ini");
-            File.WriteAllText(settings, "upgrade-preserved-settings", Encoding.UTF8);
+            const string savedSettings = "TargetInstanceCount=7\r\nAutoCheckForUpdates=False\r\n";
+            File.WriteAllText(settings, savedSettings, Encoding.UTF8);
             var core = Path.Combine(target, "WechatDuokai.Core.dll");
             File.WriteAllText(core, "old-core-payload", Encoding.UTF8);
             var upgraded = InstallerEngine.Install(false);
             Assert(InstallerEngine.ValidateInstallDirectory(upgraded.InstallDirectory) &&
                    FileVersionInfo.GetVersionInfo(core).FileVersion.StartsWith(CurrentVersion,
                        StringComparison.Ordinal) &&
-                   File.ReadAllText(settings, Encoding.UTF8) == "upgrade-preserved-settings" &&
+                   File.ReadAllText(settings, Encoding.UTF8) == savedSettings &&
+                   UserPreferences.LoadTargetCount(Path.GetDirectoryName(settings)) == 7 &&
                    !File.Exists(Path.Combine(target, InstallerEngine.PendingInstallMarkerName)),
                 "Manual upgrade did not replace the payload and preserve settings.");
             Console.WriteLine("PASS: Manual upgrade preserves settings and commits the full payload");

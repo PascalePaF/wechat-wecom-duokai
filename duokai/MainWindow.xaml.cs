@@ -33,7 +33,8 @@ namespace WechatDuokai.App
         private AppDefinition _weChat;
         private AppDefinition _weCom;
         private bool _busy;
-        private bool _updatingCount;
+        private bool _loadingTargetCount = true;
+        private int _targetCount;
         private bool _checkingUpdates;
         private bool _preparingUpdate;
         private bool _installingUpdate;
@@ -59,12 +60,9 @@ namespace WechatDuokai.App
             HeaderVersionText.Text = "V" + CurrentVersion;
             SettingsVersionText.Text = "V" + CurrentVersion;
             DataObject.AddPastingHandler(TargetCountBox, TargetCountBox_OnPaste);
-            var targetCount = UserPreferences.LoadTargetCount();
-            _updatingCount = true;
-            TargetCountBox.Text = targetCount.ToString();
-            _updatingCount = false;
-            // Canonicalize V1.0.6's two target-count keys into the single shared V1.0.7 key.
-            UserPreferences.SaveTargetCount(targetCount);
+            _targetCount = UserPreferences.LoadTargetCount();
+            TargetCountBox.Text = _targetCount.ToString();
+            _loadingTargetCount = false;
             SynchronizeSettingsControls();
             _initializingSettings = false;
             SetBusy(true);
@@ -391,10 +389,8 @@ namespace WechatDuokai.App
             SetBusy(true);
             try
             {
-                var target = GetTargetCount();
-                UserPreferences.SaveTargetCount(target);
                 var result = await _instanceManager.EnsureTargetCountAsync(
-                    application, target,
+                    application, _targetCount,
                     message => Dispatcher.Invoke(() => SetStatus(message, "InfoBrush")),
                     _lifetimeToken);
                 SetStatus(result.Message, result.Success ? "SuccessBrush" : "WarningBrush");
@@ -513,26 +509,16 @@ namespace WechatDuokai.App
             ThemeButton.IsEnabled = !busy;
         }
 
-        private int GetTargetCount()
-        {
-            int count;
-            if (!int.TryParse(TargetCountBox.Text, out count)) count = UserPreferences.LoadTargetCount();
-            return Math.Max(1, Math.Min(10, count));
-        }
-
         private void SetTargetCount(int count)
         {
             count = Math.Max(1, Math.Min(10, count));
-            _updatingCount = true;
             TargetCountBox.Text = count.ToString();
             TargetCountBox.CaretIndex = TargetCountBox.Text.Length;
-            _updatingCount = false;
-            UserPreferences.SaveTargetCount(count);
         }
 
-        private void DecreaseButton_Click(object sender, RoutedEventArgs e) { SetTargetCount(GetTargetCount() - 1); }
+        private void DecreaseButton_Click(object sender, RoutedEventArgs e) { SetTargetCount(_targetCount - 1); }
 
-        private void IncreaseButton_Click(object sender, RoutedEventArgs e) { SetTargetCount(GetTargetCount() + 1); }
+        private void IncreaseButton_Click(object sender, RoutedEventArgs e) { SetTargetCount(_targetCount + 1); }
 
         private void TargetCountBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
@@ -548,32 +534,44 @@ namespace WechatDuokai.App
         private void TargetCountBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             int count;
-            if (_updatingCount || !int.TryParse(TargetCountBox.Text, out count)) return;
-            if (count >= 1 && count <= 10) UserPreferences.SaveTargetCount(count);
+            if (_loadingTargetCount || !int.TryParse(TargetCountBox.Text, out count) ||
+                count < 1 || count > 10 || count == _targetCount) return;
+
+            _targetCount = count;
+            try
+            {
+                UserPreferences.SaveTargetCount(count);
+                CountSaveHint.Text = "●  数量会自动保存";
+            }
+            catch (Exception ex) when (ex is IOException || ex is InvalidDataException ||
+                                       ex is UnauthorizedAccessException || ex is System.Security.SecurityException)
+            {
+                CountSaveHint.Text = "●  数量保存失败";
+                SetStatus("本次窗口数已生效，保存失败。请检查 data 中的设置文件和写入权限。", "WarningBrush");
+            }
         }
 
         private void TargetCountBox_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
         {
-            SetTargetCount(GetTargetCount());
+            SetTargetCount(_targetCount);
         }
 
         private void ThemeButton_Click(object sender, RoutedEventArgs e)
         {
             if (_busy || _lifetimeToken.IsCancellationRequested) return;
-            var saved = ThemeManager.Cycle();
-            UpdateThemeButton();
-            SynchronizeThemePreferenceControls();
-            WindowChromeHelper.Apply(this);
-            SetStatus(saved ? "已切换为" + ThemeManager.DisplayName + "主题" : "主题已临时应用，但保存失败 · 请检查程序目录写入权限",
-                saved ? "SuccessBrush" : "WarningBrush");
+            SetSettingsViewVisible(!IsThemePageOpen, SettingsSection.Themes);
         }
+
+        private bool IsThemePageOpen => _showingSettings && ThemeSettingsPanel.Visibility == Visibility.Visible;
 
         private void UpdateThemeButton()
         {
             ThemeGlyph.Text = ThemeManager.IsDark ? "☾" : "☀";
             ThemeGlyph.Visibility = ThemeManager.IsHalloween ? Visibility.Collapsed : Visibility.Visible;
-            ThemeLabel.Text = ThemeManager.DisplayName;
-            ThemeButton.ToolTip = "下一主题：" + ThemeManager.NextDisplayName + "；完整选项位于设置 → 主题";
+            ThemeLabel.Text = IsThemePageOpen ? "收起主题" : ThemeManager.DisplayName;
+            var action = IsThemePageOpen ? "关闭主题页面，回到主界面" : "打开主题页面";
+            ThemeButton.ToolTip = action;
+            AutomationProperties.SetName(ThemeButton, action);
         }
 
         private void SynchronizeSettingsControls()
@@ -808,6 +806,7 @@ namespace WechatDuokai.App
             GeneralSettingsTabButton.Opacity = section == SettingsSection.General ? 1d : 0.68;
             ThemeSettingsTabButton.Opacity = showThemes ? 1d : 0.68;
             AboutSettingsTabButton.Opacity = showAbout ? 1d : 0.68;
+            UpdatePageNavigation();
 
             if (_showingSettings)
             {
@@ -817,22 +816,30 @@ namespace WechatDuokai.App
             }
         }
 
-        internal void SetSettingsViewVisible(bool visible)
+        internal void SetSettingsViewVisible(bool visible, SettingsSection section = SettingsSection.General)
         {
             _showingSettings = visible;
             WorkspaceGrid.Visibility = visible ? Visibility.Collapsed : Visibility.Visible;
             SettingsWorkspace.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
-            SettingsButton.Content = visible ? "返回" : "设置";
-            AutomationProperties.SetName(SettingsButton, visible ? "返回主界面" : "打开设置界面");
             if (visible)
             {
                 SynchronizeSettingsControls();
-                SetSettingsSection(false);
+                SetSettingsSection(section);
             }
             else
             {
+                UpdatePageNavigation();
                 SetStatus(string.Empty, "SuccessBrush");
             }
+        }
+
+        private void UpdatePageNavigation()
+        {
+            SettingsButton.Visibility = IsThemePageOpen ? Visibility.Collapsed : Visibility.Visible;
+            var settingsAction = _showingSettings ? "关闭设置，回到主界面" : "打开设置界面";
+            SettingsButton.ToolTip = settingsAction;
+            AutomationProperties.SetName(SettingsButton, settingsAction);
+            UpdateThemeButton();
         }
 
         private async void CheckUpdateButton_Click(object sender, RoutedEventArgs e)

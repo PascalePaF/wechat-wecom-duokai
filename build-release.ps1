@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$Version = '1.2.0',
+    [string]$Version = '1.2.1',
     [string]$MSBuildPath
 )
 
@@ -242,7 +242,8 @@ $manifest = @(
     'SeasonalPresentation=Embedded vector logo, in-memory active-window icon, moon/bats/webs/ghosts, gradient cards and candy traces; passive decoration with no animation timers or remote assets; classic shell icons remain stable',
     'LaunchPolicy=Explicit confirmation after install',
     'ExitAllPolicy=Per-client confirmation; current user SID/session; exact main image and signature-allowlisted proven descendants; held native identity handles; graceful close then bounded cleanup and three stable empty samples',
-    'ThemeCycle=Main header cycles Light, Dark, HalloweenLight, Halloween without navigation; follow-system remains in settings',
+    'ThemeNavigation=Main header toggles between theme settings and the main workspace',
+    'TargetCount=Read once from data/settings.ini at startup and save valid user changes with atomic file replacement',
     'UpgradePolicy=Prompt before closing exact-path running helper',
     'UpdatePolicy=Optional automatic download and verification from this repository GitHub Release; installation always requires explicit confirmation; manual browser download remains available',
     'UpdateVerification=Static Release update manifest is primary and quota-free; GitHub API digest is optional enrichment; SHA256SUMS and downloaded setup must match',
