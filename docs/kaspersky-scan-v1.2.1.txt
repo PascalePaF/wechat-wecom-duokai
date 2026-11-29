@@ -1,0 +1,85 @@
+; 公开扫描记录：本机路径已脱敏，检测结果与统计保留。
+; 产品：微窗助手 V1.2.1
+; 扫描范围：全新 Windows CI 原始产物。逐一复核 27 个文件，扫描前后 SHA-256 一致。
+; 源码提交：a977361193fe69af6f9c342b28c55fcd843da5ee
+; Windows 构建：https://github.com/PascalePaF/wechat-wecom-duokai/actions/runs/46246052628
+; 安装包 SHA-256：46ea3d198591e5a8e3c2a61333a45be92d68cb2ebeaab30492c2b0c748de8e51
+; 绿色包 SHA-256：b76a13cb1fb1a6be23375d75809963423aeae835a1844d1a5f1b9a50562f3e21
+; 清理器 SHA-256：467be5eaa1c4ddd5f331d552daa88e4e7ed74d19b9b07d71c986026abf47b477
+; 卡巴斯基病毒库时间：2026-11-28 02:36:00 (full)，以原始扫描输出时区为准。
+; 扫描结果：44 个对象正常，检测、怀疑、跳过、损坏和错误均为 0。
+; --- Settings ---
+; Action on detect:	Report only
+; Scan objects:	All objects
+; Use iChecker:	No
+; Use iSwift:	No
+; Try disinfect:	No
+; Try delete:	No
+; Try delete container:	No
+; Scan archives:	No
+; Exclude by mask:	No
+; Include by mask:	No
+; Objects to scan:
+; 	"[项目目录]\artifacts\ci-v1.2.1-46246052628\"	Enable = Yes	Recursive = Yes
+; ------------------
+2026-11-29 01:13:01	Scan_Objects$9648                          starting   1
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\.wechat-duokai-artifacts	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\release-manifest.txt	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\sbom-validation.json	ok
+2026-11-29 01:13:01	Scan_Objects$9648                          running    10
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\SHA256SUMS.txt	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\wechat-duokai-v1.2.1-one-click-update-validation-report.md	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\update-manifest.json	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\wechat-duokai-v1.2.1-security-audit.txt	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\wechat-duokai-v1.2.1-ui-regression-matrix.md	ok
+2026-11-29 01:13:01 	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1.zip	archive	ZIP
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1.zip//.wechat-duokai-portable	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1\.wechat-duokai-portable	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1\LICENSE.txt	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1.zip//LICENSE.txt	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1\README.md	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1.zip//README.md	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\installer\wechat_duokai-cleanup-v1.2.1.exe	ok
+2026-11-29 01:13:01 	[项目目录]\artifacts\ci-v1.2.1-46246052628\installer\wechat_duokai-setup-v1.2.1.exe	archive	dotNetResources
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1.zip//SECURITY-AUDIT.md	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1\SECURITY-AUDIT.md	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\installer\wechat_duokai-setup-v1.2.1.exe//data0005.res	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1\wechat_duokai-cleanup-v1.2.1.exe	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1\WechatDuokai.Core.dll	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1.zip//wechat_duokai-cleanup-v1.2.1.exe	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1\wechat_duokai.exe.config	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1\一键更新安全验证报告.md	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1\使用说明.txt	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1\全项目自查报告.md	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1\wechat_duokai.exe	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\installer\wechat_duokai-setup-v1.2.1.exe//data0006.res	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1\安全说明-旧版EXE硬编码路径报告.txt	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1\完整安全审计与卡巴斯基告警调查报告.txt	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1\版本说明.md	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1.zip//wechat_duokai.exe	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\_manifest\spdx_2.2\manifest.spdx.json.sha256	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\_manifest\spdx_2.2\manifest.spdx.json	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1.zip//wechat_duokai.exe.config	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\installer\wechat_duokai-setup-v1.2.1.exe//data0008.res	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\installer\wechat_duokai-setup-v1.2.1.exe	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1.zip//WechatDuokai.Core.dll	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1.zip//一键更新安全验证报告.md	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1.zip//使用说明.txt	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1.zip//全项目自查报告.md	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1.zip//安全说明-旧版EXE硬编码路径报告.txt	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1.zip//完整安全审计与卡巴斯基告警调查报告.txt	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1.zip//版本说明.md	ok
+2026-11-29 01:13:01	[项目目录]\artifacts\ci-v1.2.1-46246052628\portable\wechat_duokai-portable-v1.2.1.zip	ok
+2026-11-29 01:13:01	Scan_Objects$9648                          completed
+;  --- Statistics ---
+; Time Start:	2026-11-29 01:13:01
+; Time Finish:	2026-11-29 01:13:01
+; Processed objects:	44
+; Total OK:	44
+; Total detected:	0
+; Suspicions:	0
+; Total skipped:	0
+; Password protected:	0
+; Corrupted:	0
+; Errors:	0
+;  ------------------
