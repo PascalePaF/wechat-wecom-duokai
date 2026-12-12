@@ -171,7 +171,7 @@ namespace WechatDuokai.Tests
                                        ReferenceEquals(resources["WindowCanvasBrush"], resources["WindowBackgroundBrush"]) &&
                                        ReferenceEquals(resources["CardBorderBrush"], resources["BorderBrush"]) &&
                                        ((Thickness)resources["SeasonalCardThickness"]).Left == 1 &&
-                                       (double)resources["ProductLogoSize"] == 58,
+                                       (double)resources["ProductLogoSize"] == 42,
                                     "Leaving Halloween did not restore the original product identity and materials.");
                             }
                             CheckNativeIcon(window, holiday);
@@ -359,16 +359,17 @@ namespace WechatDuokai.Tests
                     window.UpdateLayout();
                     var panel = (FrameworkElement)window.FindName("ThemeSettingsPanel");
                     var panelBounds = new Rect(new Point(), panel.RenderSize);
-                    foreach (var name in new[] { "SystemThemeRadio", "LightThemeRadio", "DarkThemeRadio", "HalloweenLightThemeRadio", "HalloweenThemeRadio" })
+                    var follow = (CheckBox)window.FindName("FollowSystemSwitch");
+                    Assert(follow.IsVisible && follow.ActualWidth >= 140, "System theme switch is missing.");
+                    foreach (var name in new[] { "LightThemeRadio", "DarkThemeRadio", "HalloweenLightThemeRadio", "HalloweenThemeRadio" })
                     {
                         var radio = (RadioButton)window.FindName(name);
                         Assert(AutomationProperties.GetName(radio).Length > 0 &&
-                               (name == "SystemThemeRadio" ? radio.ActualHeight >= 18 && radio.ActualWidth >= 140 :
-                                   radio.ActualHeight >= 68 && radio.ActualWidth >= 300),
+                               radio.ActualHeight >= 135 && radio.ActualWidth >= 160,
                             "Theme choice is not accessible or is clipped at a supported size: " + name +
                             " " + radio.ActualWidth + "x" + radio.ActualHeight);
                         var bounds = radio.TransformToAncestor(panel).TransformBounds(new Rect(radio.RenderSize));
-                        Assert(panelBounds.Contains(bounds), "Theme preview escaped its settings panel.");
+                        Assert(panelBounds.Contains(bounds), "Theme preview escaped its settings panel: " + name + " " + bounds + " of " + panelBounds);
                     }
                 }
                 window.SetSettingsSection(MainWindow.SettingsSection.General);
@@ -383,6 +384,67 @@ namespace WechatDuokai.Tests
                     "; button=" + launch.Foreground + "; content=" + launch.Content);
             }
             finally { window.Close(); Program.BootstrapWpf(typeof(MainWindow), "Light"); }
+        }
+
+        internal static void ReadyToInstallLayouts()
+        {
+            foreach (var theme in new[] { "Light", "Dark", "HalloweenLight", "Halloween" })
+            {
+                Program.BootstrapWpf(typeof(MainWindow), theme);
+                var main = new MainWindow();
+                try
+                {
+                    ShowOffscreen(main);
+                    main.SetSettingsViewVisible(true);
+                    main.UpdateNowButton.Content = "立即安装";
+                    main.UpdateNowButton.Visibility = Visibility.Visible;
+                    main.UpdateProgressBar.Visibility = Visibility.Visible;
+                    main.UpdateProgressBar.Value = 100;
+                    FlushLayout(main);
+                    CheckButtonBounds(main);
+                    CheckRenderedButtonLabels(main);
+                    var bounds = new Rect(main.GeneralSettingsPanel.RenderSize);
+                    foreach (FrameworkElement control in new FrameworkElement[] {
+                        main.SettingsReleaseButton, main.CheckUpdateButton, main.UpdateNowButton, main.UpdateProgressBar })
+                    {
+                        var visual = control.TransformToAncestor(main.GeneralSettingsPanel).TransformBounds(new Rect(control.RenderSize));
+                        Assert(control.IsVisible && visual.Width > 0 && bounds.Contains(visual),
+                            "An update action was clipped at minimum size: " + control.Name + " " + visual + " of " + bounds);
+                    }
+                    main.SetSettingsViewVisible(false);
+                    main.PresentCounts(new ClientReading(0), new ClientReading(1), new ClientReading(0, 2));
+                    FlushLayout(main);
+                    CheckButtonBounds(main);
+                    foreach (var control in new[] { main.QQSelectButton, main.WeChatSelectButton, main.WeComSelectButton })
+                    {
+                        Assert(VisualTreeHelper.GetChildrenCount(control) > 0 &&
+                               AutomationProperties.GetName(control).Contains("程序位置"),
+                            "A location action is missing its rendered or accessible content.");
+                    }
+                }
+                finally { main.Close(); }
+
+                Program.BootstrapWpf(typeof(InstallWindow), theme);
+                var setup = new InstallWindow();
+                try
+                {
+                    setup.Width = setup.MinWidth;
+                    setup.Height = setup.MinHeight;
+                    ShowOffscreen(setup);
+                    CheckButtonBounds(setup);
+                    typeof(InstallWindow).GetMethod("EnterCompletedState", BindingFlags.Instance | BindingFlags.NonPublic)
+                        .Invoke(setup, null);
+                    FlushLayout(setup);
+                    var panel = (FrameworkElement)setup.FindName("CompletionPanel");
+                    var label = (FrameworkElement)setup.FindName("CompletionSubtitle");
+                    var rect = label.TransformToAncestor(panel).TransformBounds(new Rect(label.RenderSize));
+                    Assert(panel.IsVisible && rect.Height > 0 && new Rect(panel.RenderSize).Contains(rect),
+                        "The install completion message was clipped: " + theme);
+                    CheckButtonBounds(setup);
+                }
+                finally { setup.Close(); }
+            }
+            Program.BootstrapWpf(typeof(MainWindow), "Light");
         }
 
         internal static void HeaderThemeNavigation()
@@ -404,16 +466,16 @@ namespace WechatDuokai.Tests
                     if (fromSettings) settings.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     FlushLayout(window);
-                    Assert(themes.IsVisible && !workspace.IsVisible && !settings.IsVisible &&
+                    Assert(themes.IsVisible && !workspace.IsVisible && settings.IsVisible &&
                            AutomationProperties.GetName(button) == "关闭主题页面，回到主界面",
-                        "Header did not open themes with the same button as its only return action.");
+                        "Header did not open themes with a working return action.");
                     Assert(fromSettings ? dark.IsChecked == true : light.IsChecked == true,
                         "Opening themes changed the active theme.");
                     dark.IsChecked = true;
                     Assert(themes.IsVisible, "Selecting a theme closed the theme page.");
                     button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     Assert(workspace.IsVisible && !themes.IsVisible && settings.IsVisible &&
-                           Equals(settings.Content, "设置") && AutomationProperties.GetName(button) == "打开主题页面",
+                           AutomationProperties.GetName(settings) == "打开设置界面" && AutomationProperties.GetName(button) == "打开主题页面",
                         "The second header click did not restore the home page.");
                 }
             }

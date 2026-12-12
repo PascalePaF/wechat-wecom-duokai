@@ -62,7 +62,10 @@ namespace WechatDuokai.Tests
                 Run("Per-user startup registration distinguishes moved and separate copies", TestWindowsStartupIntegration);
                 Run("A second launch restores the minimized control window", TestSingleInstanceActivation);
                 Run("Footer counts and settings navigation stay live and visible", TestFooterCountsAndSettings);
+                Run("Split list computes deficits, preserves over-target windows and keeps background exit", TestSplitList);
+                Run("Footer switches views and status expiry preserves errors", TestStatusFeedback);
                 Run("QQ launches through its official executable and counts independent roots", TestQQDirectLaunch);
+                Run("All themes fit ready-to-install actions and manual completion at minimum size", ThemeRegressionTests.ReadyToInstallLayouts);
                 Run("Shared dialogs and pickers use the active theme", TestSharedDialogTheme);
                 Run("Dark theme uses a restrained palette and theme-aware icon surfaces", TestDarkThemeComfortPalette);
                 Run("Halloween preferences and installer theme arguments survive a round trip", ThemeRegressionTests.SharedThemeRoundTrip);
@@ -248,9 +251,8 @@ namespace WechatDuokai.Tests
                         "安装时检测到微窗助手正在运行。确认关闭后继续安装，新版本会保留已有设置。", true, true, "关闭并继续");
                     break;
                 case "exit-confirm":
-                    window = CreateThemedDialog("退出全部微信窗口",
-                        "退出全部 3 个微信实例并关闭后台？请先保存未发送的内容。",
-                        true, true, "确认退出");
+                    window = CreateThemedDialog("退出全部微信窗口？",
+                        "将关闭 3 个微信窗口和相关后台进程。", true, true, "全部退出");
                     break;
                 case "exit-result":
                     window = CreateThemedDialog("退出结果", ClientShutdownWorkflow.FormatResult("微信",
@@ -290,6 +292,10 @@ namespace WechatDuokai.Tests
                     }
                     if (showMainThemes) ((MainWindow)window).SetSettingsSection(MainWindow.SettingsSection.Themes);
                 }
+                window.ShowInTaskbar = false;
+                window.WindowStartupLocation = WindowStartupLocation.Manual;
+                window.Left = -10000;
+                window.Top = -10000;
                 window.Show();
                 window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
                 Thread.Sleep(250);
@@ -330,17 +336,15 @@ namespace WechatDuokai.Tests
             };
             if (window is MainWindow)
             {
-                setText("QQPath", @"C:\Apps\Tencent\QQ\QQ.exe");
-                setText("WeChatPath", @"C:\Apps\Tencent\Weixin\Weixin.exe");
-                setText("WeComPath", @"C:\Apps\Tencent\WXWork\WXWork.exe");
-                setText("QQStatus", "当前运行 1 个实例");
-                setText("WeChatStatus", "当前运行 2 个实例");
-                setText("WeComStatus", "已验证官方客户端");
-                ((Button)window.FindName("QQExitButton")).IsEnabled = true;
-                ((Button)window.FindName("WeChatExitButton")).IsEnabled = true;
-                ((Button)window.FindName("WeComExitButton")).IsEnabled = false;
-                ((TextBlock)window.FindName("QQStatus")).SetResourceReference(TextBlock.ForegroundProperty, "SuccessBrush");
-                setText("FooterQQCount", "1"); setText("FooterWeChatCount", "2"); setText("FooterWeComCount", "0");
+                var main = (MainWindow)window;
+                SetPrivateField(main, "_loadingTargetCount", true);
+                setText("TargetCountBox", "3");
+                SetPrivateField(main, "_targetCount", 3);
+                SetPrivateField(main, "_loadingTargetCount", false);
+                InvokePrivate(main, "SetBusy", false);
+                main.PresentCounts(new ClientReading(2), new ClientReading(3), new ClientReading(0));
+                foreach (var button in new[] { main.QQButton, main.WeChatButton, main.WeComButton })
+                    button.BeginAnimation(UIElement.OpacityProperty, null);
                 setText("FooterStatus", string.Empty);
                 setText("UpdateScheduleText", "自动检查已关闭");
                 setText("UpdateStatusText", "可手动检查更新");
@@ -498,11 +502,12 @@ namespace WechatDuokai.Tests
                         "A failed save changed the last complete settings.");
                 }
                 UserPreferences.SaveTargetCount(root, 6);
-                Assert(UserPreferences.LoadTargetCount(root) == 6 &&
-                       !UserPreferences.LoadAutoCheckForUpdates(root) &&
-                       File.ReadAllText(backup) == "TargetInstanceCount=9" &&
-                       Directory.GetFiles(root, "settings.ini*").Length == 2,
-                    "Saving changed the old backup, lost a setting or left staging files.");
+                Assert(UserPreferences.LoadTargetCount(root) == 6, "Retried count was not read from the current file.");
+                Assert(!UserPreferences.LoadAutoCheckForUpdates(root), "Retried save changed the update preference.");
+                Assert(File.ReadAllText(backup) == "TargetInstanceCount=9", "Retried save changed the old backup.");
+                var written = Directory.GetFiles(root, "settings.ini*");
+                Assert(written.Length == 2 && written.Contains(settings) && written.Contains(backup),
+                    "Unexpected settings entries after save: " + string.Join(", ", written.Select(Path.GetFileName)));
 
                 var executable = Path.Combine(root, "wechat_duokai.exe");
                 UserPreferences.SaveStartupRegistration(root, true, executable);
@@ -826,7 +831,7 @@ namespace WechatDuokai.Tests
                        window.FindName("CheckUpdateButton") != null &&
                        window.FindName("UpdateNowButton") != null &&
                        window.FindName("UpdateProgressBar") != null &&
-                       window.FindName("SystemThemeRadio") != null &&
+                       window.FindName("FollowSystemSwitch") != null &&
                        window.FindName("LightThemeRadio") != null &&
                        window.FindName("DarkThemeRadio") != null &&
                         window.FindName("DiagnosticsButton") != null &&
@@ -925,11 +930,85 @@ namespace WechatDuokai.Tests
             field.SetValue(target, value);
         }
 
-        private static void InvokePrivate(object target, string name)
+        private static void InvokePrivate(object target, string name, params object[] arguments)
         {
             var method = target.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic);
             Assert(method != null, "Missing test method: " + name);
-            method.Invoke(target, null);
+            method.Invoke(target, arguments);
+        }
+
+        private static void TestSplitList()
+        {
+            var settings = Path.Combine(UserPreferences.DataDirectory, "settings.ini");
+            var before = File.Exists(settings) ? File.ReadAllBytes(settings) : null;
+            var window = new MainWindow();
+            try
+            {
+                InvokePrivate(window, "SetBusy", false);
+                var qq = (Button)window.FindName("QQButton");
+                var wx = (Button)window.FindName("WeChatButton");
+                var work = (Button)window.FindName("WeComButton");
+                var exit = (Button)window.FindName("WeComExitButton");
+                var target = (TextBox)window.FindName("TargetCountBox");
+                target.Text = "3";
+                window.PresentCounts(new ClientReading(2), new ClientReading(3), new ClientReading(0));
+                Assert(qq.IsEnabled && Equals(qq.Content, "补开 1 个") && !wx.IsEnabled &&
+                       Equals(wx.Content, "已达目标") && work.IsEnabled && Equals(work.Content, "启动 3 个"),
+                    "All three launch states must be derived from the same target.");
+                Assert(exit.Visibility == Visibility.Hidden && !exit.IsEnabled, "An idle client retained an exit action.");
+                target.Text = "1";
+                Assert(!wx.IsEnabled && Equals(wx.Content, "无需补开") &&
+                       !((Button)window.FindName("DecreaseButton")).IsEnabled &&
+                       ((TextBlock)window.FindName("FooterTotal")).Text == "5",
+                    "Lowering the target must not reduce the displayed running count.");
+                target.Text = "10";
+                Assert(Equals(work.Content, "启动 10 个") && Equals(qq.Content, "补开 8 个") &&
+                       !((Button)window.FindName("IncreaseButton")).IsEnabled, "Target changes must update immediately.");
+                window.PresentCounts(default, new ClientReading(-1), new ClientReading(0, 2));
+                Assert(!qq.IsEnabled && !wx.IsEnabled && exit.IsEnabled && exit.Visibility == Visibility.Visible &&
+                       ((TextBlock)window.FindName("WeComStatus")).Text.Contains("后台") &&
+                       ((TextBlock)window.FindName("FooterTotal")).Text == "—",
+                    "Missing clients, failed inspection and background-only clients must remain distinct.");
+                SetPrivateField(window, "_activeKind", AppKind.WeCom);
+                SetPrivateField(window, "_operation", "启动中…");
+                InvokePrivate(window, "SetBusy", true);
+                Assert(!work.IsEnabled && !exit.IsEnabled && Equals(work.Content, "启动中…"),
+                    "The active row did not preserve its busy state.");
+                InvokePrivate(window, "SetBusy", false);
+                Assert(work.IsEnabled && Equals(work.Content, "启动 10 个"), "The action was not restored.");
+            }
+            finally
+            {
+                window.Close();
+                if (before == null) File.Delete(settings); else File.WriteAllBytes(settings, before);
+            }
+        }
+
+        private static void TestStatusFeedback()
+        {
+            var window = new MainWindow();
+            try
+            {
+                var counter = (Button)window.FindName("CounterButton");
+                var parts = (FrameworkElement)window.FindName("FooterCountsPanel");
+                var total = (TextBlock)window.FindName("FooterTotal");
+                window.PresentCounts(new ClientReading(2), new ClientReading(3), new ClientReading(0));
+                Assert(total.Text == "5" && parts.Visibility == Visibility.Collapsed, "Total is not the default.");
+                counter.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert(parts.Visibility == Visibility.Visible && AutomationProperties.GetName(counter).Contains("微信 3 个"),
+                    "Breakdown unavailable to screen readers.");
+                window.PresentCounts(new ClientReading(0), new ClientReading(3), new ClientReading(0));
+                counter.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert(total.Text == "3" && parts.Visibility == Visibility.Collapsed, "Stale total on toggle.");
+                var timer = (DispatcherTimer)typeof(MainWindow).GetField("_statusTimer",
+                    BindingFlags.Instance | BindingFlags.NonPublic).GetValue(window);
+                InvokePrivate(window, "SetStatus", "已完成", "SuccessBrush");
+                Assert(timer.IsEnabled && timer.Interval.TotalSeconds == 4, "Success expiry missing.");
+                InvokePrivate(window, "SetStatus", "未保存", "WarningBrush");
+                Assert(!timer.IsEnabled && ((TextBlock)window.FindName("FooterStatus")).Text == "未保存",
+                    "A stale success timeout would clear a new alert.");
+            }
+            finally { window.Close(); }
         }
 
         private static void TestNativeWindowChrome()
@@ -1088,7 +1167,6 @@ namespace WechatDuokai.Tests
                 var applicationsPanel = (FrameworkElement)window.FindName("ApplicationsPanel");
                 var applicationsLayout = (Grid)window.FindName("ApplicationsLayout");
                 var countLayout = (Grid)window.FindName("CountLayout");
-                var applicationHeader = (FrameworkElement)window.FindName("ApplicationSectionHeader");
                 var countHeader = (FrameworkElement)window.FindName("CountSectionHeader");
                 var countScope = (TextBlock)window.FindName("CountScopeText");
                 var countSaveHint = (TextBlock)window.FindName("CountSaveHint");
@@ -1121,9 +1199,8 @@ namespace WechatDuokai.Tests
                     Assert(Math.Abs(applicationsOrigin.Y - countOrigin.Y) < 0.1 &&
                            Math.Abs(applicationsPanel.ActualHeight - panel.ActualHeight) < 0.1,
                         "The two main cards are not aligned at " + size.Width + "x" + size.Height + ".");
-                    var applicationHeaderOrigin = applicationHeader.TranslatePoint(new Point(0, 0), workspace);
                     var countHeaderOrigin = countHeader.TranslatePoint(new Point(0, 0), workspace);
-                    Assert(applicationHeaderOrigin.Y >= 0 && countHeaderOrigin.Y >= 0 &&
+                    Assert(countHeaderOrigin.Y >= 0 &&
                            countHeaderOrigin.Y < panel.ActualHeight,
                         "A main card title was placed outside its panel.");
                     Assert(qqCard.ActualHeight >= 64d && weChatCard.ActualHeight >= 64d &&
@@ -1138,25 +1215,27 @@ namespace WechatDuokai.Tests
 
                 Assert(Grid.GetRow(panel) == 0 && Grid.GetColumn(panel) == 2 && Grid.GetColumnSpan(panel) == 1,
                     "The count panel must stay on the right at every supported size.");
-                Assert(applicationsLayout.RowDefinitions.Count == 6 &&
-                       Grid.GetRow(qqCard) == 1 && Grid.GetRow(weChatCard) == 3 &&
-                       Grid.GetRow(weComCard) == 5,
-                    "The application card must keep QQ, WeChat and WeCom in order.");
-                Assert(countLayout.RowDefinitions.Count == 5 &&
-                       countLayout.VerticalAlignment == VerticalAlignment.Center &&
-                       countLayout.RowDefinitions[0].Height.IsAuto &&
-                       countLayout.RowDefinitions[1].Height.GridUnitType == GridUnitType.Pixel &&
-                       Math.Abs(countLayout.RowDefinitions[1].Height.Value - 18d) < 0.01 &&
-                       countLayout.RowDefinitions[2].Height.GridUnitType == GridUnitType.Pixel &&
-                       Math.Abs(countLayout.RowDefinitions[2].Height.Value - 76d) < 0.01 &&
-                       countLayout.RowDefinitions[3].Height.GridUnitType == GridUnitType.Pixel &&
-                       Math.Abs(countLayout.RowDefinitions[3].Height.Value - 12d) < 0.01 &&
-                       countLayout.RowDefinitions[4].Height.IsAuto,
-                    "The count card must preserve the centered five-track V1.0.10 layout.");
-                Assert(countScope.Text == "QQ、微信与企微共用" &&
-                       countSaveHint.Text == "●  数量会自动保存" &&
-                       Math.Abs(countSaveHint.FontSize - 11d) < 0.01,
-                    "The V1.0.10 count-card labels were not restored exactly.");
+                Assert(applicationsLayout.RowDefinitions.Count == 5 &&
+                       Grid.GetRow(qqCard) == 0 && Grid.GetRow(weChatCard) == 2 && Grid.GetRow(weComCard) == 4,
+                    "The split list must keep QQ, WeChat and WeCom in order with dividers.");
+                Assert(countLayout.RowDefinitions.Count == 5 && countLayout.VerticalAlignment == VerticalAlignment.Center &&
+                       countLayout.RowDefinitions[2].Height.Value >= 76 &&
+                       ((TextBox)window.FindName("TargetCountBox")).FontSize >= 50,
+                    "The target stepper must be centered with space for two digits.");
+                Assert(countScope.Text == "三个应用共用" && countSaveHint.Text.Contains("已自动保存") &&
+                       countSaveHint.FontSize >= 13, "The shared target and saved state must be legible.");
+                Assert(window.FindName("HeaderVersionText") == null && window.FindName("ApplicationSectionHeader") == null,
+                    "The split view must omit redundant title elements.");
+                foreach (var id in new[] { "QQ", "WeChat", "WeCom" })
+                {
+                    Assert(window.FindName(id + "Path") == null && window.FindName(id + "SelectButton") is Button,
+                        "Client paths must be accessible only through the location action.");
+                    var action = (Button)window.FindName(id + "Button");
+                    var anchor = (Button)window.FindName("QQButton");
+                    Assert(Math.Abs(action.TranslatePoint(new Point(), workspace).X -
+                                    anchor.TranslatePoint(new Point(), workspace).X) < 0.5,
+                        "All launch actions must stay in the same column.");
+                }
                 Assert(ReferenceEquals(VisualTreeHelper.GetParent(workspace), scaledRoot),
                     "The workspace must be placed directly in the scaled root without an outer ScrollViewer.");
                 var ultraWideScale = MainWindow.CalculateInterfaceScale(3440d, 1392d);

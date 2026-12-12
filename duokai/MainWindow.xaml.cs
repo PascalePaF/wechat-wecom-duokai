@@ -33,6 +33,10 @@ namespace WechatDuokai.App
         private AppDefinition _weChat;
         private AppDefinition _weCom;
         private bool _busy;
+        private readonly ClientRow[] _rows;
+        private AppKind? _activeKind;
+        private string _operation;
+        private readonly DispatcherTimer _statusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
         private AppDefinition _pendingExit;
         private bool _recheckingExit;
         private bool _loadingTargetCount = true;
@@ -62,8 +66,18 @@ namespace WechatDuokai.App
             _updateChecker = updateChecker ?? throw new ArgumentNullException(nameof(updateChecker));
             InitializeComponent();
             UpdateThemeButton();
-            Title = ProductIdentity.Name + " V" + CurrentVersion;
-            HeaderVersionText.Text = "V" + CurrentVersion;
+            Title = ProductIdentity.Name;
+            _rows = new[]
+            {
+                new ClientRow(AppKind.QQ, "QQ", QQStatus, QQDot, QQButton, QQExitButton),
+                new ClientRow(AppKind.WeChat, "微信", WeChatStatus, WeChatDot, WeChatButton, WeChatExitButton),
+                new ClientRow(AppKind.WeCom, "企业微信", WeComStatus, WeComDot, WeComButton, WeComExitButton)
+            };
+            _statusTimer.Tick += (sender, args) =>
+            {
+                _statusTimer.Stop();
+                FooterStatus.Text = string.Empty;
+            };
             SettingsVersionText.Text = "V" + CurrentVersion;
             DataObject.AddPastingHandler(TargetCountBox, TargetCountBox_OnPaste);
             SynchronizeSettingsControls();
@@ -141,6 +155,7 @@ namespace WechatDuokai.App
             };
             Closed += (sender, args) =>
             {
+                _statusTimer.Stop();
                 _refreshTimer.Stop();
                 _automaticUpdateTimer.Stop();
                 _lifetime.Cancel();
@@ -204,16 +219,6 @@ namespace WechatDuokai.App
             _qq = ApplicationLocator.FindQQ(UserPreferences.LoadCustomClientPath(AppKind.QQ));
             _weChat = ApplicationLocator.FindWeChat(UserPreferences.LoadCustomClientPath(AppKind.WeChat));
             _weCom = ApplicationLocator.FindWeCom(UserPreferences.LoadCustomClientPath(AppKind.WeCom));
-            QQPath.Text = DescribePath(_qq);
-            WeChatPath.Text = DescribePath(_weChat);
-            WeComPath.Text = DescribePath(_weCom);
-        }
-
-        private static string DescribePath(AppDefinition application)
-        {
-            return application != null && application.IsAvailable
-                ? application.ExecutablePath
-                : "未找到客户端 · 点击 … 手动选择";
         }
 
         private AppDefinition ClientFor(AppKind kind)
@@ -238,70 +243,76 @@ namespace WechatDuokai.App
             }
         }
 
-        private void RefreshClientStatus()
+        private ClientReading ReadClient(AppDefinition application)
         {
-            var qqCount = GetCurrentCount(_qq);
-            var weChatCount = GetCurrentCount(_weChat);
-            var weComCount = GetCurrentCount(_weCom);
-            UpdateFooterCounts(qqCount, weChatCount, weComCount);
-            if (_busy) return;
-            UpdateClientStatus(_qq, QQStatus, QQButton, QQExitButton, qqCount);
-            UpdateClientStatus(_weChat, WeChatStatus, WeChatButton, WeChatExitButton, weChatCount);
-            UpdateClientStatus(_weCom, WeComStatus, WeComButton, WeComExitButton, weComCount);
-        }
-
-        private void UpdateFooterCounts(int qqCount, int weChatCount, int weComCount)
-        {
-            FooterQQCount.Text = qqCount.ToString();
-            FooterWeChatCount.Text = weChatCount.ToString();
-            FooterWeComCount.Text = weComCount.ToString();
-            AutomationProperties.SetName(FooterQQCountLine,
-                $"当前 QQ 窗口 {qqCount} 个");
-            AutomationProperties.SetName(FooterWeChatCountLine,
-                $"当前微信窗口 {weChatCount} 个");
-            AutomationProperties.SetName(FooterWeComCountLine,
-                $"当前企业微信窗口 {weComCount} 个");
-        }
-
-        private int GetCurrentCount(AppDefinition application)
-        {
-            if (application == null || !application.IsAvailable)
-            {
-                return 0;
-            }
-
+            if (application == null || !application.IsAvailable) return default;
             try
             {
-                return _instanceManager.GetInstanceCount(application);
+                var count = _instanceManager.GetInstanceCount(application);
+                return new ClientReading(count, count == 0 ? _instanceManager.GetKnownBackgroundProcessCount(application) : 0);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                return 0;
+                Debug.WriteLine(ex.GetType().Name);
+                return new ClientReading(-1);
             }
         }
 
-        private void UpdateClientStatus(AppDefinition application, TextBlock status, Button button,
-            Button exitButton, int count)
-        {
-            if (application == null || !application.IsAvailable)
-            {
-                status.Text = "当前未检测到";
-                status.SetResourceReference(ForegroundProperty, "WarningBrush");
-                button.IsEnabled = false;
-                exitButton.IsEnabled = false;
-                return;
-            }
+        private void RefreshClientStatus() =>
+            PresentCounts(ReadClient(_qq), ReadClient(_weChat), ReadClient(_weCom));
 
-            status.Text = count > 0 ? $"当前运行 {count} 个实例" : "已验证官方客户端";
-            status.SetResourceReference(ForegroundProperty, count > 0 ? "SuccessBrush" : "TextSecondaryBrush");
-            button.IsEnabled = !_busy && !_loadingTargetCount;
-            var backgroundCount = count == 0 ? _instanceManager.GetKnownBackgroundProcessCount(application) : 0;
-            if (count == 0 && backgroundCount > 0)
-            {
-                status.Text = $"后台运行 {backgroundCount} 个进程";
-                status.SetResourceReference(ForegroundProperty, "WarningBrush");
-            }
-            exitButton.IsEnabled = !_busy && (count > 0 || backgroundCount > 0);
+        internal void PresentCounts(ClientReading qq, ClientReading weChat, ClientReading weCom)
+        {
+            _rows[0].SetReading(qq);
+            _rows[1].SetReading(weChat);
+            _rows[2].SetReading(weCom);
+            RefreshActions();
+
+            SetCounter(FooterQQCount, qq.CountText);
+            SetCounter(FooterWeChatCount, weChat.CountText);
+            SetCounter(FooterWeComCount, weCom.CountText);
+            SetCounter(FooterTotal, qq.Unknown || weChat.Unknown || weCom.Unknown
+                ? "—" : (qq.Windows + weChat.Windows + weCom.Windows).ToString());
+            AutomationProperties.SetName(FooterQQCountLine, $"当前 QQ 窗口 {qq.CountText} 个");
+            AutomationProperties.SetName(FooterWeChatCountLine, $"当前微信窗口 {weChat.CountText} 个");
+            AutomationProperties.SetName(FooterWeComCountLine, $"当前企业微信窗口 {weCom.CountText} 个");
+            UpdateCounterLabel();
+        }
+
+        private static void SetCounter(TextBlock counter, string value)
+        {
+            if (counter.Text == value) return;
+            counter.Text = value;
+            InterfaceMotion.Nudge(counter, 3);
+        }
+
+        private void CounterButton_Click(object sender, RoutedEventArgs e)
+        {
+            var split = FooterCountsPanel.Visibility != Visibility.Visible;
+            FooterTotalLine.Visibility = split ? Visibility.Collapsed : Visibility.Visible;
+            FooterCountsPanel.Visibility = split ? Visibility.Visible : Visibility.Collapsed;
+            UpdateCounterLabel();
+            InterfaceMotion.Reveal(CounterButton);
+        }
+
+        private void UpdateCounterLabel()
+        {
+            var split = FooterCountsPanel.Visibility == Visibility.Visible;
+            var label = split
+                ? $"QQ {FooterQQCount.Text} 个，微信 {FooterWeChatCount.Text} 个，企业微信 {FooterWeComCount.Text} 个"
+                : FooterTotal.Text == "—" ? "正在读取窗口数" : $"共 {FooterTotal.Text} 个窗口";
+            CounterButton.ToolTip = split ? "显示窗口总数" : "按应用显示窗口数";
+            AutomationProperties.SetName(CounterButton, label + "，" + CounterButton.ToolTip);
+        }
+
+        private void RefreshActions()
+        {
+            var canEdit = !_busy && !_loadingTargetCount;
+            DecreaseButton.IsEnabled = canEdit && _targetCount > 1;
+            IncreaseButton.IsEnabled = canEdit && _targetCount < 10;
+            TargetCountBox.IsEnabled = canEdit;
+            foreach (var row in _rows)
+                row.Update(_loadingTargetCount ? 0 : _targetCount, _busy, row.Kind == _activeKind ? _operation : null);
         }
 
         private async void QQButton_Click(object sender, RoutedEventArgs e)
@@ -353,6 +364,10 @@ namespace WechatDuokai.App
         {
             var expectedName = DisplayName(kind);
             var existing = ClientFor(kind);
+            if (_busy) return;
+            if (existing != null && existing.IsAvailable &&
+                !ThemedDialogService.Confirm(this, expectedName + " · 程序位置", existing.ExecutablePath, "更改位置"))
+                return;
             var initialDirectory = existing != null && existing.IsAvailable
                 ? Path.GetDirectoryName(existing.ExecutablePath)
                 : Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
@@ -372,6 +387,7 @@ namespace WechatDuokai.App
             }
 
             if (!TrySaveSetting(() => UserPreferences.SaveCustomClientPath(kind, validation.NormalizedPath))) return;
+            if (_pendingExit?.Kind == kind) _pendingExit = null;
             LocateClients();
             RefreshClientStatus();
             SetStatus(expectedName + "位置已保存 · 腾讯签名有效", "SuccessBrush");
@@ -390,13 +406,15 @@ namespace WechatDuokai.App
             if (application == null || !application.IsAvailable)
             {
                 var name = DisplayName(kind);
-                SetStatus("未找到" + name + "，可点击卡片内的 … 手动选择。", "WarningBrush");
+                SetStatus("未找到" + name + "，可点击应用旁的 … 手动选择。", "WarningBrush");
                 ThemedDialogService.Show(this, "未找到客户端",
                     "没有找到通过腾讯签名验证的官方客户端。\r\n\r\n" +
-                    "请先安装官方版本，或点击卡片中的 … 选择程序文件。");
+                    "请先安装官方版本，或点击应用旁的 … 选择程序文件。");
                 return;
             }
 
+            _activeKind = kind;
+            _operation = "启动中…";
             SetBusy(true);
             try
             {
@@ -404,7 +422,11 @@ namespace WechatDuokai.App
                     application, _targetCount,
                     message => Dispatcher.Invoke(() => SetStatus(message, "InfoBrush")),
                     _lifetimeToken);
-                SetStatus(result.Message, result.Success ? "SuccessBrush" : "WarningBrush");
+                var added = result.AfterCount - result.BeforeCount;
+                var summary = result.Success && added > 0
+                    ? application.DisplayName + (result.BeforeCount > 0 ? "已补开 " : "已启动 ") + added + " 个窗口"
+                    : result.Message;
+                SetStatus(summary, result.Success ? "SuccessBrush" : "WarningBrush");
                 if (!result.Success)
                     ThemedDialogService.Show(this, "补开结果", result.Message);
             }
@@ -437,7 +459,10 @@ namespace WechatDuokai.App
             {
                 if (await _instanceManager.ConfirmExitAsync(app, _lifetimeToken) &&
                     !_lifetimeToken.IsCancellationRequested && !_busy && _pendingExit == app)
+                {
+                    _pendingExit = null;
                     SetStatus(app.DisplayName + "已全部退出", "SuccessBrush");
+                }
             }
             catch (OperationCanceledException) when (_lifetimeToken.IsCancellationRequested) { }
             catch (Exception)
@@ -452,9 +477,14 @@ namespace WechatDuokai.App
             if (_busy) return;
             var application = ClientFor(kind);
             var name = DisplayName(kind);
-            var count = GetCurrentCount(application);
-            var backgroundCount = _instanceManager.GetKnownBackgroundProcessCount(application);
-            if (count == 0 && backgroundCount == 0)
+            var reading = ReadClient(application);
+            if (reading.Unknown)
+            {
+                SetStatus(name + "状态读取失败，请重试", "WarningBrush");
+                return;
+            }
+            var count = reading.Windows;
+            if (!reading.Running)
             {
                 SetStatus("当前没有正在运行的" + name + "窗口。", "InfoBrush");
                 RefreshClientStatus();
@@ -462,15 +492,17 @@ namespace WechatDuokai.App
             }
 
             var confirmed = ThemedDialogService.Confirm(this,
-                "退出全部" + name + "窗口",
-                count > 0 ? $"退出全部 {count} 个{name}实例并关闭后台？请先保存未发送的内容。"
-                    : $"关闭{name}后台进程？",
-                "确认退出", true);
+                count > 0 ? "退出全部" + name + "窗口？" : "关闭" + name + "后台？",
+                count > 0 ? $"将关闭 {count} 个{name}窗口和相关后台进程。"
+                    : $"将关闭 {reading.Background} 个{name}后台进程。",
+                "全部退出", true);
             if (!confirmed)
             {
                 return;
             }
 
+            _activeKind = kind;
+            _operation = "退出中…";
             SetBusy(true);
             try
             {
@@ -505,21 +537,16 @@ namespace WechatDuokai.App
         {
             _busy = busy;
             if (busy) _pendingExit = null;
-            QQButton.IsEnabled = !busy && _qq != null && _qq.IsAvailable;
-            WeChatButton.IsEnabled = !busy && _weChat != null && _weChat.IsAvailable;
-            WeComButton.IsEnabled = !busy && _weCom != null && _weCom.IsAvailable;
-            QQExitButton.IsEnabled = !busy && (GetCurrentCount(_qq) > 0 || _instanceManager.GetKnownBackgroundProcessCount(_qq) > 0);
-            WeChatExitButton.IsEnabled = !busy && (GetCurrentCount(_weChat) > 0 || _instanceManager.GetKnownBackgroundProcessCount(_weChat) > 0);
-            WeComExitButton.IsEnabled = !busy && (GetCurrentCount(_weCom) > 0 || _instanceManager.GetKnownBackgroundProcessCount(_weCom) > 0);
+            if (!busy) { _activeKind = null; _operation = null; }
+            RefreshActions();
             QQSelectButton.IsEnabled = !busy;
             WeChatSelectButton.IsEnabled = !busy;
             WeComSelectButton.IsEnabled = !busy;
-            DecreaseButton.IsEnabled = IncreaseButton.IsEnabled = TargetCountBox.IsEnabled = !busy && !_loadingTargetCount;
             RetryCountButton.IsEnabled = !busy;
             DiagnosticsButton.IsEnabled = !busy;
             OpenDataDirectoryButton.IsEnabled = !busy;
             ApplySettingsAvailability();
-            SystemThemeRadio.IsEnabled = !busy;
+            FollowSystemSwitch.IsEnabled = !busy;
             LightThemeRadio.IsEnabled = !busy;
             DarkThemeRadio.IsEnabled = !busy;
             HalloweenThemeRadio.IsEnabled = !busy;
@@ -542,6 +569,16 @@ namespace WechatDuokai.App
 
         private void IncreaseButton_Click(object sender, RoutedEventArgs e) { SetTargetCount(_targetCount + 1); }
 
+        private void TargetCountBox_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Up || e.Key == Key.Down)
+                SetTargetCount(_targetCount + (e.Key == Key.Up ? 1 : -1));
+            else if (e.Key == Key.Enter)
+                SetTargetCount(_targetCount);
+            else return;
+            e.Handled = true;
+        }
+
         private void TargetCountBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
             e.Handled = !DigitsOnly.IsMatch(e.Text);
@@ -559,7 +596,10 @@ namespace WechatDuokai.App
             if (_loadingTargetCount || !int.TryParse(TargetCountBox.Text, out count) ||
                 count < 1 || count > 10 || (count == _targetCount && !_countDirty)) return;
 
+            var offset = count > _targetCount ? 5 : -5;
             _targetCount = count;
+            RefreshActions();
+            InterfaceMotion.Nudge(TargetCountBox, offset);
             SaveCount();
         }
 
@@ -613,9 +653,10 @@ namespace WechatDuokai.App
 
         private void UpdateThemeButton()
         {
-            ThemeGlyph.Text = ThemeManager.IsDark ? "☾" : "☀";
+            ThemeGlyph.Text = ThemeManager.IsDark ? "\uE708" : "\uE706";
+            ThemeArrow.Text = IsThemePageOpen ? "\uE70E" : "\uE70D";
             ThemeGlyph.Visibility = ThemeManager.IsHalloween ? Visibility.Collapsed : Visibility.Visible;
-            ThemeLabel.Text = IsThemePageOpen ? "收起主题" : ThemeManager.DisplayName;
+            ThemeLabel.Text = ThemeManager.IsHalloween ? ThemeManager.DisplayName : "主题";
             var action = IsThemePageOpen ? "关闭主题页面，回到主界面" : "打开主题页面";
             ThemeButton.ToolTip = action;
             AutomationProperties.SetName(ThemeButton, action);
@@ -639,8 +680,8 @@ namespace WechatDuokai.App
                     _targetCount = settings.TargetCount;
                     TargetCountBox.Text = _targetCount.ToString();
                     _loadingTargetCount = false;
-                    CountSaveHint.Text = "●  数量会自动保存";
-                    DecreaseButton.IsEnabled = IncreaseButton.IsEnabled = TargetCountBox.IsEnabled = !_busy;
+                    CountSaveHint.Text = "✓  已自动保存";
+                    RefreshActions();
                 }
                 if (_deferredStartup)
                 {
@@ -673,12 +714,19 @@ namespace WechatDuokai.App
         {
             var wasInitializing = _initializingSettings;
             _initializingSettings = true;
-            SystemThemeRadio.IsChecked = ThemeManager.Preference == AppThemePreference.System;
+            FollowSystemSwitch.IsChecked = ThemeManager.Preference == AppThemePreference.System;
             LightThemeRadio.IsChecked = ThemeManager.Preference == AppThemePreference.Light;
             DarkThemeRadio.IsChecked = ThemeManager.Preference == AppThemePreference.Dark;
             HalloweenThemeRadio.IsChecked = ThemeManager.Preference == AppThemePreference.Halloween;
             HalloweenLightThemeRadio.IsChecked = ThemeManager.Preference == AppThemePreference.HalloweenLight;
             _initializingSettings = wasInitializing;
+        }
+
+        private void FollowSystem_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_initializingSettings) return;
+            ApplyThemePreference(FollowSystemSwitch.IsChecked == true ? AppThemePreference.System :
+                ThemeManager.IsDark ? AppThemePreference.Dark : AppThemePreference.Light);
         }
 
         private void ThemePreference_Checked(object sender, RoutedEventArgs e)
@@ -695,7 +743,13 @@ namespace WechatDuokai.App
                 return;
             }
 
+            ApplyThemePreference(preference);
+        }
+
+        private void ApplyThemePreference(AppThemePreference preference)
+        {
             var saved = ThemeManager.SetPreference(preference);
+            SynchronizeThemePreferenceControls();
             UpdateThemeButton();
             WindowChromeHelper.Apply(this);
             SetStatus(!saved ? "主题已应用，保存失败" : preference == AppThemePreference.System
@@ -889,12 +943,10 @@ namespace WechatDuokai.App
             GeneralSettingsPanel.Visibility = section == SettingsSection.General ? Visibility.Visible : Visibility.Collapsed;
             ThemeSettingsPanel.Visibility = showThemes ? Visibility.Visible : Visibility.Collapsed;
             AboutSettingsPanel.Visibility = showAbout ? Visibility.Visible : Visibility.Collapsed;
-            GeneralSettingsTabButton.FontWeight = section == SettingsSection.General ? FontWeights.SemiBold : FontWeights.Normal;
-            ThemeSettingsTabButton.FontWeight = showThemes ? FontWeights.SemiBold : FontWeights.Normal;
-            AboutSettingsTabButton.FontWeight = showAbout ? FontWeights.SemiBold : FontWeights.Normal;
-            GeneralSettingsTabButton.Opacity = section == SettingsSection.General ? 1d : 0.68;
-            ThemeSettingsTabButton.Opacity = showThemes ? 1d : 0.68;
-            AboutSettingsTabButton.Opacity = showAbout ? 1d : 0.68;
+            GeneralSettingsTabButton.Tag = !showAbout && !showThemes ? "Selected" : null;
+            ThemeSettingsTabButton.Tag = showThemes ? "Selected" : null;
+            AboutSettingsTabButton.Tag = showAbout ? "Selected" : null;
+            InterfaceMotion.Reveal(showAbout ? AboutSettingsPanel : showThemes ? ThemeSettingsPanel : GeneralSettingsPanel);
             UpdatePageNavigation();
 
             if (_showingSettings)
@@ -908,9 +960,7 @@ namespace WechatDuokai.App
                         return;
                     }
                 }
-                SetStatus(showAbout
-                    ? "软件介绍"
-                    : showThemes ? "选择主题" : "常规设置", "InfoBrush");
+                SetStatus(string.Empty, "InfoBrush");
             }
         }
 
@@ -927,13 +977,16 @@ namespace WechatDuokai.App
             else
             {
                 UpdatePageNavigation();
+                InterfaceMotion.Reveal(WorkspaceGrid);
                 SetStatus(string.Empty, "SuccessBrush");
             }
         }
 
         private void UpdatePageNavigation()
         {
-            SettingsButton.Visibility = IsThemePageOpen ? Visibility.Collapsed : Visibility.Visible;
+            if (_showingSettings) SettingsButton.SetResourceReference(BackgroundProperty, "SelectionBrush");
+            else SettingsButton.ClearValue(BackgroundProperty);
+            SettingsButton.SetResourceReference(ForegroundProperty, _showingSettings ? "StatusAccentBrush" : "TextBrush");
             var settingsAction = _showingSettings ? "关闭设置，回到主界面" : "打开设置界面";
             SettingsButton.ToolTip = settingsAction;
             AutomationProperties.SetName(SettingsButton, settingsAction);
@@ -1007,19 +1060,18 @@ namespace WechatDuokai.App
                     _preparedUpdate = null;
                 }
                 _availableUpdate = result;
-                SettingsReleaseButton.Content = "发现 V" + result.LatestVersion + " ↗";
+                SettingsReleaseButton.Content = "发布记录 ↗";
                 SettingsReleaseButton.SetResourceReference(ForegroundProperty, "SuccessBrush");
                 SettingsReleaseButton.ToolTip = "发现新版本；可在设置中一键更新或查看 GitHub 发布页";
                 var mode = _applicationUpdater.DetectCurrentMode();
                 if (result.CanInstallUpdate && mode != ApplicationInstallMode.Unknown)
                 {
-                    UpdateNowButton.Content = HasPreparedUpdate(result.LatestVersion)
-                        ? "安装 V" + result.LatestVersion
-                        : "一键更新 V" + result.LatestVersion;
+                    UpdateNowButton.Content = HasPreparedUpdate(result.LatestVersion) ? "立即安装" : "一键更新";
+                    UpdateNowButton.ToolTip = "更新到 V" + result.LatestVersion;
                     UpdateNowButton.Visibility = Visibility.Visible;
                     UpdateNowButton.IsEnabled = !_busy && !_installingUpdate && !_preparingUpdate;
                     UpdateStatusText.Text = HasPreparedUpdate(result.LatestVersion)
-                        ? "更新包已校验，等待安装" : "发现新版本 V" + result.LatestVersion;
+                        ? "更新包已校验 · V" + result.LatestVersion : "发现新版本 V" + result.LatestVersion;
                     SetStatus("发现新版本 V" + result.LatestVersion + " · 可一键更新", "InfoBrush");
                     if (UserPreferences.LoadAutoDownloadUpdates() &&
                         !HasPreparedUpdate(result.LatestVersion))
@@ -1042,8 +1094,8 @@ namespace WechatDuokai.App
                 _preparedUpdate = null;
                 UpdateNowButton.Visibility = Visibility.Collapsed;
                 UpdateProgressBar.Visibility = Visibility.Collapsed;
-                SettingsReleaseButton.Content = "发布版本 ↗";
-                SettingsReleaseButton.SetResourceReference(ForegroundProperty, "AccentBrush");
+                SettingsReleaseButton.Content = "发布记录 ↗";
+                SettingsReleaseButton.SetResourceReference(ForegroundProperty, "TextBrush");
                 SettingsReleaseButton.ToolTip = "当前已是最新版；点击查看 GitHub 发布页";
                 UpdateStatusText.Text = "当前已是最新版 V" + CurrentVersion;
                 if (userInitiated)
@@ -1124,8 +1176,8 @@ namespace WechatDuokai.App
 
                 _preparedUpdate = package;
                 UpdateProgressBar.Value = 100;
-                UpdateStatusText.Text = "更新包已校验，等待安装";
-                UpdateNowButton.Content = "安装 V" + release.LatestVersion;
+                UpdateStatusText.Text = "更新包已校验 · V" + release.LatestVersion;
+                UpdateNowButton.Content = "立即安装";
                 return package;
             }
             finally
@@ -1199,6 +1251,7 @@ namespace WechatDuokai.App
         {
             var status = UserPreferences.GetSettingsFileStatus(out _settingsWritable);
             SettingsFileStatusText.Text = "设置文件 · " + status;
+            SettingsFileStatusText.SetResourceReference(ForegroundProperty, _settingsWritable ? "StatusAccentBrush" : "WarningBrush");
             ApplySettingsAvailability();
         }
 
@@ -1279,9 +1332,14 @@ namespace WechatDuokai.App
 
         private void SetStatus(string message, string resourceKey)
         {
-            _pendingExit = null;
+            _statusTimer.Stop();
             FooterStatus.Text = message;
-            StatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, resourceKey);
+            FooterStatus.SetResourceReference(ForegroundProperty, resourceKey == "SuccessBrush" ? "StatusAccentBrush" :
+                resourceKey == "DangerBrush" ? "ExitHoverBrush" : resourceKey == "InfoBrush" ? "TextSecondaryBrush" : resourceKey);
+            if (string.IsNullOrWhiteSpace(message)) return;
+            InterfaceMotion.Reveal(FooterStatus);
+            if (resourceKey == "SuccessBrush" && !_lifetimeToken.IsCancellationRequested)
+                _statusTimer.Start();
         }
     }
 }

@@ -5,6 +5,9 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media.Animation;
 using System.Windows.Media;
 using Microsoft.Win32;
 using WechatDuokai.IO;
@@ -36,61 +39,61 @@ namespace WechatDuokai.Presentation
 
         private static readonly ThemeColors Light = new ThemeColors
         {
-            Window = "#F4F8F7",
-            WindowTop = "#FAFCFC",
+            Window = "#F4F7FA",
+            WindowTop = "#F4F7FA",
             Surface = "#FFFFFFFF",
-            SurfaceRaised = "#FBFDFC",
-            SurfaceHover = "#EFF6F4",
-            Border = "#DCE9E5",
-            BorderStrong = "#C4D8D2",
-            Text = "#18221F",
-            TextSecondary = "#5E6C67",
-            TextTertiary = "#899791",
-            Accent = "#168F55",
-            AccentHover = "#117945",
-            AccentPressed = "#0E663A",
+            SurfaceRaised = "#F8FAFC",
+            SurfaceHover = "#EDF2F5",
+            Border = "#E2E8EC",
+            BorderStrong = "#C3D1DB",
+            Text = "#18242E",
+            TextSecondary = "#586B7C",
+            TextTertiary = "#667887",
+            Accent = "#087F56",
+            AccentHover = "#076F4B",
+            AccentPressed = "#08583F",
             AccentText = "#FFFFFFFF",
-            Green = "#168F55",
-            GreenSurface = "#E7F7EF",
-            Blue = "#2F78D5",
+            Green = "#087F56",
+            GreenSurface = "#DFF3EA",
+            Blue = "#256ABD",
             Warning = "#B66A12",
-            Danger = "#C54848",
+            Danger = "#BD3543",
             DangerHover = "#AE3A3A",
             DangerSurface = "#FFF1F1",
-            Selection = "#E8F7F0",
-            WeChatIconSurface = "#E4F8EE",
-            WeComIconSurface = "#E7F2FE",
-            QqIconSurface = "#E7F2FE",
+            Selection = "#DFF3EA",
+            WeChatIconSurface = "#E0F7EC",
+            WeComIconSurface = "#E8F3FF",
+            QqIconSurface = "#E8F3FF",
             Shadow = "#24304B43"
         };
 
         private static readonly ThemeColors Dark = new ThemeColors
         {
-            Window = "#101719",
-            WindowTop = "#131B1E",
-            Surface = "#172125",
-            SurfaceRaised = "#1B282D",
-            SurfaceHover = "#223238",
-            Border = "#2A3C42",
-            BorderStrong = "#385057",
-            Text = "#DFE8E6",
-            TextSecondary = "#98AAA7",
-            TextTertiary = "#6F8581",
-            Accent = "#2A7F5A",
-            AccentHover = "#348B65",
-            AccentPressed = "#226B4C",
+            Window = "#141B21",
+            WindowTop = "#141B21",
+            Surface = "#1D262E",
+            SurfaceRaised = "#202B33",
+            SurfaceHover = "#29343F",
+            Border = "#323E47",
+            BorderStrong = "#475767",
+            Text = "#E2E9EE",
+            TextSecondary = "#ACBDCA",
+            TextTertiary = "#94A6B5",
+            Accent = "#216D55",
+            AccentHover = "#267860",
+            AccentPressed = "#19533F",
             AccentText = "#EAF6F1",
-            Green = "#3A8F68",
-            GreenSurface = "#173128",
-            Blue = "#4778AA",
+            Green = "#58A081",
+            GreenSurface = "#203D35",
+            Blue = "#4F83B4",
             Warning = "#B3844D",
-            Danger = "#B85E61",
-            DangerHover = "#C86C70",
+            Danger = "#AB424C",
+            DangerHover = "#A63642",
             DangerSurface = "#2D1D21",
             Selection = "#1B3029",
-            WeChatIconSurface = "#19332A",
-            WeComIconSurface = "#1A2D3C",
-            QqIconSurface = "#1A2D3C",
+            WeChatIconSurface = "#1E362E",
+            WeComIconSurface = "#1F3343",
+            QqIconSurface = "#1F3343",
             Shadow = "#7A000000"
         };
 
@@ -250,6 +253,15 @@ namespace WechatDuokai.Presentation
             SetBrush(application, "WeComIconSurfaceBrush", colors.WeComIconSurface);
             SetBrush(application, "QqIconSurfaceBrush", colors.QqIconSurface);
             application.Resources["ShadowColor"] = ParseColor(colors.Shadow);
+            SetBrush(application, "QQGlyphBrush", IsDark ? "#87B2FC" : "#1D6EDF");
+            SetBrush(application, "StatusAccentBrush", IsHalloween ? colors.Accent : IsDark ? "#76C6A9" : "#087550");
+            SetBrush(application, "DangerTextBrush", theme == AppTheme.Halloween ? "#22170F" : "#FFFFFF");
+            SetBrush(application, "ExitHoverBrush", IsDark ? "#F399A1" : colors.Danger);
+            SetBrush(application, "RunningDotBrush", IsDark ? "#5FB899" : "#16A874");
+            application.Resources["ClientIconOpacity"] = IsDark ? 0.87 : 1.0;
+            var counter = new LinearGradientBrush(ParseColor(colors.Selection), ParseColor(colors.Surface), 65);
+            counter.Freeze();
+            application.Resources["CountSurfaceBrush"] = counter;
             SeasonalPresentation.ApplyResources(application);
         }
 
@@ -400,6 +412,70 @@ namespace WechatDuokai.Presentation
         }
     }
 
+    // All three executables share the same motion timings. Re-read Windows settings
+    // at the start of each transition, including when the preference changes at runtime.
+    public static class InterfaceMotion
+    {
+        internal static bool Allowed => SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast;
+
+        public static readonly DependencyProperty InteractiveProperty = DependencyProperty.RegisterAttached(
+            "Interactive", typeof(bool), typeof(InterfaceMotion), new PropertyMetadata(false, OnInteractiveChanged));
+
+        public static void SetInteractive(DependencyObject target, bool value) => target.SetValue(InteractiveProperty, value);
+        public static bool GetInteractive(DependencyObject target) => (bool)target.GetValue(InteractiveProperty);
+
+        private static void OnInteractiveChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
+        {
+            if (!(target is Button button)) return;
+            if ((bool)args.NewValue)
+            {
+                button.MouseEnter += Hover;
+                button.PreviewMouseLeftButtonDown += Press;
+                button.PreviewKeyDown += KeyPress;
+            }
+            else
+            {
+                button.MouseEnter -= Hover;
+                button.PreviewMouseLeftButtonDown -= Press;
+                button.PreviewKeyDown -= KeyPress;
+            }
+        }
+
+        private static void Hover(object sender, MouseEventArgs args) => Reveal((Button)sender, 0.88, 120);
+        private static void Press(object sender, MouseButtonEventArgs args) => Nudge((Button)sender, 1.6, 75, true);
+        private static void KeyPress(object sender, KeyEventArgs args)
+        {
+            if (!args.IsRepeat && (args.Key == Key.Space || args.Key == Key.Enter))
+                Nudge((Button)sender, 1.6, 75, true);
+        }
+
+        private static DoubleAnimation Ease(double from, double to, int duration, bool reverse = false) =>
+            new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(duration))
+            {
+                AutoReverse = reverse, FillBehavior = FillBehavior.Stop,
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+            };
+
+        internal static void Reveal(UIElement target, double start = 0.78, int duration = 160)
+        {
+            if (target?.IsVisible == true && target.IsEnabled && Allowed)
+                target.BeginAnimation(UIElement.OpacityProperty, Ease(start, 1, duration));
+        }
+
+        internal static void Nudge(UIElement target, double offset, int duration = 150, bool reverse = false)
+        {
+            if (!target.IsVisible || !target.IsEnabled || !Allowed) return;
+            var shift = target.RenderTransform as TranslateTransform;
+            if (shift == null || shift.IsFrozen)
+            {
+                if (!target.RenderTransform.Value.IsIdentity) return;
+                target.RenderTransform = shift = new TranslateTransform();
+            }
+            shift.BeginAnimation(TranslateTransform.YProperty,
+                reverse ? Ease(0, offset, duration, true) : Ease(offset, 0, duration));
+        }
+    }
+
     internal static class WindowChromeHelper
     {
         private const int DwmUseImmersiveDarkModeBefore20H1 = 19;
@@ -416,6 +492,7 @@ namespace WechatDuokai.Presentation
                 return;
             }
 
+            if (window.IsLoaded) InterfaceMotion.Reveal(window.Content as UIElement, 0.8, 180);
             var handle = new WindowInteropHelper(window).Handle;
             if (handle == IntPtr.Zero)
             {

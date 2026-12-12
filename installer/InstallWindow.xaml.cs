@@ -156,8 +156,10 @@ namespace WechatDuokai.Installer
         {
             _installCompleted = true;
             CompletionPanel.Visibility = Visibility.Visible;
+            InterfaceMotion.Reveal(CompletionPanel);
             BrowseButton.IsEnabled = false;
-            DesktopShortcutCheckBox.IsEnabled = false;
+            DesktopShortcutCheckBox.Visibility = Visibility.Collapsed;
+            LocationHint.Visibility = Visibility.Collapsed;
             PrimaryButton.IsEnabled = true;
             SecondaryButton.IsEnabled = true;
             PrimaryButton.Content = "确认并启动";
@@ -281,7 +283,7 @@ namespace WechatDuokai.Installer
         private void UpdateThemeButton()
         {
             var dark = ThemeManager.IsDark;
-            ThemeGlyph.Text = dark ? "☀" : "☾";
+            ThemeGlyph.Text = dark ? "\uE706" : "\uE708";
             ThemeLabel.Text = dark ? "日间" : "夜间";
         }
 

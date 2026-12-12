@@ -68,7 +68,7 @@ namespace WechatDuokai.Presentation
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(76) });
 
-            var header = new Border { Padding = new Thickness(24, 16, 24, 14) };
+            var header = new Border { Padding = new Thickness(24, 16, 24, 12) };
             header.SetResourceReference(Border.BackgroundProperty, "WindowTopBrush");
             var headerGrid = new Grid();
             headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(42) });
@@ -78,14 +78,15 @@ namespace WechatDuokai.Presentation
                 warning ? "DangerSurfaceBrush" : "SelectionBrush");
             var glyphText = new TextBlock
             {
-                Text = warning ? "!" : "i",
+                Text = warning ? "\uE7BA" : "\uE946",
+                FontFamily = new FontFamily("Segoe MDL2 Assets"),
                 FontSize = 20,
                 FontWeight = FontWeights.SemiBold,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             };
             glyphText.SetResourceReference(TextBlock.ForegroundProperty,
-                warning ? "DangerBrush" : "AccentBrush");
+                warning ? "ExitHoverBrush" : "StatusAccentBrush");
             glyph.Child = glyphText;
             if (!warning && ThemeManager.IsHalloween)
             {
@@ -96,15 +97,7 @@ namespace WechatDuokai.Presentation
             headerGrid.Children.Add(glyph);
             var titleStack = new StackPanel { Margin = new Thickness(13, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             var titleText = new TextBlock { Text = title, FontSize = 17, FontWeight = FontWeights.SemiBold };
-            var subtitle = new TextBlock
-            {
-                Text = warning ? "请确认后继续" : "微窗助手",
-                FontSize = 11,
-                Margin = new Thickness(0, 4, 0, 0)
-            };
-            subtitle.SetResourceReference(TextBlock.ForegroundProperty, "TextTertiaryBrush");
             titleStack.Children.Add(titleText);
-            titleStack.Children.Add(subtitle);
             Grid.SetColumn(titleStack, 1);
             headerGrid.Children.Add(titleStack);
             header.Child = headerGrid;
@@ -112,16 +105,16 @@ namespace WechatDuokai.Presentation
 
             var bodyCard = new Border
             {
-                Margin = new Thickness(24, 18, 24, 14),
+                Margin = new Thickness(24, 0, 24, 0),
                 Padding = new Thickness(18),
-                CornerRadius = new CornerRadius(14),
+                CornerRadius = new CornerRadius(15),
                 BorderThickness = new Thickness(1)
             };
             bodyCard.SetResourceReference(Border.BackgroundProperty, "CardBackgroundBrush");
             bodyCard.SetResourceReference(Border.BorderBrushProperty, "CardBorderBrush");
             var bodyScroll = new ScrollViewer
             {
-                MaxHeight = 360,
+                MaxHeight = Math.Max(66, Math.Min(360, MaxHeight - 248)),
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
             };
@@ -130,8 +123,8 @@ namespace WechatDuokai.Presentation
             var body = new TextBlock
             {
                 Text = message,
-                TextWrapping = TextWrapping.WrapWithOverflow,
-                FontSize = 12.5,
+                TextWrapping = TextWrapping.Wrap,
+                FontSize = 14,
                 LineHeight = 23
             };
             body.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondaryBrush");
@@ -140,7 +133,7 @@ namespace WechatDuokai.Presentation
             Grid.SetRow(bodyCard, 1);
             root.Children.Add(bodyCard);
 
-            var footer = new Border { Padding = new Thickness(24, 14, 24, 16), BorderThickness = new Thickness(0, 1, 0, 0) };
+            var footer = new Border { Padding = new Thickness(24, 14, 24, 16) };
             footer.SetResourceReference(Border.BackgroundProperty, "WindowTopBrush");
             footer.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
@@ -170,7 +163,8 @@ namespace WechatDuokai.Presentation
             return new Button
             {
                 Content = label,
-                Width = width,
+                MinWidth = width,
+                Padding = new Thickness(14, 0, 14, 0),
                 Height = 38,
                 Style = (Style)Application.Current.FindResource(styleName)
             };
@@ -254,7 +248,7 @@ namespace WechatDuokai.Presentation
                 Text = mode == PickerMode.Folder
                     ? "选择专用文件夹；也可在当前目录新建文件夹"
                     : "只显示可选的官方程序文件，选定后仍会验证腾讯数字签名",
-                FontSize = 11,
+                FontSize = 12,
                 Margin = new Thickness(0, 5, 0, 0)
             };
             help.SetResourceReference(TextBlock.ForegroundProperty, "TextTertiaryBrush");
@@ -279,7 +273,7 @@ namespace WechatDuokai.Presentation
                 Height = 38,
                 Padding = new Thickness(12, 8, 12, 6),
                 VerticalContentAlignment = VerticalAlignment.Center,
-                FontSize = 12,
+                FontSize = 13,
                 Style = (Style)Application.Current.FindResource("PremiumTextBoxStyle")
             };
             _pathBox.KeyDown += (sender, args) =>
@@ -318,7 +312,7 @@ namespace WechatDuokai.Presentation
             _previousPage.Height = 28;
             _previousPage.Click += (sender, args) => { _page--; RenderPage(); };
             paging.Children.Add(_previousPage);
-            _pageText = new TextBlock { FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            _pageText = new TextBlock { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             _pageText.SetResourceReference(TextBlock.ForegroundProperty, "TextTertiaryBrush");
             Grid.SetColumn(_pageText, 1);
             paging.Children.Add(_pageText);
@@ -370,7 +364,7 @@ namespace WechatDuokai.Presentation
             actionRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             _status = new TextBlock
             {
-                FontSize = 11,
+                FontSize = 12,
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0, 0, 10, 0)

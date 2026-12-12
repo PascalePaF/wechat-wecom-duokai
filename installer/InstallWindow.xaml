@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:theme="clr-namespace:WechatDuokai.Presentation"
         Title="微窗助手安装程序" Icon="{DynamicResource ProductWindowIcon}"
-        Width="780" Height="570" MinWidth="700" MinHeight="540"
+        Width="780" Height="504" MinWidth="700" MinHeight="504"
         WindowStartupLocation="CenterScreen" ResizeMode="CanResize" WindowStyle="SingleBorderWindow"
         Background="{DynamicResource WindowBackgroundBrush}" FontFamily="{StaticResource AppFont}"
         UseLayoutRounding="True" SnapsToDevicePixels="False"
@@ -11,44 +11,41 @@
         SourceInitialized="Window_SourceInitialized">
     <Grid Background="{DynamicResource WindowCanvasBrush}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="108" />
+            <RowDefinition Height="96" />
             <RowDefinition Height="*" />
             <RowDefinition Height="70" />
         </Grid.RowDefinitions>
         <theme:HalloweenScene x:Name="HolidayScene" Scene="Installer" Grid.RowSpan="3" Panel.ZIndex="20" />
 
-        <Border Background="{DynamicResource WindowTopBrush}" Padding="26,18">
+        <Border Padding="26,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Image x:Name="HeaderLogo" Width="56" Height="56" Source="{DynamicResource ProductLogoImage}" Stretch="Uniform"
+                <Image x:Name="HeaderLogo" Width="{DynamicResource ProductLogoSize}" Height="{DynamicResource ProductLogoSize}" Source="{DynamicResource ProductLogoImage}" Stretch="Uniform"
                        RenderOptions.BitmapScalingMode="HighQuality" />
-                <StackPanel Grid.Column="1" Margin="17,2,0,0">
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                     <TextBlock x:Name="HeaderTitle" Text="安装微窗助手" Style="{StaticResource WindowTitleStyle}" />
-                    <TextBlock x:Name="HeaderSubtitle" Text="选择专用位置 · 当前用户安装 · 无需管理员权限" Margin="0,7,0,0"
+                    <TextBlock x:Name="HeaderSubtitle" Text="为当前用户安装" Margin="0,4,0,0"
                                Style="{StaticResource BodyStyle}" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Height="30" Padding="13,0" CornerRadius="15" Background="{DynamicResource SelectionBrush}">
-                        <TextBlock x:Name="VersionText" Text="V" FontSize="11" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                    </Border>
-                    <Button x:Name="ThemeButton" Margin="10,0,0,0" Style="{StaticResource PillButtonStyle}" Click="ThemeButton_Click"
+                    <TextBlock x:Name="VersionText" Text="V" FontSize="13" Margin="0,0,6,0"
+                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                    <Button x:Name="ThemeButton" Margin="10,0,0,0" Style="{StaticResource SecondaryButtonStyle}" Height="36" Padding="13,0" Click="ThemeButton_Click"
                             AutomationProperties.Name="切换日间或夜间主题">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock x:Name="ThemeGlyph" Text="☾" Margin="0,0,6,0" />
+                            <TextBlock x:Name="ThemeGlyph" FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" />
                             <TextBlock x:Name="ThemeLabel" Text="夜间" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
             </Grid>
         </Border>
-        <Rectangle Grid.Row="0" Height="1" VerticalAlignment="Bottom" Fill="{DynamicResource BorderBrush}" />
 
-        <Grid Grid.Row="1" Margin="26,22,26,18">
+        <Grid Grid.Row="1" Margin="26,0,26,4">
             <Border Style="{StaticResource ShadowLayerStyle}" />
             <Border Style="{StaticResource SurfaceCardStyle}" Padding="22,20">
                 <Grid>
@@ -63,7 +60,7 @@
                     </Grid.RowDefinitions>
                     <StackPanel>
                         <TextBlock x:Name="LocationTitle" Text="安装位置" Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock x:Name="LocationSubtitle" Text="请选择或新建一个空的专用文件夹" Margin="0,6,0,0" Style="{StaticResource CaptionStyle}" />
+                        <TextBlock x:Name="LocationSubtitle" Text="新安装请选择空文件夹，升级请选择原安装目录。" Margin="0,6,0,0" Style="{StaticResource CaptionStyle}" />
                     </StackPanel>
 
                     <Border Grid.Row="2" Style="{StaticResource RaisedCardStyle}" Padding="14,8">
@@ -73,28 +70,28 @@
                                 <ColumnDefinition Width="112" />
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="InstallPathText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                       FontSize="12" Foreground="{DynamicResource TextBrush}" />
+                                       FontSize="13" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Foreground="{DynamicResource TextBrush}" />
                             <Button x:Name="BrowseButton" Grid.Column="1" Margin="10,0,0,0" Height="38"
-                                    Style="{StaticResource SecondaryButtonStyle}" Content="选择文件夹"
+                                    Style="{StaticResource SecondaryButtonStyle}" Content="选择文件夹" Padding="10,0"
                                     AutomationProperties.Name="选择本地安装文件夹" Click="BrowseButton_Click" />
                         </Grid>
                     </Border>
 
-                    <TextBlock x:Name="LocationHint" Grid.Row="3" Margin="2,10,0,15"
-                               Text="覆盖安装时，选择原安装目录。"
+                    <TextBlock x:Name="LocationHint" Grid.Row="3" Margin="2,10,0,13"
+                               Text="设置和诊断报告保存在安装目录下的 data 文件夹。"
                                TextWrapping="Wrap" Style="{StaticResource CaptionStyle}" />
                     <Rectangle Grid.Row="4" Fill="{DynamicResource BorderBrush}" />
-                    <CheckBox x:Name="DesktopShortcutCheckBox" Grid.Row="5" Margin="2,17,0,0"
-                              IsChecked="True" Content="创建桌面快捷方式" Style="{StaticResource PremiumCheckBoxStyle}" />
+                    <CheckBox x:Name="DesktopShortcutCheckBox" Grid.Row="5" Margin="2,9,0,0"
+                              IsChecked="True" Content="创建桌面快捷方式" Style="{StaticResource SwitchStyle}" />
 
-                    <Border x:Name="CompletionPanel" Grid.Row="6" Margin="0,16,0,0" Padding="14,10"
+                    <Border x:Name="CompletionPanel" Grid.Row="6" Margin="0,10,0,0" Padding="14,8" VerticalAlignment="Top"
                             CornerRadius="12" Background="{DynamicResource SuccessSurfaceBrush}" Visibility="Collapsed">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="✓" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"
+                            <TextBlock Text="✓" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource StatusAccentBrush}"
                                        VerticalAlignment="Center" />
                             <StackPanel Margin="12,0,0,0">
-                                <TextBlock x:Name="CompletionTitle" Text="微窗助手已安装" FontSize="12" FontWeight="SemiBold"
-                                           Foreground="{DynamicResource SuccessBrush}" />
+                                <TextBlock x:Name="CompletionTitle" Text="微窗助手已安装" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource StatusAccentBrush}" />
                                 <TextBlock x:Name="CompletionSubtitle" Text="点击“确认并启动”打开助手。" Margin="0,4,0,0"
                                            Style="{StaticResource CaptionStyle}" />
                             </StackPanel>
@@ -105,7 +102,7 @@
         </Grid>
 
         <Border Grid.Row="2" Background="{DynamicResource WindowTopBrush}"
-                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="26,0">
+                BorderBrush="{DynamicResource BorderBrush}" Padding="26,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />

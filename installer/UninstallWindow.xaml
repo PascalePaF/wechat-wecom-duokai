@@ -11,60 +11,55 @@
         SourceInitialized="Window_SourceInitialized">
     <Grid Background="{DynamicResource WindowCanvasBrush}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="108" />
+            <RowDefinition Height="96" />
             <RowDefinition Height="*" />
             <RowDefinition Height="70" />
         </Grid.RowDefinitions>
         <theme:HalloweenScene x:Name="HolidayScene" Scene="Installer" Grid.RowSpan="3" Panel.ZIndex="20" />
 
-        <Border Background="{DynamicResource WindowTopBrush}" Padding="26,18">
+        <Border Padding="26,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Image x:Name="HeaderLogo" Width="56" Height="56" Source="{DynamicResource ProductLogoImage}" Stretch="Uniform"
+                <Image x:Name="HeaderLogo" Width="{DynamicResource ProductLogoSize}" Height="{DynamicResource ProductLogoSize}" Source="{DynamicResource ProductLogoImage}" Stretch="Uniform"
                        RenderOptions.BitmapScalingMode="HighQuality" />
-                <StackPanel Grid.Column="1" Margin="17,2,0,0">
-                    <TextBlock Text="完全卸载与清理" Style="{StaticResource WindowTitleStyle}" />
-                    <TextBlock Text="只处理通过项目标记和精确路径校验的内容" Margin="0,7,0,0"
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="卸载微窗助手" Style="{StaticResource WindowTitleStyle}" />
+                    <TextBlock Text="选择要移除的内容" Margin="0,4,0,0"
                                Style="{StaticResource BodyStyle}" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Height="30" Padding="13,0" CornerRadius="15" Background="{DynamicResource SuccessSurfaceBrush}">
-                        <TextBlock Text="选择清理范围" FontSize="11" Foreground="{DynamicResource SuccessBrush}"
-                                   VerticalAlignment="Center" />
-                    </Border>
-                    <Button x:Name="ThemeButton" Margin="10,0,0,0" Style="{StaticResource PillButtonStyle}" Click="ThemeButton_Click"
+                    <Button x:Name="ThemeButton" Margin="10,0,0,0" Style="{StaticResource SecondaryButtonStyle}" Height="36" Padding="13,0" Click="ThemeButton_Click"
                             AutomationProperties.Name="切换日间或夜间主题">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock x:Name="ThemeGlyph" Text="☾" Margin="0,0,6,0" />
+                            <TextBlock x:Name="ThemeGlyph" FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" />
                             <TextBlock x:Name="ThemeLabel" Text="夜间" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
             </Grid>
         </Border>
-        <Rectangle Grid.Row="0" Height="1" VerticalAlignment="Bottom" Fill="{DynamicResource BorderBrush}" />
 
-        <Grid Grid.Row="1" Margin="26,22,26,18">
+        <Grid Grid.Row="1" Margin="26,0,26,4">
             <Border Style="{StaticResource ShadowLayerStyle}" />
             <Border Style="{StaticResource SurfaceCardStyle}" Padding="22,20">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="14" />
-                        <RowDefinition Height="94" />
+                        <RowDefinition Height="82" />
                         <RowDefinition Height="12" />
-                        <RowDefinition Height="112" />
+                        <RowDefinition Height="120" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
-                        <RowDefinition Height="70" />
+                        <RowDefinition Height="80" />
                     </Grid.RowDefinitions>
                     <StackPanel>
                         <TextBlock Text="选择清理范围" Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock Text="两个选项都会清理已安装程序、绿色版、发布包、快捷方式与用户设置"
+                        <TextBlock Text="两项都会移除微窗助手、绿色版、发布包、快捷方式和本地设置。"
                                    Margin="0,6,0,0" Style="{StaticResource CaptionStyle}" />
                     </StackPanel>
 
@@ -75,16 +70,16 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
                             <RadioButton x:Name="KeepSourceOption" GroupName="CleanupScope" IsChecked="True"
-                                         Content="删除程序与全部发布包，保留源码"
+                                         Content="保留源码"
                                          Style="{StaticResource PremiumRadioStyle}" />
                             <TextBlock Grid.Row="1" Margin="28,8,0,0"
-                                       Text="推荐。保留本地 Git 仓库和源码，只清理可重新生成的内容。"
+                                       Text="保留本地 Git 仓库、源码和未提交的修改。"
                                        TextWrapping="Wrap" Style="{StaticResource CaptionStyle}" />
                         </Grid>
                     </Border>
 
                     <Border x:Name="DeleteSourceCard" Grid.Row="4" Style="{StaticResource RaisedCardStyle}"
-                            Background="{DynamicResource DangerSurfaceBrush}" Padding="16,13">
+                            Padding="16,11">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -92,11 +87,11 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
                             <RadioButton x:Name="DeleteSourceOption" GroupName="CleanupScope"
-                                         Content="全部删除，包括源码与全部发布包"
+                                         Content="同时删除源码"
                                          Style="{StaticResource PremiumRadioStyle}" />
                             <TextBlock Grid.Row="1" Margin="28,7,0,0"
-                                       Text="此操作将永久删除源码和本地修改。"
-                                       TextWrapping="Wrap" Foreground="{DynamicResource DangerBrush}" FontSize="11" />
+                                       Text="源码和未提交的修改将永久删除。"
+                                       TextWrapping="Wrap" Foreground="{DynamicResource ExitHoverBrush}" FontSize="12" />
                             <CheckBox x:Name="ConfirmSourceDeletion" Grid.Row="2" Margin="28,9,0,0"
                                       Content="我确认永久删除本地源码（包括未提交的修改）"
                                       Style="{StaticResource PremiumCheckBoxStyle}" Visibility="Collapsed"
@@ -106,7 +101,7 @@
 
                     <TextBlock x:Name="SourceUnavailableText" Grid.Row="5" Margin="3,10,0,0" Visibility="Collapsed"
                                Text="未找到关联源码目录。"
-                               Foreground="{DynamicResource WarningBrush}" FontSize="11" />
+                               Foreground="{DynamicResource WarningBrush}" FontSize="12" />
 
                     <Border Grid.Row="7" Padding="13,10" CornerRadius="12" Background="{DynamicResource SurfaceHoverBrush}">
                         <Grid>
@@ -114,8 +109,8 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <TextBlock Text="将处理的已验证位置" FontSize="11" FontWeight="SemiBold" />
-                            <TextBlock x:Name="VerifiedPathsText" Grid.Row="1" Margin="0,6,0,0" FontSize="10"
+                            <TextBlock Text="清理位置" FontSize="12" FontWeight="SemiBold" />
+                            <TextBlock x:Name="VerifiedPathsText" Grid.Row="1" Margin="0,6,0,0" FontSize="12" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                        Foreground="{DynamicResource TextTertiaryBrush}" TextTrimming="CharacterEllipsis" />
                         </Grid>
                     </Border>
@@ -124,7 +119,7 @@
         </Grid>
 
         <Border Grid.Row="2" Background="{DynamicResource WindowTopBrush}"
-                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="26,0">
+                BorderBrush="{DynamicResource BorderBrush}" Padding="26,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -132,8 +127,8 @@
                     <ColumnDefinition Width="10" />
                     <ColumnDefinition Width="126" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="●  删除前还会进行最后一次确认" VerticalAlignment="Center"
-                           Foreground="{DynamicResource SuccessBrush}" FontSize="11" />
+                <TextBlock Text="点击“开始清理”后确认范围" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
                 <Button Grid.Column="1" Content="取消" Height="40" Style="{StaticResource SecondaryButtonStyle}"
                         Click="CancelButton_Click" />
                 <Button x:Name="CleanupButton" Grid.Column="3" Content="开始清理" Height="40"

@@ -32,10 +32,11 @@ namespace WechatDuokai.Presentation
             }
             app.Resources["ProductLogoImage"] = holiday ? (night ? NightLogo : DayLogo) : _classicLogo;
             app.Resources["ProductWindowIcon"] = holiday ? (night ? NightIcon : DayIcon) : _classicIcon;
-            app.Resources["ProductLogoSize"] = holiday ? 64d : 58d;
+            app.Resources["ProductLogoSize"] = holiday ? 50d : 42d;
             app.Resources["HalloweenIsNight"] = night;
             app.Resources["ThemePreviewHalloween"] = NightPreview;
             app.Resources["ThemePreviewHalloweenLight"] = DayPreview;
+            app.Resources["SeasonalDoneGlyph"] = CreateGhostGlyph(ColorOf(app, "StatusAccentBrush"));
             app.Resources["SeasonalButtonGlyph"] = CreateGhostGlyph(ColorOf(app, "AccentTextBrush"));
             app.Resources["SeasonalGhostImage"] = CreateGhostGlyph(night ? C("#E7DDEB") : C("#8E70A9"));
             app.Resources["HalloweenHarvestImage"] = CreateHarvest(night, (ImageSource)app.FindResource("HalloweenPumpkinImage"));
@@ -43,9 +44,9 @@ namespace WechatDuokai.Presentation
             app.Resources["SeasonalCardThickness"] = new Thickness(holiday ? 1.25 : 1);
             app.Resources["SeasonalIconThickness"] = new Thickness(holiday ? 1 : 0);
             app.Resources["SeasonalIconBorderBrush"] = holiday ? B(night ? "#776080" : "#D8B797") : Brushes.Transparent;
-            app.Resources["SeasonalControlRadius"] = new CornerRadius(holiday ? 10 : 12);
-            app.Resources["SeasonalCardRadius"] = new CornerRadius(holiday ? 20 : 18);
-            app.Resources["SeasonalRaisedRadius"] = new CornerRadius(holiday ? 16 : 14);
+            app.Resources["SeasonalControlRadius"] = new CornerRadius(holiday ? 12 : 10);
+            app.Resources["SeasonalCardRadius"] = new CornerRadius(holiday ? 18 : 15);
+            app.Resources["SeasonalRaisedRadius"] = new CornerRadius(holiday ? 14 : 12);
 
             if (!holiday)
             {
@@ -215,7 +216,7 @@ namespace WechatDuokai.Presentation
             dc.PushClip(new RectangleGeometry(new Rect(RenderSize)));
             var ink = SeasonalPresentation.B(IsNight ? "#8D739C" : "#B095B8");
             var gold = SeasonalPresentation.B(IsNight ? "#D8AC70" : "#CE944A");
-            var headerHeight = Scene == HalloweenSceneKind.Main ? 96d : Scene == HalloweenSceneKind.Installer ? 108d : 78d;
+            var headerHeight = Scene == HalloweenSceneKind.Main ? 84d : Scene == HalloweenSceneKind.Installer ? 96d : 78d;
 
             // Draw exclusively in the header's free space and the outer gutters, never over controls.
             if ((Scene == HalloweenSceneKind.Main || Scene == HalloweenSceneKind.Installer) && width >= 680)

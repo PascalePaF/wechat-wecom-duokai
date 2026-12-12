@@ -18,595 +18,384 @@
                 <ScaleTransform x:Name="InterfaceScaleTransform" ScaleX="1" ScaleY="1" />
             </Grid.RenderTransform>
         <Grid.RowDefinitions>
-            <RowDefinition Height="96" />
+            <RowDefinition Height="84" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="58" />
+            <RowDefinition Height="68" />
         </Grid.RowDefinitions>
         <theme:HalloweenScene x:Name="HolidayScene" Scene="Main" Grid.RowSpan="3" Panel.ZIndex="20" />
 
-        <Border Grid.Row="0" Background="{DynamicResource WindowTopBrush}" Padding="28,14,28,14">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+        <Grid Margin="26,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Image x:Name="BrandLogo" Width="{DynamicResource ProductLogoSize}" Height="{DynamicResource ProductLogoSize}"
-                       Source="{DynamicResource ProductLogoImage}" Stretch="Uniform"
-                       RenderOptions.BitmapScalingMode="HighQuality" />
-                <StackPanel Grid.Column="1" Margin="18,0,18,0" VerticalAlignment="Center">
-                    <TextBlock Text="微窗助手" Style="{StaticResource WindowTitleStyle}"
-                               TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border x:Name="VersionBadge" Height="30" Padding="13,0" CornerRadius="15"
-                            Background="{DynamicResource SelectionBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                            BorderThickness="1">
-                        <TextBlock x:Name="HeaderVersionText" Text="V" FontSize="11" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                    </Border>
-                    <Button x:Name="ThemeButton" Margin="10,0,0,0" Style="{StaticResource PillButtonStyle}"
-                            AutomationProperties.Name="打开主题页面" ToolTip="打开主题页面" Click="ThemeButton_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Image x:Name="HalloweenThemeGlyph" Width="18" Height="18" Margin="0,0,6,0"
-                                   Source="{StaticResource HalloweenPumpkinImage}"
-                                   Visibility="{DynamicResource HalloweenDecorationVisibility}" />
-                            <TextBlock x:Name="ThemeGlyph" Text="☾" FontSize="12" Margin="0,0,6,0" />
-                            <TextBlock x:Name="ThemeLabel" Text="夜间" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-            </Grid>
-        </Border>
-        <Rectangle Grid.Row="0" Height="1" VerticalAlignment="Bottom" Fill="{DynamicResource BorderBrush}" />
-
-        <Grid x:Name="WorkspaceGrid" Grid.Row="1" Margin="28,12,28,12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition x:Name="ApplicationsColumn" Width="2.4*" />
-                    <ColumnDefinition x:Name="WorkspaceGapColumn" Width="18" />
-                    <ColumnDefinition x:Name="CountColumn" Width="1*" />
-                </Grid.ColumnDefinitions>
-
-                <Grid x:Name="ApplicationsPanel" Grid.Row="0" Grid.Column="0"
-                      VerticalAlignment="Stretch">
-                    <Border Style="{StaticResource ShadowLayerStyle}" />
-                    <Border Style="{StaticResource SurfaceCardStyle}" Padding="20">
-                        <Grid x:Name="ApplicationsLayout">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="28*" />
-                                <RowDefinition Height="76*" />
-                                <RowDefinition Height="8*" />
-                                <RowDefinition Height="76*" />
-                                <RowDefinition Height="8*" />
-                                <RowDefinition Height="76*" />
-                            </Grid.RowDefinitions>
-                            <TextBlock x:Name="ApplicationSectionHeader" Text="应用" Style="{StaticResource SectionTitleStyle}"
-                                       VerticalAlignment="Center" />
-
-                            <Border x:Name="QQClientCard" Grid.Row="1" Style="{StaticResource RaisedCardStyle}" Padding="12,7">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="48" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="32" />
-                                        <ColumnDefinition Width="190" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border x:Name="QQIconSurface" Width="40" Height="40" CornerRadius="12"
-                                            Style="{StaticResource ClientIconFrameStyle}"
-                                            Background="{DynamicResource QqIconSurfaceBrush}">
-                                        <TextBlock Text="QQ" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource InfoBrush}"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-                                    <StackPanel Grid.Column="1" Margin="10,0,6,0" VerticalAlignment="Center">
-                                        <TextBlock Text="QQ" FontSize="13" FontWeight="SemiBold" />
-                                        <TextBlock x:Name="QQStatus" Text="正在检测…" FontSize="10.5" Margin="0,2,0,0"
-                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                                        <TextBlock x:Name="QQPath" Text="正在查找安装位置" FontSize="9.5" Margin="0,2,0,0"
-                                                   Foreground="{DynamicResource TextTertiaryBrush}"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
-                                    </StackPanel>
-                                    <Button x:Name="QQSelectButton" Grid.Column="2" Content="…"
-                                            Style="{StaticResource TextButtonStyle}" FontSize="18"
-                                            ToolTip="手动选择腾讯官方 QQ 程序" AutomationProperties.Name="选择腾讯官方 QQ 程序"
-                                            Click="QQSelectButton_Click" />
-                                    <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right"
-                                                VerticalAlignment="Center">
-                                        <Button x:Name="QQExitButton" Width="68" Height="34" Content="全部退出"
-                                                Style="{StaticResource ExitButtonStyle}" Margin="0,0,8,0"
-                                                ToolTip="退出全部 QQ 窗口和后台"
-                                                AutomationProperties.Name="退出全部 QQ 窗口"
-                                                Click="QQExitButton_Click" />
-                                        <Button x:Name="QQButton" Width="108" Height="34"
-                                                Style="{StaticResource PrimaryButtonStyle}" Content="启动 / 补开"
-                                                AutomationProperties.Name="启动或补开 QQ" Click="QQButton_Click" />
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-
-                            <Border x:Name="WeChatClientCard" Grid.Row="3" Style="{StaticResource RaisedCardStyle}" Padding="12,7">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="48" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="32" />
-                                        <ColumnDefinition Width="190" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border x:Name="WeChatIconSurface" Width="40" Height="40" CornerRadius="12"
-                                            Style="{StaticResource ClientIconFrameStyle}"
-                                            Background="{DynamicResource WeChatIconSurfaceBrush}">
-                                        <Image Source="Resources/WeChat.png" Width="32" Height="32" Stretch="Uniform"
-                                               RenderOptions.BitmapScalingMode="HighQuality" />
-                                    </Border>
-                                    <StackPanel Grid.Column="1" Margin="10,0,6,0" VerticalAlignment="Center">
-                                        <TextBlock Text="微信" FontSize="13" FontWeight="SemiBold" />
-                                        <TextBlock x:Name="WeChatStatus" Text="正在检测…" FontSize="10.5" Margin="0,2,0,0"
-                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                                        <TextBlock x:Name="WeChatPath" Text="正在查找安装位置" FontSize="9.5" Margin="0,2,0,0"
-                                                   Foreground="{DynamicResource TextTertiaryBrush}"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
-                                    </StackPanel>
-                                    <Button x:Name="WeChatSelectButton" Grid.Column="2" Content="…"
-                                            Style="{StaticResource TextButtonStyle}" FontSize="18"
-                                            ToolTip="手动选择官方微信程序" AutomationProperties.Name="选择官方微信程序"
-                                            Click="WeChatSelectButton_Click" />
-                                    <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <Button x:Name="WeChatExitButton" Width="68" Height="34" Content="全部退出"
-                                                Style="{StaticResource ExitButtonStyle}" Margin="0,0,8,0"
-                                                ToolTip="退出全部微信窗口和后台"
-                                                AutomationProperties.Name="退出全部微信窗口"
-                                                Click="WeChatExitButton_Click" />
-                                        <Button x:Name="WeChatButton" Width="108" Height="34"
-                                                Style="{StaticResource PrimaryButtonStyle}" Content="启动 / 补开"
-                                                AutomationProperties.Name="启动或补开微信" Click="WeChatButton_Click" />
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-
-                            <Border x:Name="WeComClientCard" Grid.Row="5" Style="{StaticResource RaisedCardStyle}" Padding="12,7">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="48" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="32" />
-                                        <ColumnDefinition Width="190" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border x:Name="WeComIconSurface" Width="40" Height="40" CornerRadius="12"
-                                            Style="{StaticResource ClientIconFrameStyle}"
-                                            Background="{DynamicResource WeComIconSurfaceBrush}">
-                                        <Image Source="Resources/WXWork.png" Width="32" Height="32" Stretch="Uniform"
-                                               RenderOptions.BitmapScalingMode="HighQuality" />
-                                    </Border>
-                                    <StackPanel Grid.Column="1" Margin="10,0,6,0" VerticalAlignment="Center">
-                                        <TextBlock Text="企业微信" FontSize="13" FontWeight="SemiBold" />
-                                        <TextBlock x:Name="WeComStatus" Text="正在检测…" FontSize="10.5" Margin="0,2,0,0"
-                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                                        <TextBlock x:Name="WeComPath" Text="正在查找安装位置" FontSize="9.5" Margin="0,2,0,0"
-                                                   Foreground="{DynamicResource TextTertiaryBrush}"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
-                                    </StackPanel>
-                                    <Button x:Name="WeComSelectButton" Grid.Column="2" Content="…"
-                                            Style="{StaticResource TextButtonStyle}" FontSize="18"
-                                            ToolTip="手动选择官方企业微信程序" AutomationProperties.Name="选择官方企业微信程序"
-                                            Click="WeComSelectButton_Click" />
-                                    <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <Button x:Name="WeComExitButton" Width="68" Height="34" Content="全部退出"
-                                                Style="{StaticResource ExitButtonStyle}" Margin="0,0,8,0"
-                                                ToolTip="退出全部企业微信窗口和后台"
-                                                AutomationProperties.Name="退出全部企业微信窗口"
-                                                Click="WeComExitButton_Click" />
-                                        <Button x:Name="WeComButton" Width="108" Height="34"
-                                                Style="{StaticResource PrimaryButtonStyle}" Content="启动 / 补开"
-                                                AutomationProperties.Name="启动或补开企业微信" Click="WeComButton_Click" />
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                        </Grid>
-                    </Border>
-                </Grid>
-
-                <Grid x:Name="CountPanel" Grid.Row="0" Grid.Column="2"
-                      VerticalAlignment="Stretch">
-                    <Border Style="{StaticResource ShadowLayerStyle}" />
-                    <Border Style="{StaticResource SurfaceCardStyle}" Padding="20">
-                        <Grid x:Name="CountLayout" VerticalAlignment="Center">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="18" />
-                                <RowDefinition Height="76" />
-                                <RowDefinition Height="12" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <StackPanel>
-                                <TextBlock x:Name="CountSectionHeader" Text="目标窗口数"
-                                           Style="{StaticResource SectionTitleStyle}"
-                                           HorizontalAlignment="Center" />
-                                <TextBlock x:Name="CountScopeText" Text="QQ、微信与企微共用" Margin="0,6,0,0"
-                                           TextAlignment="Center" Style="{StaticResource CaptionStyle}" />
-                            </StackPanel>
-                            <Grid Grid.Row="2">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="48" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="48" />
-                                </Grid.ColumnDefinitions>
-                                <Button x:Name="DecreaseButton" Style="{StaticResource StepButtonStyle}" Content="−"
-                                        AutomationProperties.Name="减少目标窗口数" Click="DecreaseButton_Click" />
-                                <TextBox x:Name="TargetCountBox" Grid.Column="1" Margin="8,0" FontSize="30"
-                                         FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"
-                                         Background="Transparent" BorderThickness="0" TextAlignment="Center"
-                                         VerticalContentAlignment="Center" MaxLength="2"
-                                         AutomationProperties.Name="目标窗口数量"
-                                         PreviewTextInput="TargetCountBox_PreviewTextInput"
-                                         LostKeyboardFocus="TargetCountBox_LostKeyboardFocus"
-                                         TextChanged="TargetCountBox_TextChanged" />
-                                <Button x:Name="IncreaseButton" Grid.Column="2"
-                                        Style="{StaticResource StepButtonStyle}" Content="+"
-                                        AutomationProperties.Name="增加目标窗口数"
-                                        Click="IncreaseButton_Click" />
-                                <Border Grid.Column="1" Height="2" Width="32" VerticalAlignment="Bottom" Margin="0,0,0,12"
-                                        Background="{DynamicResource SeasonalTraceBrush}" IsHitTestVisible="False"
-                                        Visibility="{DynamicResource HalloweenDecorationVisibility}" />
-                            </Grid>
-                            <Border Grid.Row="4" Padding="10,7" CornerRadius="10"
-                                    Background="{DynamicResource SuccessSurfaceBrush}">
-                                <Grid>
-                                    <TextBlock x:Name="CountSaveHint" Text="●  数量会自动保存" FontSize="11"
-                                               HorizontalAlignment="Center" Foreground="{DynamicResource SuccessBrush}" />
-                                    <Button x:Name="RetryCountButton" Content="未保存 · 点击重试" Visibility="Collapsed"
-                                            Padding="0" MinHeight="0" FontSize="11" Height="16"
-                                            Style="{StaticResource TextButtonStyle}" Foreground="{DynamicResource WarningBrush}"
-                                            AutomationProperties.Name="重新保存窗口数量" Click="RetryCountButton_Click" />
-                                </Grid>
-                            </Border>
-                        </Grid>
-                    </Border>
-                    <Image x:Name="HalloweenWatermark" Source="{DynamicResource HalloweenHarvestImage}"
-                           Width="64" Height="60" Margin="0,10,9,0" HorizontalAlignment="Right" VerticalAlignment="Top"
-                           Opacity="0.4" IsHitTestVisible="False"
+                       Source="{DynamicResource ProductLogoImage}" RenderOptions.BitmapScalingMode="HighQuality" />
+                <TextBlock Text="微窗助手" FontSize="21" Margin="12,0,0,0" VerticalAlignment="Center"
+                           Style="{StaticResource WindowTitleStyle}" />
+            </StackPanel>
+            <Button x:Name="ThemeButton" HorizontalAlignment="Right" Style="{StaticResource SecondaryButtonStyle}"
+                    AutomationProperties.Name="打开主题页面" Click="ThemeButton_Click" Padding="13,0" Height="36">
+                <StackPanel Orientation="Horizontal">
+                    <Image Width="18" Height="18" Margin="0,0,7,0" Source="{StaticResource HalloweenPumpkinImage}"
                            Visibility="{DynamicResource HalloweenDecorationVisibility}" />
-                </Grid>
+                    <TextBlock x:Name="ThemeGlyph" FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock x:Name="ThemeLabel" Text="主题" FontSize="13" />
+                    <TextBlock x:Name="ThemeArrow" FontFamily="Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Margin="9,0,0,0" />
+                </StackPanel>
+            </Button>
         </Grid>
 
-        <Grid x:Name="SettingsWorkspace" Grid.Row="1" Margin="28,12,28,12" Visibility="Collapsed">
-            <Border Style="{StaticResource ShadowLayerStyle}" />
-            <Border Style="{StaticResource SurfaceCardStyle}" Padding="20">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="54" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Text="设置" Style="{StaticResource SectionTitleStyle}" />
-                            <TextBlock Text="外观、诊断、更新与软件介绍" Margin="0,7,0,0"
-                                       Style="{StaticResource CaptionStyle}" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,14,0"
-                                    VerticalAlignment="Center">
-                            <Button x:Name="GeneralSettingsTabButton" Content="常规" Padding="14,0"
-                                    FontWeight="SemiBold" Style="{StaticResource PillButtonStyle}"
-                                    AutomationProperties.Name="打开常规设置" Click="GeneralSettingsTabButton_Click" />
-                            <Button x:Name="ThemeSettingsTabButton" Content="主题" Padding="14,0" Margin="8,0,0,0"
-                                    Opacity="0.68" Style="{StaticResource PillButtonStyle}"
-                                    AutomationProperties.Name="打开主题设置" Click="ThemeSettingsTabButton_Click" />
-                            <Button x:Name="AboutSettingsTabButton" Content="软件介绍" Padding="14,0" Margin="8,0,0,0"
-                                    Opacity="0.68" Style="{StaticResource PillButtonStyle}"
-                                    AutomationProperties.Name="打开软件介绍" Click="AboutSettingsTabButton_Click" />
-                        </StackPanel>
-                        <Border Grid.Column="2" Height="28" Padding="12,0" CornerRadius="14"
-                                Background="{DynamicResource SelectionBrush}"
-                                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
-                            <TextBlock x:Name="SettingsVersionText" Text="V" FontSize="10" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                        </Border>
-                    </Grid>
-
-                    <Grid x:Name="GeneralSettingsPanel" Grid.Row="1">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1*" />
-                            <ColumnDefinition Width="16" />
-                            <ColumnDefinition Width="1*" />
-                        </Grid.ColumnDefinitions>
-
-                        <Border Style="{StaticResource RaisedCardStyle}" Padding="18,16">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                </Grid.RowDefinitions>
-                                <TextBlock Text="启动与诊断" FontSize="14" FontWeight="SemiBold" />
-                                <StackPanel Grid.Row="1" Margin="0,16,0,0">
-                                    <CheckBox x:Name="RunAtStartupCheckBox"
-                                              Content="开机后自动启动微窗助手"
-                                              Style="{StaticResource PremiumCheckBoxStyle}"
-                                              ToolTip="登录 Windows 时启动微窗助手"
-                                              Checked="RunAtStartupCheckBox_Changed"
-                                              Unchecked="RunAtStartupCheckBox_Changed" />
-                                    <CheckBox x:Name="StartMinimizedCheckBox" Margin="28,7,0,0"
-                                              Content="自动启动时最小化窗口"
-                                              Style="{StaticResource PremiumCheckBoxStyle}"
-                                              Checked="StartMinimizedCheckBox_Changed"
-                                              Unchecked="StartMinimizedCheckBox_Changed" />
+        <Grid x:Name="WorkspaceGrid" Grid.Row="1" Margin="26,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.23*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" MinWidth="226" />
+            </Grid.ColumnDefinitions>
+            <Grid x:Name="ApplicationsPanel" AutomationProperties.Name="应用">
+                <Border Style="{StaticResource ShadowLayerStyle}" />
+                <Border Style="{StaticResource SurfaceCardStyle}" Padding="20,0">
+                    <Grid x:Name="ApplicationsLayout">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" /><RowDefinition Height="1" />
+                            <RowDefinition Height="*" /><RowDefinition Height="1" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Rectangle Grid.Row="1" Fill="{DynamicResource BorderBrush}" />
+                        <Rectangle Grid.Row="3" Fill="{DynamicResource BorderBrush}" />
+                        <Grid x:Name="QQClientCard" Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="62" /><ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="42" /><ColumnDefinition Width="90" /><ColumnDefinition Width="122" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="QQIconSurface" Width="48" Height="48" CornerRadius="14" HorizontalAlignment="Left"
+                                    Style="{StaticResource ClientIconFrameStyle}" Background="{DynamicResource QqIconSurfaceBrush}">
+                                <TextBlock Text="QQ" FontFamily="Segoe UI" FontSize="19" FontWeight="Bold" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" Foreground="{DynamicResource QQGlyphBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="QQ" FontSize="16" FontWeight="SemiBold" />
+                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                    <Ellipse x:Name="QQDot" Width="7" Height="7" Margin="0,0,7,0" Fill="{DynamicResource TextTertiaryBrush}" />
+                                    <TextBlock x:Name="QQStatus" Text="正在检测…" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 </StackPanel>
-                                <Grid Grid.Row="3" Margin="0,10,0,0" VerticalAlignment="Bottom">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="1" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-                                    <Rectangle Fill="{DynamicResource BorderBrush}" />
-                                    <Grid Grid.Row="1" Margin="0,10,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="本地诊断" FontSize="12" FontWeight="SemiBold" />
-                                            <TextBlock x:Name="SettingsFileStatusText"
-                                                       Margin="0,4,8,0" Style="{StaticResource CaptionStyle}" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button x:Name="OpenDataDirectoryButton" Height="34" Padding="12,0"
-                                                    Content="打开数据目录" Style="{StaticResource SecondaryButtonStyle}"
-                                                    ToolTip="在文件资源管理器中打开当前程序副本的 data 文件夹"
-                                                    Click="OpenDataDirectoryButton_Click" />
-                                            <Button x:Name="DiagnosticsButton" Height="34" Margin="8,0,0,0"
-                                                    Padding="12,0" Content="脱敏报告"
-                                                    Style="{StaticResource SecondaryButtonStyle}"
-                                                    AutomationProperties.Name="生成路径已脱敏的本地诊断报告"
-                                                    ToolTip="生成本地脱敏报告"
-                                                    Click="DiagnosticsButton_Click" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Grid>
-                            </Grid>
-                        </Border>
+                            </StackPanel>
+                            <Button x:Name="QQSelectButton" Grid.Column="2"
+                                    Style="{StaticResource MoreButtonStyle}" Width="36" Height="36"
+                                    AutomationProperties.Name="QQ程序位置" ToolTip="查看或更改QQ程序位置" Click="QQSelectButton_Click" />
+                            <Button x:Name="QQExitButton" Grid.Column="3" Content="全部退出" Width="74" Margin="0,0,6,0"
+                                    Style="{StaticResource ExitButtonStyle}" ToolTip="退出全部QQ窗口和后台"
+                                    AutomationProperties.Name="退出全部QQ窗口" Click="QQExitButton_Click" />
+                            <Button x:Name="QQButton" Grid.Column="4" Content="检测中…" Style="{StaticResource ClientActionStyle}"
+                                    AutomationProperties.Name="启动QQ" Click="QQButton_Click" />
+                        </Grid>
+                        <Grid x:Name="WeChatClientCard" Grid.Row="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="62" /><ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="42" /><ColumnDefinition Width="90" /><ColumnDefinition Width="122" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="WeChatIconSurface" Width="48" Height="48" CornerRadius="14" HorizontalAlignment="Left"
+                                    Style="{StaticResource ClientIconFrameStyle}" Background="{DynamicResource WeChatIconSurfaceBrush}">
+                                <Image Source="Resources/WeChat.png" Width="38" Height="38" RenderOptions.BitmapScalingMode="HighQuality"
+                                       Opacity="{DynamicResource ClientIconOpacity}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="微信" FontSize="16" FontWeight="SemiBold" />
+                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                    <Ellipse x:Name="WeChatDot" Width="7" Height="7" Margin="0,0,7,0" Fill="{DynamicResource TextTertiaryBrush}" />
+                                    <TextBlock x:Name="WeChatStatus" Text="正在检测…" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Button x:Name="WeChatSelectButton" Grid.Column="2"
+                                    Style="{StaticResource MoreButtonStyle}" Width="36" Height="36"
+                                    AutomationProperties.Name="微信程序位置" ToolTip="查看或更改微信程序位置" Click="WeChatSelectButton_Click" />
+                            <Button x:Name="WeChatExitButton" Grid.Column="3" Content="全部退出" Width="74" Margin="0,0,6,0"
+                                    Style="{StaticResource ExitButtonStyle}" ToolTip="退出全部微信窗口和后台"
+                                    AutomationProperties.Name="退出全部微信窗口" Click="WeChatExitButton_Click" />
+                            <Button x:Name="WeChatButton" Grid.Column="4" Content="检测中…" Style="{StaticResource ClientActionStyle}"
+                                    AutomationProperties.Name="启动微信" Click="WeChatButton_Click" />
+                        </Grid>
+                        <Grid x:Name="WeComClientCard" Grid.Row="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="62" /><ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="42" /><ColumnDefinition Width="90" /><ColumnDefinition Width="122" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="WeComIconSurface" Width="48" Height="48" CornerRadius="14" HorizontalAlignment="Left"
+                                    Style="{StaticResource ClientIconFrameStyle}" Background="{DynamicResource WeComIconSurfaceBrush}">
+                                <Image Source="Resources/WXWork.png" Width="38" Height="38" RenderOptions.BitmapScalingMode="HighQuality"
+                                       Opacity="{DynamicResource ClientIconOpacity}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="企业微信" FontSize="16" FontWeight="SemiBold" />
+                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                    <Ellipse x:Name="WeComDot" Width="7" Height="7" Margin="0,0,7,0" Fill="{DynamicResource TextTertiaryBrush}" />
+                                    <TextBlock x:Name="WeComStatus" Text="正在检测…" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Button x:Name="WeComSelectButton" Grid.Column="2"
+                                    Style="{StaticResource MoreButtonStyle}" Width="36" Height="36"
+                                    AutomationProperties.Name="企业微信程序位置" ToolTip="查看或更改企业微信程序位置" Click="WeComSelectButton_Click" />
+                            <Button x:Name="WeComExitButton" Grid.Column="3" Content="全部退出" Width="74" Margin="0,0,6,0"
+                                    Style="{StaticResource ExitButtonStyle}" ToolTip="退出全部企业微信窗口和后台"
+                                    AutomationProperties.Name="退出全部企业微信窗口" Click="WeComExitButton_Click" />
+                            <Button x:Name="WeComButton" Grid.Column="4" Content="检测中…" Style="{StaticResource ClientActionStyle}"
+                                    AutomationProperties.Name="启动企业微信" Click="WeComButton_Click" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
 
-                        <Border Grid.Column="2" Style="{StaticResource RaisedCardStyle}" Padding="18,16">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <TextBlock Text="版本与更新" FontSize="14" FontWeight="SemiBold" />
-                                <CheckBox x:Name="AutoUpdateCheckBox" Grid.Row="1" Margin="0,12,0,0"
-                                           Content="每天自动检查新版本"
-                                           Style="{StaticResource PremiumCheckBoxStyle}"
-                                           Checked="AutoUpdateCheckBox_Changed"
-                                           Unchecked="AutoUpdateCheckBox_Changed" />
-                                <CheckBox x:Name="AutoDownloadUpdatesCheckBox" Grid.Row="2" Margin="0,7,0,0"
-                                           Content="发现后自动下载并校验（安装前确认）"
-                                           Style="{StaticResource PremiumCheckBoxStyle}"
-                                           ToolTip="从 GitHub 下载，确认后安装"
-                                           Checked="AutoDownloadUpdatesCheckBox_Changed"
-                                           Unchecked="AutoDownloadUpdatesCheckBox_Changed" />
-                                <StackPanel Grid.Row="3" Margin="0,7,0,7" VerticalAlignment="Center">
-                                    <TextBlock x:Name="UpdateStatusText" Text="可手动检查更新"
-                                               TextWrapping="Wrap" LineHeight="16" Style="{StaticResource CaptionStyle}" />
-                                    <TextBlock x:Name="UpdateScheduleText" Text="尚未完成版本检查"
-                                               Margin="0,4,0,0" TextTrimming="CharacterEllipsis"
-                                               Style="{StaticResource CaptionStyle}" />
-                                    <ProgressBar x:Name="UpdateProgressBar" Height="4" Margin="0,8,0,0"
-                                                 Minimum="0" Maximum="100" Value="0" Visibility="Collapsed"
-                                                 Style="{StaticResource PremiumProgressBarStyle}"
+            <Grid x:Name="CountPanel" Grid.Column="2">
+                <Border Style="{StaticResource ShadowLayerStyle}" />
+                <Border Style="{StaticResource SurfaceCardStyle}" Background="{DynamicResource CountSurfaceBrush}">
+                    <Grid>
+                        <Grid HorizontalAlignment="Right" VerticalAlignment="Top" Width="115" Height="99"
+                              Clip="M0,0 L99,0 Q114,0 114,15 L114,99 0,99 Z" IsHitTestVisible="False">
+                            <Image Source="{DynamicResource ProductLogoImage}" Width="168" Height="168" Opacity="0.1"
+                                   Margin="29,-91,-82,-8" RenderOptions.BitmapScalingMode="HighQuality">
+                                <Image.RenderTransform><RotateTransform Angle="-19" CenterX="84" CenterY="84" /></Image.RenderTransform>
+                            </Image>
+                        </Grid>
+                        <Grid x:Name="CountLayout" Margin="19,0" VerticalAlignment="Center">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" /><RowDefinition Height="31" />
+                                <RowDefinition Height="76" /><RowDefinition Height="30" /><RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock x:Name="CountSectionHeader" Text="目标窗口数" FontWeight="SemiBold" FontSize="17" HorizontalAlignment="Center" />
+                                <TextBlock x:Name="CountScopeText" Text="三个应用共用" FontSize="13" Margin="0,6,0,0"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                            <Grid Grid.Row="2" MaxWidth="222">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="42" /><ColumnDefinition Width="*" /><ColumnDefinition Width="42" />
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="DecreaseButton" Style="{StaticResource StepButtonStyle}"
+                                        AutomationProperties.Name="减少目标窗口数" Click="DecreaseButton_Click">
+                                    <Path Data="M 0,0 H 14" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.5" VerticalAlignment="Center" />
+                                </Button>
+                                <TextBox x:Name="TargetCountBox" Grid.Column="1" Margin="4,0" FontFamily="Segoe UI" FontSize="55"
+                                         FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}"
+                                         Background="Transparent" BorderThickness="0" TextAlignment="Center" VerticalContentAlignment="Center"
+                                         MaxLength="2" AutomationProperties.Name="目标窗口数量" ToolTip="输入 1 到 10，或使用上下方向键"
+                                         PreviewKeyDown="TargetCountBox_PreviewKeyDown" PreviewTextInput="TargetCountBox_PreviewTextInput"
+                                         LostKeyboardFocus="TargetCountBox_LostKeyboardFocus" TextChanged="TargetCountBox_TextChanged" />
+                                <Button x:Name="IncreaseButton" Grid.Column="2" Style="{StaticResource StepButtonStyle}"
+                                        AutomationProperties.Name="增加目标窗口数" Click="IncreaseButton_Click">
+                                    <Path Data="M 0,7 H 14 M 7,0 V 14" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.5" />
+                                </Button>
+                            </Grid>
+                            <Grid Grid.Row="4" Height="30">
+                                <TextBlock x:Name="CountSaveHint" Text="正在读取设置…" FontSize="13" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource StatusAccentBrush}" HorizontalAlignment="Center" />
+                                <Button x:Name="RetryCountButton" Content="未保存 · 点击重试" Visibility="Collapsed" Height="30"
+                                        Foreground="{DynamicResource WarningBrush}" Style="{StaticResource QuietButtonStyle}"
+                                        Click="RetryCountButton_Click" />
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <Grid x:Name="SettingsWorkspace" Grid.Row="1" Margin="26,0" Visibility="Collapsed">
+            <Border Style="{StaticResource ShadowLayerStyle}" />
+            <Border Style="{StaticResource SurfaceCardStyle}" Padding="24,0,24,18">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="54" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="GeneralSettingsTabButton" Content="常规" Style="{StaticResource SettingsTabStyle}"
+                                Click="GeneralSettingsTabButton_Click" />
+                        <Button x:Name="ThemeSettingsTabButton" Content="主题" Style="{StaticResource SettingsTabStyle}"
+                                Click="ThemeSettingsTabButton_Click" />
+                        <Button x:Name="AboutSettingsTabButton" Content="软件介绍" Style="{StaticResource SettingsTabStyle}"
+                                Click="AboutSettingsTabButton_Click" />
+                    </StackPanel>
+                    <TextBlock x:Name="SettingsVersionText" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"
+                               VerticalAlignment="Center" HorizontalAlignment="Right" />
+
+                    <Grid x:Name="GeneralSettingsPanel" Grid.Row="1" Margin="0,17,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="55" /><ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Rectangle Grid.Column="1" Fill="{DynamicResource BorderBrush}" Width="1" />
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="109" /><RowDefinition Height="*" /><RowDefinition Height="36" /></Grid.RowDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="启动" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,6" />
+                                <CheckBox x:Name="RunAtStartupCheckBox" Content="开机启动" Style="{StaticResource SwitchStyle}" ToolTip="登录 Windows 时启动微窗助手"
+                                          Checked="RunAtStartupCheckBox_Changed" Unchecked="RunAtStartupCheckBox_Changed" />
+                                <CheckBox x:Name="StartMinimizedCheckBox" Content="启动时最小化" Style="{StaticResource SwitchStyle}" ToolTip="仅在开机启动时最小化"
+                                          Checked="StartMinimizedCheckBox_Changed" Unchecked="StartMinimizedCheckBox_Changed" />
+                            </StackPanel>
+                            <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource BorderBrush}">
+                                <Grid>
+                                    <TextBlock Text="本地诊断" Style="{StaticResource SectionTitleStyle}" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="SettingsFileStatusText" FontSize="12.5" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource StatusAccentBrush}" HorizontalAlignment="Right" />
+                                </Grid>
+                            </Border>
+                            <StackPanel Grid.Row="2" Orientation="Horizontal">
+                                <Button x:Name="OpenDataDirectoryButton" Content="打开数据目录" Click="OpenDataDirectoryButton_Click"
+                                        Style="{StaticResource SecondaryButtonStyle}" Height="36" Padding="14,0" />
+                                <Button x:Name="DiagnosticsButton" Content="脱敏报告" Margin="9,0,0,0" Click="DiagnosticsButton_Click"
+                                        Style="{StaticResource SecondaryButtonStyle}" Height="36" Padding="14,0"
+                                        ToolTip="在本地生成脱敏诊断报告" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Grid.Column="2">
+                            <Grid.RowDefinitions><RowDefinition Height="109" /><RowDefinition Height="*" /><RowDefinition Height="36" /></Grid.RowDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="版本与更新" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,6" />
+                                <CheckBox x:Name="AutoUpdateCheckBox" Content="每天检查更新" Style="{StaticResource SwitchStyle}"
+                                          Checked="AutoUpdateCheckBox_Changed" Unchecked="AutoUpdateCheckBox_Changed" />
+                                <CheckBox x:Name="AutoDownloadUpdatesCheckBox" Content="自动下载并校验" Style="{StaticResource SwitchStyle}" ToolTip="确认后才会安装"
+                                          Checked="AutoDownloadUpdatesCheckBox_Changed" Unchecked="AutoDownloadUpdatesCheckBox_Changed" />
+                            </StackPanel>
+                            <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource BorderBrush}">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="UpdateStatusText" Text="可手动检查更新" TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" FontSize="13" />
+                                    <TextBlock x:Name="UpdateScheduleText" Text="尚未检查" Margin="0,4,0,0"
+                                               TextTrimming="CharacterEllipsis" Style="{StaticResource CaptionStyle}" />
+                                    <ProgressBar x:Name="UpdateProgressBar" Height="4" Margin="0,6,0,0" Minimum="0" Maximum="100"
+                                                 Value="0" Visibility="Collapsed" Style="{StaticResource PremiumProgressBarStyle}"
                                                  Foreground="{DynamicResource AccentBrush}" />
                                 </StackPanel>
-                                <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <Button x:Name="SettingsReleaseButton" Content="发布版本 ↗"
-                                            Margin="0,0,10,0" Style="{StaticResource SecondaryButtonStyle}"
-                                            AutomationProperties.Name="从设置打开 GitHub 发布版本"
-                                            Click="ReleaseButton_Click" />
-                                    <Button x:Name="CheckUpdateButton" Content="检查更新"
-                                            Style="{StaticResource PrimaryButtonStyle}"
-                                            AutomationProperties.Name="立即检查 GitHub 新版本"
-                                            Click="CheckUpdateButton_Click" />
-                                    <Button x:Name="UpdateNowButton" Content="一键更新" Margin="10,0,0,0"
-                                            Visibility="Collapsed" Style="{StaticResource PrimaryButtonStyle}"
-                                            AutomationProperties.Name="下载校验并一键更新"
-                                            Click="UpdateNowButton_Click" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
+                            </Border>
+                            <StackPanel Grid.Row="2" Orientation="Horizontal">
+                                <Button x:Name="SettingsReleaseButton" Content="发布记录 ↗" Padding="12,0" Height="36"
+                                        Style="{StaticResource SecondaryButtonStyle}" Click="ReleaseButton_Click"
+                                        AutomationProperties.Name="打开 GitHub 发布记录" />
+                                <Button x:Name="CheckUpdateButton" Content="检查更新" Height="36" Padding="12,0" Margin="8,0,0,0"
+                                        Click="CheckUpdateButton_Click" AutomationProperties.Name="立即检查 GitHub 新版本">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=UpdateNowButton}" Value="Visible">
+                                                    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                                    <Setter Property="Template" Value="{StaticResource SecondaryTemplate}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button x:Name="UpdateNowButton" Content="一键更新" Height="36" Padding="12,0" Margin="8,0,0,0"
+                                        Style="{StaticResource PrimaryButtonStyle}" Visibility="Collapsed"
+                                        AutomationProperties.Name="下载校验并一键更新" Click="UpdateNowButton_Click" />
+                            </StackPanel>
+                        </Grid>
                     </Grid>
 
                     <Grid x:Name="ThemeSettingsPanel" Grid.Row="1" Visibility="Collapsed">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" /><ColumnDefinition Width="14" /><ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="28" /><RowDefinition Height="8" />
-                            <RowDefinition Height="*" /><RowDefinition Height="12" /><RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-                        <RadioButton x:Name="SystemThemeRadio" GroupName="ThemePreference" Tag="System"
-                                     Grid.ColumnSpan="3" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                     MinWidth="160" MinHeight="22"
-                                     Content="跟随 Windows 系统" Style="{StaticResource PremiumRadioStyle}"
-                                     Checked="ThemePreference_Checked" AutomationProperties.Name="跟随 Windows 系统主题" />
-                        <RadioButton x:Name="LightThemeRadio" Grid.Row="2" GroupName="ThemePreference" Tag="Light"
-                                     Style="{StaticResource ThemeChoiceCardStyle}" Checked="ThemePreference_Checked"
-                                     AutomationProperties.Name="日间主题">
-                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="100" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <Image Source="{StaticResource ThemePreviewLight}" Width="92" Height="50" HorizontalAlignment="Left" />
-                                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="日间" FontSize="14" FontWeight="SemiBold" />
-                                    <TextBlock Text="清透浅色 · 绿蓝点缀" FontSize="11" Margin="0,7,0,0" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                </StackPanel>
-                            </Grid>
-                        </RadioButton>
-                        <RadioButton x:Name="DarkThemeRadio" Grid.Row="2" Grid.Column="2" GroupName="ThemePreference" Tag="Dark"
-                                     Style="{StaticResource ThemeChoiceCardStyle}" Checked="ThemePreference_Checked"
-                                     AutomationProperties.Name="夜间主题">
-                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="100" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <Image Source="{StaticResource ThemePreviewDark}" Width="92" Height="50" HorizontalAlignment="Left" />
-                                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="夜间" FontSize="14" FontWeight="SemiBold" />
-                                    <TextBlock Text="低亮墨色 · 柔和护眼" FontSize="11" Margin="0,7,0,0" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                </StackPanel>
-                            </Grid>
-                        </RadioButton>
-                        <RadioButton x:Name="HalloweenLightThemeRadio" Grid.Row="4" GroupName="ThemePreference" Tag="HalloweenLight"
-                                     Style="{StaticResource ThemeChoiceCardStyle}" Checked="ThemePreference_Checked"
-                                     AutomationProperties.Name="万圣节日间主题">
-                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="100" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <Image Source="{StaticResource ThemePreviewHalloweenLight}" Width="92" Height="50" HorizontalAlignment="Left" />
-                                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="万圣日间" FontSize="14" FontWeight="SemiBold" />
-                                        <Image Width="18" Height="18" Margin="7,0,0,0" Source="{StaticResource HalloweenPumpkinImage}" />
-                                    </StackPanel>
-                                    <TextBlock Text="奶油暖白 · 南瓜橙色" FontSize="11" Margin="0,7,0,0" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                </StackPanel>
-                            </Grid>
-                        </RadioButton>
-                        <RadioButton x:Name="HalloweenThemeRadio" Grid.Row="4" Grid.Column="2" GroupName="ThemePreference" Tag="Halloween"
-                                     Style="{StaticResource ThemeChoiceCardStyle}" Checked="ThemePreference_Checked"
-                                     AutomationProperties.Name="万圣夜主题">
-                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="100" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <Image Source="{StaticResource ThemePreviewHalloween}" Width="92" Height="50" HorizontalAlignment="Left" />
-                                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="万圣夜" FontSize="14" FontWeight="SemiBold" />
-                                        <Image Width="18" Height="18" Margin="7,0,0,0" Source="{StaticResource HalloweenPumpkinImage}" />
-                                    </StackPanel>
-                                    <TextBlock Text="南瓜暖橙 · 静谧紫夜" FontSize="11" Margin="0,7,0,0" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                </StackPanel>
-                            </Grid>
-                        </RadioButton>
+                        <Grid.RowDefinitions><RowDefinition Height="59" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <TextBlock Text="界面主题" Style="{StaticResource SectionTitleStyle}" VerticalAlignment="Center" />
+                        <CheckBox x:Name="FollowSystemSwitch" Content="跟随 Windows" Style="{StaticResource SwitchStyle}"
+                                  Width="151" HorizontalAlignment="Right" Checked="FollowSystem_Changed" Unchecked="FollowSystem_Changed" />
+                        <UniformGrid Grid.Row="1" Rows="1" Columns="4" Margin="0,0,0,6">
+                            <RadioButton x:Name="LightThemeRadio" GroupName="ThemePreference" Tag="Light"
+                                         Style="{StaticResource ThemeChoiceCardStyle}" Margin="6,0"
+                                         Checked="ThemePreference_Checked" AutomationProperties.Name="日间主题">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="36" /></Grid.RowDefinitions>
+                                    <Image Source="{DynamicResource ThemePreviewLight}" Margin="0,1" MaxHeight="126" Stretch="Uniform" />
+                                    <TextBlock Grid.Row="1" Text="日间" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="Medium" />
+                                </Grid>
+                            </RadioButton>
+                            <RadioButton x:Name="DarkThemeRadio" GroupName="ThemePreference" Tag="Dark"
+                                         Style="{StaticResource ThemeChoiceCardStyle}" Margin="6,0"
+                                         Checked="ThemePreference_Checked" AutomationProperties.Name="夜间主题">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="36" /></Grid.RowDefinitions>
+                                    <Image Source="{DynamicResource ThemePreviewDark}" Margin="0,1" MaxHeight="126" Stretch="Uniform" />
+                                    <TextBlock Grid.Row="1" Text="夜间" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="Medium" />
+                                </Grid>
+                            </RadioButton>
+                            <RadioButton x:Name="HalloweenLightThemeRadio" GroupName="ThemePreference" Tag="HalloweenLight"
+                                         Style="{StaticResource ThemeChoiceCardStyle}" Margin="6,0"
+                                         Checked="ThemePreference_Checked" AutomationProperties.Name="万圣日间主题">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="36" /></Grid.RowDefinitions>
+                                    <Image Source="{DynamicResource ThemePreviewHalloweenLight}" Margin="0,1" MaxHeight="126" Stretch="Uniform" />
+                                    <TextBlock Grid.Row="1" Text="万圣日间" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="Medium" />
+                                </Grid>
+                            </RadioButton>
+                            <RadioButton x:Name="HalloweenThemeRadio" GroupName="ThemePreference" Tag="Halloween"
+                                         Style="{StaticResource ThemeChoiceCardStyle}" Margin="6,0"
+                                         Checked="ThemePreference_Checked" AutomationProperties.Name="万圣夜主题">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="36" /></Grid.RowDefinitions>
+                                    <Image Source="{DynamicResource ThemePreviewHalloween}" Margin="0,1" MaxHeight="126" Stretch="Uniform" />
+                                    <TextBlock Grid.Row="1" Text="万圣夜" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="Medium" />
+                                </Grid>
+                            </RadioButton>
+                        </UniformGrid>
                     </Grid>
 
-                    <Grid x:Name="AboutSettingsPanel" Grid.Row="1" Visibility="Collapsed">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1*" />
-                            <ColumnDefinition Width="16" />
-                            <ColumnDefinition Width="1*" />
-                        </Grid.ColumnDefinitions>
-
-                        <Border Style="{StaticResource RaisedCardStyle}" Padding="18,15">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="1" />
-                                    <RowDefinition Height="*" />
-                                </Grid.RowDefinitions>
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Width="52" Height="52" Source="{DynamicResource ProductLogoImage}" Stretch="Uniform"
-                                           RenderOptions.BitmapScalingMode="HighQuality" />
-                                    <StackPanel Margin="14,3,0,0">
-                                        <TextBlock Text="微窗助手" FontSize="17" FontWeight="SemiBold" />
-                                        <TextBlock Text="QQ · 微信 · 企业微信多开与补开工具" Margin="0,6,0,0"
-                                                   Style="{StaticResource CaptionStyle}" />
-                                    </StackPanel>
-                                </StackPanel>
-                                <Rectangle Grid.Row="1" Margin="0,12,0,0" Fill="{DynamicResource BorderBrush}" />
-                                <StackPanel Grid.Row="2" Margin="0,12,0,0">
-                                    <TextBlock Text="软件介绍" FontSize="13" FontWeight="SemiBold" />
-                                    <TextBlock x:Name="AboutSmartFillText"
-                                               Text="•  按目标数量智能补开，关闭一个也只补回一个。"
-                                               Margin="0,10,0,0" TextWrapping="Wrap" LineHeight="18"
-                                               Style="{StaticResource BodyStyle}" />
-                                    <TextBlock x:Name="AboutClientLocationText"
-                                               Text="•  自动识别官方客户端，也可手动指定安装位置。"
-                                               Margin="0,8,0,0" TextWrapping="Wrap" LineHeight="18"
-                                               Style="{StaticResource BodyStyle}" />
-                                    <TextBlock x:Name="AboutRestoreText"
-                                               Text="•  窗口误关后再次点击即可单独补回，支持 1–10 个窗口。"
-                                               Margin="0,8,0,0" TextWrapping="Wrap" LineHeight="18"
-                                               Style="{StaticResource BodyStyle}" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-
-                        <Border Grid.Column="2" Style="{StaticResource RaisedCardStyle}" Padding="18,15">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <StackPanel>
-                                    <TextBlock Text="快速上手" FontSize="14" FontWeight="SemiBold" />
-                                    <TextBlock Text="主界面只保留常用操作" Margin="0,6,0,0"
-                                               Style="{StaticResource CaptionStyle}" />
-                                </StackPanel>
-                                <StackPanel Grid.Row="1" Margin="0,12,0,0">
-                                    <TextBlock Text="01   设置右侧目标窗口数" FontWeight="SemiBold"
-                                               Foreground="{DynamicResource AccentBrush}" />
-                                    <TextBlock Text="02   点击 QQ、微信或企业微信的“启动 / 补开”" Margin="0,13,0,0"
-                                               FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
-                                    <TextBlock Text="03   误关可补回，需要时可“全部退出”" Margin="0,13,0,0"
-                                               FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
-                                </StackPanel>
-                                <Border Grid.Row="2" Padding="12,8" CornerRadius="10"
-                                        Background="{DynamicResource SuccessSurfaceBrush}">
-                                    <TextBlock Text="目标数量和主题自动保存" TextAlignment="Center"
-                                               FontSize="11" Foreground="{DynamicResource SuccessBrush}" />
-                                </Border>
-                            </Grid>
-                        </Border>
+                    <Grid x:Name="AboutSettingsPanel" Grid.Row="1" Visibility="Collapsed" Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="1*" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <Image Width="68" Height="68" Source="{DynamicResource ProductLogoImage}" RenderOptions.BitmapScalingMode="HighQuality" />
+                            <TextBlock Text="微窗助手" FontSize="17" FontWeight="SemiBold" Margin="0,10,0,0" HorizontalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="窗口管理" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12" />
+                            <TextBlock x:Name="AboutRestoreText" Text="QQ、微信与企业微信共用一个目标数量，范围为 1–10 个窗口。" Style="{StaticResource BodyStyle}" />
+                            <TextBlock x:Name="AboutSmartFillText" Text="点击应用右侧的按钮启动或补开。关闭一个，只补回一个。" Style="{StaticResource BodyStyle}" Margin="0,10,0,0" />
+                            <TextBlock Text="调低目标数量时，已打开的窗口会保留。" Style="{StaticResource BodyStyle}" Margin="0,10,0,0" />
+                            <TextBlock x:Name="AboutClientLocationText" Text="程序自动识别官方客户端。点击「…」查看或手动指定安装位置。" Style="{StaticResource BodyStyle}" Margin="0,10,0,0" />
+                            <TextBlock Text="点击左下角窗口数，在总数和各应用数量之间切换。" Style="{StaticResource BodyStyle}" Margin="0,10,0,0" />
+                        </StackPanel>
                     </Grid>
                 </Grid>
             </Border>
         </Grid>
 
-        <Border Grid.Row="2" Background="{DynamicResource WindowTopBrush}"
-                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="28,0">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="{DynamicResource SuccessBrush}"
-                         VerticalAlignment="Center" />
-                <StackPanel x:Name="FooterCountsPanel" Grid.Column="1" Margin="10,0,22,0" MinWidth="158" VerticalAlignment="Center"
-                            HorizontalAlignment="Left">
-                    <StackPanel x:Name="FooterQQCountLine" Orientation="Horizontal" HorizontalAlignment="Left">
-                        <TextBlock Text="当前 QQ 窗口" FontSize="10.5"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <TextBlock x:Name="FooterQQCount" Text="0" Margin="8,0" FontSize="12"
-                                   FontWeight="Bold" Foreground="{DynamicResource InfoBrush}" />
-                        <TextBlock Text="个" FontSize="10.5"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+        <Grid Grid.Row="2" Margin="20,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="CounterButton" Style="{StaticResource QuietButtonStyle}" Click="CounterButton_Click"
+                    Padding="6,0" HorizontalAlignment="Left" ToolTip="按应用显示窗口数">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE8FD;" FontFamily="Segoe MDL2 Assets" FontSize="15" Margin="0,0,8,0" VerticalAlignment="Center" />
+                    <StackPanel x:Name="FooterTotalLine" Orientation="Horizontal">
+                        <TextBlock Text="共" VerticalAlignment="Center" />
+                        <TextBlock x:Name="FooterTotal" Text="0" FontFamily="Segoe UI" Margin="7,0" FontSize="15" FontWeight="Bold"
+                                   Foreground="{DynamicResource StatusAccentBrush}" />
+                        <TextBlock Text="个窗口" VerticalAlignment="Center" />
                     </StackPanel>
-                    <StackPanel x:Name="FooterWeChatCountLine" Orientation="Horizontal" HorizontalAlignment="Left">
-                        <TextBlock Text="当前微信窗口" FontSize="10.5"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <TextBlock x:Name="FooterWeChatCount" Text="0" Margin="8,0" FontSize="12"
-                                   FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
-                        <TextBlock Text="个" FontSize="10.5"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                    </StackPanel>
-                    <StackPanel x:Name="FooterWeComCountLine" Orientation="Horizontal"
-                                HorizontalAlignment="Left">
-                        <TextBlock Text="当前企业微信窗口" FontSize="10.5"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <TextBlock x:Name="FooterWeComCount" Text="0" Margin="8,0" FontSize="12"
-                                   FontWeight="Bold" Foreground="{DynamicResource InfoBrush}" />
-                        <TextBlock Text="个" FontSize="10.5"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <StackPanel x:Name="FooterCountsPanel" MinWidth="200" Orientation="Horizontal" Visibility="Collapsed">
+                        <StackPanel x:Name="FooterQQCountLine" Orientation="Horizontal">
+                            <TextBlock Text="QQ" VerticalAlignment="Center" />
+                            <TextBlock x:Name="FooterQQCount" Text="0" FontFamily="Segoe UI" Margin="8,0,0,0" FontSize="15" FontWeight="Bold"
+                                       Foreground="{DynamicResource InfoBrush}" />
+                        </StackPanel>
+                        <StackPanel x:Name="FooterWeChatCountLine" Orientation="Horizontal" Margin="14,0,0,0">
+                            <TextBlock Text="微信" VerticalAlignment="Center" />
+                            <TextBlock x:Name="FooterWeChatCount" Text="0" FontFamily="Segoe UI" Margin="8,0,0,0" FontSize="15" FontWeight="Bold"
+                                       Foreground="{DynamicResource SuccessBrush}" />
+                        </StackPanel>
+                        <StackPanel x:Name="FooterWeComCountLine" Orientation="Horizontal" Margin="14,0,0,0">
+                            <TextBlock Text="企业微信" VerticalAlignment="Center" />
+                            <TextBlock x:Name="FooterWeComCount" Text="0" FontFamily="Segoe UI" Margin="8,0,0,0" FontSize="15" FontWeight="Bold"
+                                       Foreground="{DynamicResource InfoBrush}" />
+                        </StackPanel>
                     </StackPanel>
                 </StackPanel>
-                <TextBlock x:Name="FooterStatus" Grid.Column="2" Text=""
-                           Margin="0,0,12,0" VerticalAlignment="Center" Style="{StaticResource BodyStyle}"
-                           TextTrimming="CharacterEllipsis" />
-                <Button x:Name="SettingsButton" Grid.Column="3" Content="设置"
-                        Style="{StaticResource TextButtonStyle}" AutomationProperties.Name="打开设置界面"
-                        ToolTip="切换主题、生成诊断报告和管理版本更新" Click="SettingsButton_Click" />
-            </Grid>
-        </Border>
+            </Button>
+            <TextBlock x:Name="FooterStatus" Grid.Column="2" Text="" FontSize="13" Margin="12,0" TextAlignment="Center"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                       AutomationProperties.LiveSetting="Polite" />
+            <Button x:Name="SettingsButton" Grid.Column="3" Style="{StaticResource QuietButtonStyle}" Padding="10,0"
+                    Foreground="{DynamicResource TextBrush}" AutomationProperties.Name="打开设置界面" Click="SettingsButton_Click">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" FontSize="16" VerticalAlignment="Center" Margin="0,0,7,0" />
+                    <TextBlock Text="设置" />
+                </StackPanel>
+            </Button>
+        </Grid>
         </Grid>
     </Grid>
 </Window>

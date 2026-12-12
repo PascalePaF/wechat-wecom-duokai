@@ -109,7 +109,7 @@ namespace WechatDuokai.Installer
         private void UpdateThemeButton()
         {
             var dark = ThemeManager.IsDark;
-            ThemeGlyph.Text = dark ? "☀" : "☾";
+            ThemeGlyph.Text = dark ? "\uE706" : "\uE708";
             ThemeLabel.Text = dark ? "日间" : "夜间";
         }
     }

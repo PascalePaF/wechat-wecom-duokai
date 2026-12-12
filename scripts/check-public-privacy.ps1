@@ -6,6 +6,13 @@ $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $version = [string]$versions.Project.PropertyGroup.WechatDuokaiVersion
 $script:issues = [Collections.Generic.List[string]]::new()
 $script:checked = 0
+# Retain only the exact demo images reviewed for the previous release.
+$reviewedScreenshots = @{
+    'docs/assets/v1.2.3-main-dark-901x513.png' = '6F2F2AEFDB0A6299036893CC21EEB6C211EB21DC735CE79EA8726480A17C2D0F'
+    'docs/assets/v1.2.3-main-light-901x513.png' = 'FE608637857F3EEBE86039483F5A804F8FDB34F10A055AC860DAE91A4441A42C'
+    'docs/assets/v1.2.3-settings-dark-901x513.png' = 'B19812609E267F6EA53F08AE5580D583F12916D01E396E77E7062ACB209F5E85'
+    'docs/assets/v1.2.3-settings-light-901x513.png' = '9BB4C653074ABEC78B3DA5BB3BAE4306833AEBB18A7A731294CF556BE8150D9F'
+}
 $privatePath = '(?i)\b[a-z]:\\(?:Users\\(?!Public\\|Default\\|runneradmin\\)|Acode\\|A IDM download path\\|中文安装地址\\|EnglishDownloadInstallPath\\|Visual Studio\\)'
 $credential = '(?:gh[pousr]_[a-zA-Z0-9]{30,}|github_pat_[a-zA-Z0-9_]{50,}|AKIA[A-Z0-9]{16}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)'
 
@@ -37,6 +44,7 @@ foreach ($relative in $tracked) {
         -not $relative.StartsWith('docs/assets/v1.2.0-') -and
         -not $relative.StartsWith('docs/assets/v1.2.1-') -and
         -not $relative.StartsWith('docs/assets/v1.2.2-') -and
+        -not ($reviewedScreenshots.ContainsKey($relative) -and (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -eq $reviewedScreenshots[$relative]) -and
         -not $relative.StartsWith('docs/assets/v' + $version + '-')) {
         $script:issues.Add("旧的非演示界面图片不再进入当前发布树：$relative")
     }
