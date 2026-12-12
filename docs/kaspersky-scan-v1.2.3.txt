@@ -1,0 +1,86 @@
+; 微窗助手 V1.2.3 | 卡巴斯基扫描记录
+; 源码提交 7b633b92509e506c2b1721366fa4d80eb983dea6
+; Windows 构建 https://github.com/PascalePaF/wechat-wecom-duokai/actions/runs/48916693877
+; 正式构建共 27 个文件，扫描前后 SHA-256 一致。已隐藏本机路径。
+; AV bases release date: 2026-12-11 21:38:00 (full)
+; 44 个对象全部正常。检测、可疑、跳过、损坏及错误均为 0。
+; 98204b642e77c8ba709ca58921cc815ff9c82073f4142297927bb8759e7c8383  installer/wechat_duokai-setup-v1.2.3.exe
+; 7a27b99210c9184bc9fb284bf4ca5e9f5f55e4b702c239080775c980225e041a  installer/wechat_duokai-cleanup-v1.2.3.exe
+; 251991b00fb0bbfdf9d8aa4648cf61a9f701973ae23fde24c46624c1e6f4b596  portable/wechat_duokai-portable-v1.2.3.zip
+; eb64a9e6a9638bbf47aab4fffeda2149f708e59a8d4bba174fd4a9cde44aa962  portable/wechat_duokai-portable-v1.2.3/wechat_duokai.exe
+; c39f05f9d4bfa9298f8fc49d732073fb7cc83019c930bdb1496a147fa7d87e2e  portable/wechat_duokai-portable-v1.2.3/WechatDuokai.Core.dll
+; --- Settings ---
+; Action on detect:	Report only
+; Scan objects:	All objects
+; Use iChecker:	No
+; Use iSwift:	No
+; Try disinfect:	No
+; Try delete:	No
+; Try delete container:	No
+; Scan archives:	No
+; Exclude by mask:	No
+; Include by mask:	No
+; Objects to scan:
+; 	"[发布目录]\"	Enable = Yes	Recursive = Yes
+; ------------------
+2026-12-11 18:07:07	Scan_Objects$10719                         starting   1
+2026-12-11 18:07:07	[发布目录]\.wechat-duokai-artifacts	ok
+2026-12-11 18:07:07	[发布目录]\sbom-validation.json	ok
+2026-12-11 18:07:07	[发布目录]\release-manifest.txt	ok
+2026-12-11 18:07:07	[发布目录]\SHA256SUMS.txt	ok
+2026-12-11 18:07:07	[发布目录]\wechat-duokai-v1.2.3-one-click-update-validation-report.md	ok
+2026-12-11 18:07:07	[发布目录]\update-manifest.json	ok
+2026-12-11 18:07:07	[发布目录]\wechat-duokai-v1.2.3-security-audit.txt	ok
+2026-12-11 18:07:07	[发布目录]\wechat-duokai-v1.2.3-ui-regression-matrix.md	ok
+2026-12-11 18:07:07 	[发布目录]\portable\wechat_duokai-portable-v1.2.3.zip	archive	ZIP
+2026-12-11 18:07:07	Scan_Objects$10719                         running    28
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3\.wechat-duokai-portable	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3.zip//.wechat-duokai-portable	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3.zip//LICENSE.txt	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3\LICENSE.txt	ok
+2026-12-11 18:07:07 	[发布目录]\installer\wechat_duokai-setup-v1.2.3.exe	archive	dotNetResources
+2026-12-11 18:07:07	[发布目录]\installer\wechat_duokai-cleanup-v1.2.3.exe	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3.zip//README.md	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3\README.md	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3\SECURITY-AUDIT.md	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3.zip//SECURITY-AUDIT.md	ok
+2026-12-11 18:07:07	[发布目录]\installer\wechat_duokai-setup-v1.2.3.exe//data0005.res	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3.zip//wechat_duokai-cleanup-v1.2.3.exe	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3\WechatDuokai.Core.dll	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3\wechat_duokai-cleanup-v1.2.3.exe	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3\wechat_duokai.exe.config	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3\一键更新安全验证报告.md	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3\使用说明.txt	ok
+2026-12-11 18:07:07	[发布目录]\installer\wechat_duokai-setup-v1.2.3.exe//data0006.res	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3\全项目自查报告.md	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3\wechat_duokai.exe	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3\安全说明-旧版EXE硬编码路径报告.txt	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3.zip//wechat_duokai.exe	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3\完整安全审计与卡巴斯基告警调查报告.txt	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3\版本说明.md	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3.zip//wechat_duokai.exe.config	ok
+2026-12-11 18:07:07	[发布目录]\_manifest\spdx_2.2\manifest.spdx.json.sha256	ok
+2026-12-11 18:07:07	[发布目录]\_manifest\spdx_2.2\manifest.spdx.json	ok
+2026-12-11 18:07:07	[发布目录]\installer\wechat_duokai-setup-v1.2.3.exe//data0008.res	ok
+2026-12-11 18:07:07	[发布目录]\installer\wechat_duokai-setup-v1.2.3.exe	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3.zip//WechatDuokai.Core.dll	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3.zip//一键更新安全验证报告.md	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3.zip//使用说明.txt	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3.zip//全项目自查报告.md	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3.zip//安全说明-旧版EXE硬编码路径报告.txt	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3.zip//完整安全审计与卡巴斯基告警调查报告.txt	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3.zip//版本说明.md	ok
+2026-12-11 18:07:07	[发布目录]\portable\wechat_duokai-portable-v1.2.3.zip	ok
+2026-12-11 18:07:07	Scan_Objects$10719                         completed
+;  --- Statistics ---
+; Time Start:	2026-12-11 18:07:07
+; Time Finish:	2026-12-11 18:07:07
+; Processed objects:	44
+; Total OK:	44
+; Total detected:	0
+; Suspicions:	0
+; Total skipped:	0
+; Password protected:	0
+; Corrupted:	0
+; Errors:	0
+;  ------------------
