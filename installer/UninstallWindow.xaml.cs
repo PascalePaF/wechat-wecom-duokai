@@ -65,8 +65,8 @@ namespace WechatDuokai.Installer
             if (deleteSource &&
                 (!InstallerEngine.ValidateSourceRoot(_locations.SourceRoot) || ConfirmSourceDeletion.IsChecked != true))
             {
-                ThemedDialogService.Show(this, "安全保护",
-                    "源码目录未通过安全校验，未执行删除。", true);
+                ThemedDialogService.Show(this, "清理失败",
+                    "请确认源码目录和删除选项。", true);
                 return;
             }
 

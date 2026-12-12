@@ -24,6 +24,9 @@
     <Compile Remove="UninstallWindow.xaml.cs" />
     <Page Remove="UninstallWindow.xaml" />
     <Compile Include="..\shared\UpdateProtocol.cs" Link="Update\UpdateProtocol.cs" />
+    <Compile Include="..\shared\LegacyPreferences.cs" Link="IO\LegacyPreferences.cs" />
+    <Reference Include="System.Security" />
+    <Compile Include="..\shared\PayloadJournal.cs" Link="Update\PayloadJournal.cs" />
     <Compile Include="..\shared\SafeLocalFile.cs" Link="IO\SafeLocalFile.cs" />
     <Compile Include="..\shared\WpfPresentation.cs" Link="Presentation\WpfPresentation.cs" />
     <Compile Include="..\shared\HalloweenPresentation.cs" Link="Presentation\HalloweenPresentation.cs" />

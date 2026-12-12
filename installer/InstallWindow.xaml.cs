@@ -96,12 +96,11 @@ namespace WechatDuokai.Installer
             {
                 var closeChoice = ThemedDialogService.Confirm(this,
                     "需要关闭正在运行的助手",
-                    "检测到这个安装位置的微窗助手正在运行。\r\n\r\n" +
-                    "是否先正常关闭助手，再继续覆盖安装？QQ、微信和企业微信不会被关闭。",
+                    "关闭当前运行的微窗助手并继续安装？",
                     "关闭并安装");
                 if (!closeChoice)
                 {
-                    SetStatus("安装已暂停；正在运行的助手保持不变", "WarningBrush");
+                    SetStatus("安装已暂停", "WarningBrush");
                     return;
                 }
 
@@ -111,8 +110,7 @@ namespace WechatDuokai.Installer
                 {
                     var forceChoice = ThemedDialogService.Confirm(this,
                         "助手仍在运行",
-                        "助手未能在 5 秒内正常退出。\r\n\r\n" +
-                        "是否只强制关闭该安装目录中的助手进程，然后继续安装？QQ、微信和企业微信不会被关闭。",
+                        "助手未响应，强制关闭后继续安装？",
                         "强制关闭助手", true);
                     if (!forceChoice)
                     {
@@ -144,7 +142,7 @@ namespace WechatDuokai.Installer
             }
             catch (Exception ex)
             {
-                SetStatus("安装失败；原有客户端文件未被修改", "DangerBrush");
+                SetStatus("安装失败", "DangerBrush");
                 ThemedDialogService.Show(this, "安装失败", ex.Message, true);
                 SetInteractiveState(true);
             }
@@ -164,7 +162,7 @@ namespace WechatDuokai.Installer
             SecondaryButton.IsEnabled = true;
             PrimaryButton.Content = "确认并启动";
             SecondaryButton.Content = "稍后启动";
-            SetStatus("安装完成；应用尚未启动", "SuccessBrush");
+            SetStatus("安装完成", "SuccessBrush");
             PrimaryButton.Focus();
         }
 
@@ -172,11 +170,11 @@ namespace WechatDuokai.Installer
         {
             Title = "微窗助手 V" + _updatePlan.TargetVersion + " 更新程序";
             HeaderTitle.Text = "更新微窗助手";
-            HeaderSubtitle.Text = "校验正式 Release · 安全覆盖 · 保留本地数据";
+            HeaderSubtitle.Text = "正在安装新版本";
             VersionText.Text = "V" + _updatePlan.TargetVersion;
             LocationTitle.Text = "当前程序位置";
-            LocationSubtitle.Text = "只更新经过标记验证的安装版或绿色版目录";
-            LocationHint.Text = "更新前会再次验证安装包 SHA-256；失败时自动恢复旧程序文件，data 文件夹不会被覆盖。";
+            LocationSubtitle.Text = "更新位置";
+            LocationHint.Text = "更新时保留设置和本地数据。";
             System.Windows.Controls.Grid.SetColumnSpan(InstallPathText, 2);
             BrowseButton.Visibility = Visibility.Collapsed;
             DesktopShortcutCheckBox.Visibility = Visibility.Collapsed;
@@ -197,7 +195,7 @@ namespace WechatDuokai.Installer
             _autoUpdateRunning = true;
             SetInteractiveState(false);
             PrimaryButton.Visibility = Visibility.Collapsed;
-            SetStatus("正在等待旧版本安全退出…", "AccentBrush");
+            SetStatus("正在关闭旧版本…", "AccentBrush");
             Mouse.OverrideCursor = Cursors.Wait;
             await Task.Delay(120);
             try
@@ -211,10 +209,8 @@ namespace WechatDuokai.Installer
             }
             catch (Exception ex)
             {
-                SetStatus("更新未完成 · 已保留或恢复原版本", "DangerBrush");
-                ThemedDialogService.Show(this, "更新失败",
-                    "一键更新没有完成。程序已停止覆盖，并尽可能恢复原版本。\r\n\r\n" +
-                    ex.Message + "\r\n\r\n如仍有问题，可从 GitHub Release 手动下载安装。", true);
+                SetStatus("更新失败", "DangerBrush");
+                ThemedDialogService.Show(this, "更新失败", ex.Message, true);
                 SecondaryButton.Content = "关闭";
                 SecondaryButton.IsEnabled = true;
             }
@@ -244,7 +240,7 @@ namespace WechatDuokai.Installer
             }
             catch (Exception ex)
             {
-                SetStatus("应用未能启动；已写入的程序仍然保留", "WarningBrush");
+                SetStatus("启动失败", "WarningBrush");
                 ThemedDialogService.Show(this, "启动提示",
                     (_updatePlan == null ? "安装" : "更新") +
                     "已经完成，但启动应用失败：\r\n" + ex.Message, true);

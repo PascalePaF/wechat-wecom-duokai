@@ -35,9 +35,9 @@ namespace WechatDuokai.Core
         public WeComRegistryRecoveryResult RecoverPendingWeComRegistryState()
         {
             try { return _startupRecovery = _weComLaunchPolicy.RecoverPendingSession() ??
-                new WeComRegistryRecoveryResult(WeComRegistryRecoveryOutcome.RetryRequired, "启动恢复检查没有返回有效结果，请生成本地诊断后重启助手重试。"); }
+                new WeComRegistryRecoveryResult(WeComRegistryRecoveryOutcome.RetryRequired, "企业微信配置读取失败，请重启助手。"); }
             catch (Exception) { return _startupRecovery = new WeComRegistryRecoveryResult(WeComRegistryRecoveryOutcome.RetryRequired,
-                "启动恢复检查未完成；本次不修改企业微信多开注册表。请核对程序目录权限，生成本地诊断后重启助手重试。"); }
+                "企业微信配置恢复失败，请重启助手。"); }
         }
 
         public int GetInstanceCount(AppDefinition application)
@@ -97,7 +97,7 @@ namespace WechatDuokai.Core
 
             if (application.Kind == AppKind.WeCom && targetCount > 2)
             {
-                reportStatus?.Invoke("正在启用企业微信三开兼容模式；原注册表设置会自动恢复…");
+                reportStatus?.Invoke("正在启动企业微信…");
             }
 
             var launchScope = application.Kind == AppKind.WeCom
@@ -147,8 +147,7 @@ namespace WechatDuokai.Core
             result.Success = result.AfterCount >= targetCount;
             result.Message = result.Success
                 ? $"{application.DisplayName}已达到目标数量：{result.AfterCount} 个。"
-                : $"已请求补开 {result.StartedCount} 个，但目前检测到 {result.AfterCount}/{targetCount} 个。" +
-                  " 如果窗口稍后出现，状态会自动刷新；若仍未补开，请打开本地诊断并核对官方客户端版本。";
+                :  $"{application.DisplayName}当前 {result.AfterCount} 个，目标 {targetCount} 个";
             return result;
         }
 
@@ -180,7 +179,7 @@ namespace WechatDuokai.Core
             }
 
             var processIds = GetApplicationProcessIds(application);
-            reportStatus?.Invoke("正在安全退出全部" + application.DisplayName + "窗口…");
+            reportStatus?.Invoke("正在退出" + application.DisplayName + "…");
             var closeSummary = await Task.Run(() => _environment.CloseProcesses(
                 processIds, application.ExecutablePath, TimeSpan.FromSeconds(2),
                 cancellationToken), cancellationToken);
@@ -196,13 +195,30 @@ namespace WechatDuokai.Core
                 await _environment.DelayAsync(TimeSpan.FromMilliseconds(250), cancellationToken);
             }
             result.RemainingProcessCount = GetApplicationProcessIds(application).Count;
-            result.Success = result.AfterCount == 0;
-            result.Message = result.Success
-                ? application.DisplayName + "已全部退出，共关闭 " + result.BeforeCount + " 个窗口。"
-                : application.DisplayName + "仍有 " + result.AfterCount +
-                  " 个窗口未退出；请保存工作后手动关闭，或稍后重试。";
+            result.Success = result.RemainingProcessCount == 0;
+            if (result.Success) result.AfterCount = result.AccessDeniedProcessCount = 0;
+            result.Message = ClientShutdownWorkflow.FormatResult(application.DisplayName, result, false);
             RecordExitResult(application, result);
             return result;
+        }
+
+        // A passive follow-up can update a late result. It must never send another close request.
+        public async Task<bool> ConfirmExitAsync(AppDefinition application, CancellationToken token)
+        {
+            if (!(_environment is IClientShutdownEnvironment shutdown)) return false;
+            using (var session = shutdown.BeginClientShutdown(application))
+            {
+                for (var i = 0; i < 3; i++)
+                {
+                    if (i > 0) await _environment.DelayAsync(TimeSpan.FromMilliseconds(250), token);
+                    var state = await Task.Run(session.Refresh, token);
+                    if (state.InspectionFailed || state.UnverifiedProcessCount > 0 || state.Processes.Count != 0)
+                        return false;
+                }
+            }
+            RecordExitResult(application, new ExitAllResult { Success = true, WindowCountKnown = true,
+                Message = application.DisplayName + "已全部退出" });
+            return true;
         }
 
         private void RecordExitResult(AppDefinition application, ExitAllResult result)

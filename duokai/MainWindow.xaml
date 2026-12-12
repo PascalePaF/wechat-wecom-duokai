@@ -114,7 +114,7 @@
                                                 VerticalAlignment="Center">
                                         <Button x:Name="QQExitButton" Width="68" Height="34" Content="全部退出"
                                                 Style="{StaticResource ExitButtonStyle}" Margin="0,0,8,0"
-                                                ToolTip="退出当前会话中的全部 QQ 窗口（不会注销账号）"
+                                                ToolTip="退出全部 QQ 窗口和后台"
                                                 AutomationProperties.Name="退出全部 QQ 窗口"
                                                 Click="QQExitButton_Click" />
                                         <Button x:Name="QQButton" Width="108" Height="34"
@@ -154,7 +154,7 @@
                                     <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                         <Button x:Name="WeChatExitButton" Width="68" Height="34" Content="全部退出"
                                                 Style="{StaticResource ExitButtonStyle}" Margin="0,0,8,0"
-                                                ToolTip="退出当前会话中的全部微信窗口（不会注销账号）"
+                                                ToolTip="退出全部微信窗口和后台"
                                                 AutomationProperties.Name="退出全部微信窗口"
                                                 Click="WeChatExitButton_Click" />
                                         <Button x:Name="WeChatButton" Width="108" Height="34"
@@ -194,7 +194,7 @@
                                     <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                         <Button x:Name="WeComExitButton" Width="68" Height="34" Content="全部退出"
                                                 Style="{StaticResource ExitButtonStyle}" Margin="0,0,8,0"
-                                                ToolTip="退出当前会话中的全部企业微信窗口（不会注销账号）"
+                                                ToolTip="退出全部企业微信窗口和后台"
                                                 AutomationProperties.Name="退出全部企业微信窗口"
                                                 Click="WeComExitButton_Click" />
                                         <Button x:Name="WeComButton" Width="108" Height="34"
@@ -252,9 +252,14 @@
                             </Grid>
                             <Border Grid.Row="4" Padding="10,7" CornerRadius="10"
                                     Background="{DynamicResource SuccessSurfaceBrush}">
-                                <TextBlock x:Name="CountSaveHint" Text="●  数量会自动保存" FontSize="11"
-                                           HorizontalAlignment="Center"
-                                           Foreground="{DynamicResource SuccessBrush}" />
+                                <Grid>
+                                    <TextBlock x:Name="CountSaveHint" Text="●  数量会自动保存" FontSize="11"
+                                               HorizontalAlignment="Center" Foreground="{DynamicResource SuccessBrush}" />
+                                    <Button x:Name="RetryCountButton" Content="未保存 · 点击重试" Visibility="Collapsed"
+                                            Padding="0" MinHeight="0" FontSize="11" Height="16"
+                                            Style="{StaticResource TextButtonStyle}" Foreground="{DynamicResource WarningBrush}"
+                                            AutomationProperties.Name="重新保存窗口数量" Click="RetryCountButton_Click" />
+                                </Grid>
                             </Border>
                         </Grid>
                     </Border>
@@ -324,7 +329,7 @@
                                     <CheckBox x:Name="RunAtStartupCheckBox"
                                               Content="开机后自动启动微窗助手"
                                               Style="{StaticResource PremiumCheckBoxStyle}"
-                                              ToolTip="仅启动助手，不会自动打开 QQ、微信或企业微信"
+                                              ToolTip="登录 Windows 时启动微窗助手"
                                               Checked="RunAtStartupCheckBox_Changed"
                                               Unchecked="RunAtStartupCheckBox_Changed" />
                                     <CheckBox x:Name="StartMinimizedCheckBox" Margin="28,7,0,0"
@@ -358,7 +363,7 @@
                                                     Padding="12,0" Content="脱敏报告"
                                                     Style="{StaticResource SecondaryButtonStyle}"
                                                     AutomationProperties.Name="生成路径已脱敏的本地诊断报告"
-                                                    ToolTip="在程序目录生成本地报告，不会上传"
+                                                    ToolTip="生成本地脱敏报告"
                                                     Click="DiagnosticsButton_Click" />
                                         </StackPanel>
                                     </Grid>
@@ -384,11 +389,11 @@
                                 <CheckBox x:Name="AutoDownloadUpdatesCheckBox" Grid.Row="2" Margin="0,7,0,0"
                                            Content="发现后自动下载并校验（安装前确认）"
                                            Style="{StaticResource PremiumCheckBoxStyle}"
-                                           ToolTip="只从本项目 GitHub Release 下载；不会静默执行安装程序"
+                                           ToolTip="从 GitHub 下载，确认后安装"
                                            Checked="AutoDownloadUpdatesCheckBox_Changed"
                                            Unchecked="AutoDownloadUpdatesCheckBox_Changed" />
                                 <StackPanel Grid.Row="3" Margin="0,7,0,7" VerticalAlignment="Center">
-                                    <TextBlock x:Name="UpdateStatusText" Text="可手动检查；安装前始终需要确认"
+                                    <TextBlock x:Name="UpdateStatusText" Text="可手动检查更新"
                                                TextWrapping="Wrap" LineHeight="16" Style="{StaticResource CaptionStyle}" />
                                     <TextBlock x:Name="UpdateScheduleText" Text="尚未完成版本检查"
                                                Margin="0,4,0,0" TextTrimming="CharacterEllipsis"
@@ -545,7 +550,7 @@
                                 </StackPanel>
                                 <Border Grid.Row="2" Padding="12,8" CornerRadius="10"
                                         Background="{DynamicResource SuccessSurfaceBrush}">
-                                    <TextBlock Text="只管理窗口，不修改客户端文件" TextAlignment="Center"
+                                    <TextBlock Text="目标数量和主题自动保存" TextAlignment="Center"
                                                FontSize="11" Foreground="{DynamicResource SuccessBrush}" />
                                 </Border>
                             </Grid>

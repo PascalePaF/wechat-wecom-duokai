@@ -18,6 +18,26 @@ namespace WechatDuokai.Presentation
         internal string Message { get; set; }
 
         internal string ExistingOwnedCommand { get; set; }
+
+        internal string WrittenCommand { get; set; }
+
+        internal bool UndoIfUnchanged(string registryPath = WindowsStartupIntegration.RunKeyPath,
+            string valueName = WindowsStartupIntegration.ValueName)
+        {
+            if (!Changed) return true;
+            try
+            {
+                using (var key = Registry.CurrentUser.OpenSubKey(registryPath, true))
+                {
+                    if (key == null || !object.Equals(key.GetValue(valueName, null,
+                        RegistryValueOptions.DoNotExpandEnvironmentNames), WrittenCommand)) return false;
+                    if (ExistingOwnedCommand == null) key.DeleteValue(valueName, false);
+                    else key.SetValue(valueName, ExistingOwnedCommand, RegistryValueKind.String);
+                    return true;
+                }
+            }
+            catch (Exception) { return false; }
+        }
     }
 
     internal static class WindowsStartupIntegration
@@ -133,8 +153,8 @@ namespace WechatDuokai.Presentation
                             Enabled = false,
                             Conflict = true,
                             Message = enabled
-                                ? "检测到同名启动项已被其他程序设置；已保留原值，未进行覆盖。"
-                                : "同名启动项不属于微窗助手，已保留原值；本程序不会再尝试自动启动。"
+                                ? "开机启动项已被其他程序占用"
+                                : "开机启动已关闭"
                         };
                     }
 
@@ -149,11 +169,12 @@ namespace WechatDuokai.Presentation
                             Succeeded = true,
                             Enabled = false,
                             Changed = isCurrentCopy || isPreviousLocation,
+                            ExistingOwnedCommand = current,
                             Conflict = isOwned && !isCurrentCopy && !isPreviousLocation,
                             Message = isCurrentCopy || isPreviousLocation
                                 ? "已关闭开机自动启动"
                                 : isOwned
-                                    ? "另一份微窗助手占用开机启动项；已保留对方设置。"
+                                    ? "正在使用另一份微窗助手开机启动"
                                     : "开机自动启动已处于关闭状态"
                         };
                     }
@@ -166,7 +187,7 @@ namespace WechatDuokai.Presentation
                             Enabled = false,
                             Conflict = true,
                             ExistingOwnedCommand = current,
-                            Message = "另一份微窗助手已设置开机启动；未自动改写。可在设置中选择改由当前这份启动。"
+                            Message = "开机启动指向另一份微窗助手"
                         };
                     }
 
@@ -194,6 +215,8 @@ namespace WechatDuokai.Presentation
                         Succeeded = true,
                         Enabled = true,
                         Changed = true,
+                        ExistingOwnedCommand = current,
+                        WrittenCommand = expectedCommand,
                         Message = isOwned
                             ? "已修复开机启动路径"
                             : "已开启开机自动启动"
@@ -234,7 +257,7 @@ namespace WechatDuokai.Presentation
                         {
                             Succeeded = false,
                             Conflict = true,
-                            Message = "确认期间开机启动项已变化；未覆盖新的设置，请重试。"
+                            Message = "启动项已变化，请重试"
                         };
                     }
 
@@ -244,6 +267,8 @@ namespace WechatDuokai.Presentation
                         Succeeded = true,
                         Enabled = true,
                         Changed = true,
+                        ExistingOwnedCommand = expectedExistingCommand,
+                        WrittenCommand = replacement,
                         Message = "已改为由当前这份微窗助手开机启动"
                     };
                 }

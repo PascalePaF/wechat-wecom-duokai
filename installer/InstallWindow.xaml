@@ -81,7 +81,7 @@
                     </Border>
 
                     <TextBlock x:Name="LocationHint" Grid.Row="3" Margin="2,10,0,15"
-                               Text="为保护已有文件，不能安装到磁盘根目录、源码目录或含其他内容的普通文件夹。"
+                               Text="覆盖安装时，选择原安装目录。"
                                TextWrapping="Wrap" Style="{StaticResource CaptionStyle}" />
                     <Rectangle Grid.Row="4" Fill="{DynamicResource BorderBrush}" />
                     <CheckBox x:Name="DesktopShortcutCheckBox" Grid.Row="5" Margin="2,17,0,0"
@@ -93,9 +93,9 @@
                             <TextBlock Text="✓" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"
                                        VerticalAlignment="Center" />
                             <StackPanel Margin="12,0,0,0">
-                                <TextBlock x:Name="CompletionTitle" Text="安装已经完成，应用尚未启动" FontSize="12" FontWeight="SemiBold"
+                                <TextBlock x:Name="CompletionTitle" Text="微窗助手已安装" FontSize="12" FontWeight="SemiBold"
                                            Foreground="{DynamicResource SuccessBrush}" />
-                                <TextBlock x:Name="CompletionSubtitle" Text="点击下方“确认并启动”才会打开应用。" Margin="0,4,0,0"
+                                <TextBlock x:Name="CompletionSubtitle" Text="点击“确认并启动”打开助手。" Margin="0,4,0,0"
                                            Style="{StaticResource CaptionStyle}" />
                             </StackPanel>
                         </StackPanel>

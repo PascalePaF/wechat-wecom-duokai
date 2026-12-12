@@ -26,9 +26,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/v1.2.2-main-dark-901x513.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/v1.2.2-main-light-901x513.png">
-    <img src="docs/assets/v1.2.2-main-light-901x513.png" width="901" alt="微窗助手 V1.2.2 主界面">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/v1.2.3-main-dark-901x513.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/v1.2.3-main-light-901x513.png">
+    <img src="docs/assets/v1.2.3-main-light-901x513.png" width="901" alt="微窗助手 V1.2.3 主界面">
   </picture>
 </p>
 
@@ -42,21 +42,21 @@
 
 ## 下载
 
-当前正式版本：**V1.2.2**。请只从本仓库的
+当前正式版本：**V1.2.3**。请只从本仓库的
 [GitHub Releases](https://github.com/PascalePaF/wechat-wecom-duokai/releases/latest) 下载。
 
 | 版本 | 适合谁 | 下载 |
 | --- | --- | --- |
-| 安装版（推荐） | 希望自选安装目录、创建快捷方式并使用完整卸载功能 | [下载 `wechat_duokai-setup-v1.2.2.exe`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.2.2/wechat_duokai-setup-v1.2.2.exe) |
-| 绿色免安装版 | 希望解压即用，不写入安装登记 | [下载 `wechat_duokai-portable-v1.2.2.zip`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.2.2/wechat_duokai-portable-v1.2.2.zip) |
-| 独立清理器 | 需要完整卸载，或清理本项目安装包与带标记的源码目录 | [下载 `wechat_duokai-cleanup-v1.2.2.exe`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.2.2/wechat_duokai-cleanup-v1.2.2.exe) |
+| 安装版（推荐） | 希望自选安装目录、创建快捷方式并使用完整卸载功能 | [下载 `wechat_duokai-setup-v1.2.3.exe`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.2.3/wechat_duokai-setup-v1.2.3.exe) |
+| 绿色免安装版 | 希望解压即用，不写入安装登记 | [下载 `wechat_duokai-portable-v1.2.3.zip`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.2.3/wechat_duokai-portable-v1.2.3.zip) |
+| 独立清理器 | 需要完整卸载，或清理本项目安装包与带标记的源码目录 | [下载 `wechat_duokai-cleanup-v1.2.3.exe`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.2.3/wechat_duokai-cleanup-v1.2.3.exe) |
 
 发布核验资料：
 
-- [SHA256SUMS.txt](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.2.2/SHA256SUMS.txt)：正式附件 SHA-256 清单；
-- [SPDX 2.2 SBOM](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.2.2/manifest.spdx.json)：软件物料清单；
-- [Kaspersky 扫描记录（路径已脱敏）](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.2.2/kaspersky-scan-v1.2.2.txt)：对正式发布原件的扫描记录；
-- [V1.2.2 发布说明](https://github.com/PascalePaF/wechat-wecom-duokai/releases/tag/v1.2.2)：变化、限制和全部附件。
+- [SHA256SUMS.txt](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.2.3/SHA256SUMS.txt)：正式附件 SHA-256 清单；
+- [SPDX 2.2 SBOM](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.2.3/manifest.spdx.json)：软件物料清单；
+- [Kaspersky 扫描记录（路径已脱敏）](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.2.3/kaspersky-scan-v1.2.3.txt)：对正式发布原件的扫描记录；
+- [V1.2.3 发布说明](https://github.com/PascalePaF/wechat-wecom-duokai/releases/tag/v1.2.3)：变化、限制和全部附件。
 
 > [!CAUTION]
 > 当前版本没有受公共信任的 Authenticode 代码签名，首次运行可能出现“未知发布者”、SmartScreen 或
@@ -67,9 +67,9 @@
 
 1. 打开微窗助手，在右侧用 `−` / `+` 或键盘设置目标窗口数。QQ、微信和企业微信共用这个 `1–10` 的目标值，下次启动时继续使用。
 2. 点击对应客户端的“启动 / 补开”；程序会先统计现有窗口，只启动缺少的数量。
-3. 某个窗口被误关后，再点一次对应按钮即可补回；要退出某一端及其经核验的关联后台，点击“全部退出”并确认。关闭客户端不等于注销账号，也不会删除聊天；强制结束阶段可能丢失未保存内容。
+3. 误关窗口后，再点“启动 / 补开”。要关闭某一端的全部窗口和关联后台，保存好草稿后点击“全部退出”并确认。
 
-退出会先请求正常关闭，再清理可信关联后台并连续复查。仅处理当前用户与会话中的匹配主程序，以及可证明父子关系、创建时间和腾讯签名的白名单辅助程序；不会按名称前缀关闭所有腾讯程序或共享服务。权限受限时如实报告，不会自动提权或关闭安全软件。此前捕获的残留后台在同一次助手运行期间仍可重试。
+退出结果显示在主界面底部。助手连续三次确认窗口和后台都已退出后显示“已全部退出”。如果仍有后台运行，底部会显示进程数并继续复查。按客户端分别操作，只有当前用户、当前会话下能核实的目标进程才会被关闭。
 
 没有自动识别客户端时，点击卡片中的 `…` 手动选择官方程序：QQ 为 `QQ.exe`，微信为 `Weixin.exe`
 或 `WeChat.exe`，企业微信通常为 `WXWork.exe`。自定义程序必须通过腾讯 Authenticode 数字签名验证。
@@ -91,10 +91,15 @@
 | 确认式一键更新 | 可选发现版本后自动下载并校验；安装仍需确认，支持验证缓存复用、独立安装进程与失败回滚 |
 | 可核验发布 | 源码标签、干净 Windows CI、哈希、SPDX SBOM、UI 回归矩阵与扫描日志公开 |
 
-## V1.2.2 更新
+## V1.2.3 更新
 
-- 在“设置 → 常规 → 本地诊断”点“打开数据目录”，可直接找到当前运行副本的 `data` 文件夹。
-- 本地诊断显示 `settings.ini` 的读写状态。首次使用时，显示文件尚未创建以及目录能否写入。
+- **全部退出**会在窗口底部显示结果。客户端延迟退出后，状态自动刷新。仍在运行的窗口和后台进程分开显示。
+- **更新中断**后重新打开助手，程序会核对文件并继续更新。临时文件损坏时保留备份，提示重新安装或解压。
+- **数量保存**失败时，点击数量下方的“未保存 · 点击重试”，也可以重新输入同一个数字。设置被占用时暂停自动检查和启动项同步。
+- **旧配置迁移**会核对文件内容。新旧设置不同时继续使用当前设置，保留旧文件。
+- 精简启动、更新、安装和清理提示。
+
+在「设置 → 常规 → 本地诊断」查看设置文件的读写状态，点击“打开数据目录”查看当前副本的 `data` 文件夹。
 
 > 节日图标作用于应用内标识和活动窗口；磁盘 EXE、固定快捷方式保留经典绿蓝图标，不修改 Windows 图标缓存。
 
@@ -111,9 +116,9 @@
 
 ![V1.2.1 独立主题页](docs/assets/v1.2.1-themes-halloween-901x513.png)
 
-![V1.2.2 夜间主题](docs/assets/v1.2.2-main-dark-901x513.png)
+![V1.2.3 夜间主题](docs/assets/v1.2.3-main-dark-901x513.png)
 
-![V1.2.2 设置页](docs/assets/v1.2.2-settings-light-901x513.png)
+![V1.2.3 设置页](docs/assets/v1.2.3-settings-light-901x513.png)
 
 ![V1.2.1 软件介绍页](docs/assets/v1.2.1-about-light-901x513.png)
 
@@ -131,7 +136,7 @@
 
 ### 安装版
 
-1. 运行 `wechat_duokai-setup-v1.2.2.exe`；
+1. 运行 `wechat_duokai-setup-v1.2.3.exe`；
 2. 点击“选择文件夹”，选择或新建专用安装目录；
 3. 选择是否创建桌面快捷方式，然后点击“立即安装”；
 4. 如果旧版正在运行，安装器会询问是否关闭对应目录中的助手后覆盖；
@@ -155,7 +160,9 @@
 默认只有用户确认后才会下载 `SHA256SUMS.txt` 和对应安装包；也可以在设置中开启“发现后自动下载并校验”。
 自动下载只准备经过验证的更新包，不会静默执行。静态清单、校验文件与本机下载必须一致；GitHub API
 可用时还会交叉核验服务端附件摘要。已验证缓存会在再次安装时复核并复用，启动安装程序前仍会重算哈希。
-安装版刷新安装登记，绿色版保持绿色身份，替换失败会回滚。
+安装版刷新安装登记，绿色版保留绿色身份。一键更新异常时会尝试回滚。更新进程意外退出后，请重新打开助手。它会在加载核心库前校验恢复记录和暂存文件，完成剩余替换。恢复期间请保持原路径和 Windows 用户不变。
+
+如果提示恢复失败，请在原安装目录重新运行正式安装包。绿色版可将新 ZIP 完整解压到新文件夹，复制旧版的 `settings.ini` 和 `theme.ini` 到新副本的 `data` 文件夹。保留原目录，直到确认设置正常。
 
 <details>
 <summary><strong>查看代理和更新存储细节</strong></summary>
@@ -216,17 +223,17 @@ Windows 用户的标准 `Run` 启动项；除这一项和安装版已有的卸�
 
 安全资料：
 
-- [V1.2.2 完整安全审计报告](docs/微窗助手_V1.2.2_完整安全审计报告.txt)
-- [V1.2.2 更新与安装安全验证报告](docs/V1.2.2-一键更新安全验证报告.md)
-- [V1.2.2 全项目自查报告](docs/V1.2.2-全项目自查报告.md)
-- [V1.2.2 UI 回归矩阵](docs/V1.2.2-UI回归矩阵.md)
+- [V1.2.3 完整安全审计报告](docs/微窗助手_V1.2.3_完整安全审计报告.txt)
+- [V1.2.3 更新与安装安全验证报告](docs/V1.2.3-一键更新安全验证报告.md)
+- [V1.2.3 全项目自查报告](docs/V1.2.3-全项目自查报告.md)
+- [V1.2.3 UI 回归矩阵](docs/V1.2.3-UI回归矩阵.md)
 - [源码与旧版二进制安全审计（历史）](SECURITY-AUDIT.md)
 - [旧版 EXE 硬编码路径说明](docs/旧版EXE硬编码路径说明与风险评估报告.txt)
 
 ### 在 Windows 中核对 SHA-256
 
 ```powershell
-Get-FileHash .\wechat_duokai-setup-v1.2.2.exe -Algorithm SHA256
+Get-FileHash .\wechat_duokai-setup-v1.2.3.exe -Algorithm SHA256
 ```
 
 将结果与同一 Release 中的 `SHA256SUMS.txt` 比较。文件名相同但哈希不同，不要运行。
@@ -310,10 +317,10 @@ Get-FileHash .\wechat_duokai-setup-v1.2.2.exe -Algorithm SHA256
 ```powershell
 MSBuild .\duokai.sln /restore /t:Rebuild /p:Configuration=Release
 .\tests\bin\Release\net48\WechatDuokai.Tests.exe
-PowerShell -ExecutionPolicy Bypass -File .\build-release.ps1 -Version 1.2.2
+PowerShell -ExecutionPolicy Bypass -File .\build-release.ps1 -Version 1.2.3
 ```
 
-产物位于 `artifacts\V1.2.2`。构建脚本会重新编译、执行测试、分别打包 setup/cleanup、生成绿色版、
+产物位于 `artifacts\V1.2.3`。构建脚本会重新编译、执行测试、分别打包 setup/cleanup、生成绿色版、
 发布清单、静态更新清单和 SHA-256。GitHub Actions 会在全新的 Windows Server 2022 环境重复构建，
 复核哈希并生成、验证 SPDX 2.2 SBOM。
 

@@ -33,6 +33,8 @@
   <ItemGroup>
     <Compile Include="..\shared\WpfPresentation.cs" Link="Presentation\WpfPresentation.cs" />
     <Compile Include="..\shared\HalloweenPresentation.cs" Link="Presentation\HalloweenPresentation.cs" />
+    <Reference Include="System.Security" />
+    <Compile Include="..\shared\PayloadJournal.cs" Link="Update\PayloadJournal.cs" />
     <Compile Include="..\shared\SafeLocalFile.cs" Link="IO\SafeLocalFile.cs" />
     <Compile Include="..\shared\ThemedDialogs.cs" Link="Presentation\ThemedDialogs.cs" />
     <Compile Include="..\shared\WindowsShellIntegration.cs" Link="Presentation\WindowsShellIntegration.cs" />

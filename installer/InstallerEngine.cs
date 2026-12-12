@@ -27,9 +27,8 @@ namespace WechatDuokai.Installer
         internal const string PortableMarkerValue = "wechat-duokai-portable:c4ad4e76-7449-4f7b-9ab7-5b9379dd3631";
         internal const string InstallMarkerName = ".wechat-duokai-install";
         internal const string InstallMarkerValue = "wechat-duokai-install:e14d0ef8-9e2f-4020-899c-68aa4d04fa2c";
-        internal const string PendingInstallMarkerName = ".wechat-duokai-install-pending";
-        internal const string PendingInstallMarkerValue =
-            "wechat-duokai-install-pending:2dbd593b-48a3-4ef1-aac7-743387420745";
+        internal const string PendingInstallMarkerName = PayloadJournal.Marker;
+        internal const string PendingInstallMarkerValue = PayloadJournal.MarkerValue;
         internal const string UserDataMarkerName = ".wechat-duokai-user-data";
         internal const string UserDataMarkerValue = "wechat-duokai-user-data:b492a149-7644-42ca-b815-a0c11b69d07b";
 
@@ -334,11 +333,11 @@ namespace WechatDuokai.Installer
         }
 
         internal static void ApplyPayloadTransactionForTests(string targetDirectory,
-            bool portable, int failAfterReplacement)
+            bool portable, int failAfterReplacement, Action<string> beforeFailure = null)
         {
             ApplyPayloadTransaction(targetDirectory,
                 portable ? UpdateTargetMode.Portable : UpdateTargetMode.Installed,
-                failAfterReplacement);
+                failAfterReplacement, beforeFailure);
         }
 
         internal static void ApplyInstallPayloadTransactionForTests(string targetDirectory,
@@ -356,6 +355,13 @@ namespace WechatDuokai.Installer
         private static void ApplyInstallPayloadTransaction(string installDirectory,
             int failAfterReplacement, bool migrateLegacy, Action<string> beforeFailure = null)
         {
+            using (new PayloadJournal.Gate(installDirectory))
+                InstallUnderGate(installDirectory, failAfterReplacement, migrateLegacy, beforeFailure);
+        }
+
+        private static void InstallUnderGate(string installDirectory, int failAfterReplacement,
+            bool migrateLegacy, Action<string> beforeFailure)
+        {
             var wasInstalled = ValidateInstallDirectory(installDirectory);
             var directoryAlreadyExisted = Directory.Exists(installDirectory);
             Directory.CreateDirectory(installDirectory);
@@ -368,7 +374,7 @@ namespace WechatDuokai.Installer
                 {
                     if (!ValidateMarkedDirectory(installDirectory, PendingInstallMarkerName,
                             PendingInstallMarkerValue))
-                        throw new InvalidDataException("安装中断标记不完整，未覆盖目标目录。");
+                        throw new InvalidDataException("安装恢复标记无效。");
                 }
                 else
                 {
@@ -376,8 +382,8 @@ namespace WechatDuokai.Installer
                     pendingCreatedThisAttempt = true;
                 }
                 PrepareInstalledDataDirectory(installDirectory);
-                ApplyPayloadTransaction(installDirectory, UpdateTargetMode.Installed,
-                    failAfterReplacement, beforeFailure);
+                ApplyUnderGate(installDirectory, UpdateTargetMode.Installed,
+                    failAfterReplacement, beforeFailure, true);
                 payloadCommitted = true;
                 WriteDurableMarker(Path.Combine(installDirectory, InstallMarkerName),
                     InstallMarkerValue, false);
@@ -404,14 +410,24 @@ namespace WechatDuokai.Installer
         private static void ApplyPayloadTransaction(string targetDirectory,
             UpdateTargetMode mode, int failAfterReplacement, Action<string> beforeFailure = null)
         {
+            using (new PayloadJournal.Gate(targetDirectory))
+                ApplyUnderGate(targetDirectory, mode, failAfterReplacement, beforeFailure, false);
+        }
+
+        private static void ApplyUnderGate(string targetDirectory, UpdateTargetMode mode,
+            int failAfterReplacement, Action<string> beforeFailure, bool manual)
+        {
             var fullTarget = Path.GetFullPath(targetDirectory);
+            SafeLocalFile.RejectReparsePoints(fullTarget);
+            var marker = Path.Combine(fullTarget, PendingInstallMarkerName);
+            if (!manual && File.Exists(marker)) throw new IOException("请先恢复上次更新");
             if (!ValidateUserDataBelowTarget(fullTarget))
             {
                 throw new InvalidDataException("更新目标缺少有效的本地 data 目录。");
             }
 
             var updatesRoot = Path.Combine(fullTarget, "data", "updates");
-            Directory.CreateDirectory(updatesRoot);
+            SafeLocalFile.EnsureDirectory(updatesRoot);
             EnsurePlainDirectory(updatesRoot);
             var transactionId = Guid.NewGuid().ToString("N");
             var staging = Path.Combine(updatesRoot, "staging-" + transactionId);
@@ -422,6 +438,7 @@ namespace WechatDuokai.Installer
             var payloads = GetUpdatePayloads(mode).ToArray();
             var replaced = new List<ReplacedPayload>();
             var preserveRecoveryFiles = false;
+            PayloadJournal journal = null;
             try
             {
                 foreach (var payload in payloads)
@@ -441,6 +458,9 @@ namespace WechatDuokai.Installer
                     throw new InvalidDataException("安装包内的主程序版本不正确。");
                 }
 
+                journal = PayloadJournal.Prepare(fullTarget, transactionId, mode == UpdateTargetMode.Portable,
+                    Version, manual, payloads.Select(item => item.RelativePath));
+                if (!manual) WriteDurableMarker(marker, PendingInstallMarkerValue, true);
                 foreach (var payload in payloads)
                 {
                     var stagedPath = Path.Combine(staging, payload.RelativePath);
@@ -471,12 +491,14 @@ namespace WechatDuokai.Installer
                         throw new IOException("Simulated update interruption.");
                     }
                 }
+                journal.Verify(false);
             }
             catch (Exception updateError)
             {
                 Exception rollbackError = null;
                 for (var index = replaced.Count - 1; index >= 0; index--)
                 {
+                    if (rollbackError != null && index == 0) break;
                     try
                     {
                         RestorePayload(replaced[index]);
@@ -488,10 +510,15 @@ namespace WechatDuokai.Installer
                             : new AggregateException(rollbackError, ex);
                     }
                 }
+                if (rollbackError == null && journal != null)
+                {
+                    try { journal.Verify(true); journal.Finish(); journal = null; }
+                    catch (Exception ex) { rollbackError = ex; }
+                }
                 if (rollbackError != null)
                 {
                     preserveRecoveryFiles = true;
-                    throw new PayloadRollbackIncompleteException("更新和自动回滚都未能完整完成。请从 GitHub Release 手动覆盖安装。",
+                    throw new PayloadRollbackIncompleteException("更新中断，请重新打开助手恢复。",
                         new AggregateException(updateError, rollbackError));
                 }
                 throw;
@@ -500,6 +527,7 @@ namespace WechatDuokai.Installer
             {
                 if (!preserveRecoveryFiles)
                 {
+                    journal?.Finish();
                     DeleteOwnedWorkingDirectory(staging, updatesRoot);
                     DeleteOwnedWorkingDirectory(backup, updatesRoot);
                 }
@@ -697,7 +725,7 @@ namespace WechatDuokai.Installer
                 if (!IsExactApplicationRunning(expectedPath)) return;
                 Thread.Sleep(100);
             }
-            throw new IOException("当前助手仍在运行，未覆盖任何程序文件。请退出后重试更新。");
+            throw new IOException("请退出微窗助手后重新更新。");
         }
 
         private static bool IsExactApplicationRunning(string expectedPath)
@@ -878,15 +906,14 @@ namespace WechatDuokai.Installer
         private static void PrepareInstalledDataDirectory(string installDirectory)
         {
             var dataDirectory = GetInstalledDataDirectory(installDirectory);
-            Directory.CreateDirectory(dataDirectory);
+            SafeLocalFile.EnsureDirectory(dataDirectory);
             var dataInfo = new DirectoryInfo(Path.GetFullPath(dataDirectory));
             if ((dataInfo.Attributes & FileAttributes.ReparsePoint) != 0)
             {
                 throw new IOException("程序 data 文件夹不能是符号链接或目录联接。");
             }
 
-            File.WriteAllText(Path.Combine(dataDirectory, UserDataMarkerName),
-                UserDataMarkerValue, Encoding.UTF8);
+            SafeLocalFile.WriteTextAtomic(Path.Combine(dataDirectory, UserDataMarkerName), UserDataMarkerValue);
         }
 
         private static void WriteDurableMarker(string path, string value, bool createNew)
@@ -946,47 +973,7 @@ namespace WechatDuokai.Installer
 
         private static void MigrateLegacyUserData(string destinationDirectory)
         {
-            if (!ValidateUserDataDirectory(UserDataDirectory))
-            {
-                return;
-            }
-
-            foreach (var fileName in new[] { "settings.ini", "theme.ini" })
-            {
-                var source = Path.Combine(UserDataDirectory, fileName);
-                var destination = Path.Combine(destinationDirectory, fileName);
-                try
-                {
-                    if (File.Exists(source) && !File.Exists(destination))
-                    {
-                        File.Copy(source, destination, false);
-                    }
-                    if (File.Exists(source)) File.Delete(source);
-                    if (File.Exists(source + ".new")) File.Delete(source + ".new");
-                }
-                catch (Exception)
-                {
-                    // The application repeats this safe migration on first launch.
-                }
-            }
-
-            try
-            {
-                var remaining = Directory.EnumerateFileSystemEntries(UserDataDirectory)
-                    .Where(path => !string.Equals(Path.GetFileName(path), UserDataMarkerName,
-                        StringComparison.OrdinalIgnoreCase))
-                    .Any();
-                if (!remaining)
-                {
-                    var marker = Path.Combine(UserDataDirectory, UserDataMarkerName);
-                    if (File.Exists(marker)) File.Delete(marker);
-                    Directory.Delete(UserDataDirectory, false);
-                }
-            }
-            catch (Exception)
-            {
-                // Cleanup can remove any locked legacy directory later.
-            }
+            LegacyPreferences.Migrate(UserDataDirectory, destinationDirectory, UserDataMarkerName, UserDataMarkerValue);
         }
 
         internal static IReadOnlyList<RunningApplicationInfo> FindRunningApplications(string requestedInstallDirectory)
@@ -1007,7 +994,7 @@ namespace WechatDuokai.Installer
                     var path = process.MainModule?.FileName;
                     if (PathsEqual(path, target))
                     {
-                        result.Add(new RunningApplicationInfo { ProcessId = process.Id, ExecutablePath = path });
+                        result.Add(new RunningApplicationInfo { ProcessId = process.Id, StartTimeUtc = process.StartTime.ToUniversalTime(), ExecutablePath = path });
                     }
                 }
                 catch (Exception)
@@ -1042,7 +1029,8 @@ namespace WechatDuokai.Installer
                     using (var process = Process.GetProcessById(candidate.ProcessId))
                     {
                         var livePath = process.MainModule?.FileName;
-                        if (!PathsEqual(livePath, target) || !PathsEqual(candidate.ExecutablePath, target))
+                        if (!PathsEqual(livePath, target) || !PathsEqual(candidate.ExecutablePath, target) ||
+                            process.StartTime.ToUniversalTime() != candidate.StartTimeUtc)
                         {
                             continue;
                         }
@@ -1056,6 +1044,11 @@ namespace WechatDuokai.Installer
                             process.CloseMainWindow();
                         }
                     }
+                }
+                catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 5 || ex.NativeErrorCode == 87)
+                {
+                    // Windows also returns access denied for a process that just terminated.
+                    // The fresh target scan below decides whether installation can proceed.
                 }
                 catch (ArgumentException)
                 {
@@ -1399,7 +1392,7 @@ namespace WechatDuokai.Installer
                     var attributes = new DirectoryInfo(normalizedPath).Attributes;
                     if ((attributes & FileAttributes.ReparsePoint) != 0)
                     {
-                        error = "为避免卸载时跨目录删除，不能安装到链接或联接目录。";
+                        error = "请选择实际文件夹，不能使用目录链接。";
                         return false;
                     }
 
@@ -1417,7 +1410,7 @@ namespace WechatDuokai.Installer
                         PendingInstallMarkerName, PendingInstallMarkerValue);
                     if (hasEntries && !isExistingInstallation && !isInterruptedInstall)
                     {
-                        error = "所选文件夹不是空文件夹。请新建一个专用文件夹，避免覆盖或卸载其他文件。";
+                        error = "文件夹非空，请选择空文件夹或原安装目录。";
                         return false;
                     }
                 }
@@ -1483,7 +1476,7 @@ namespace WechatDuokai.Installer
                     (!PathsEqual(plan.PlanPath, planPath) ||
                      !PathsEqual(plan.WorkerPath, workerExecutable)))
                 {
-                    throw new InvalidDataException("清理计划与工作进程不匹配。未删除任何文件。");
+                    throw new InvalidDataException("清理计划不匹配，请重新打开清理器。");
                 }
 
                 WaitForParent(plan.ParentProcessId);
@@ -1802,7 +1795,7 @@ namespace WechatDuokai.Installer
             var lines = SafeLocalFile.ReadLinesBounded(path, 64 * 1024);
             if (lines.Length != 12 || lines[0] != "wechat-duokai-cleanup-plan:v1")
             {
-                throw new InvalidDataException("清理计划无效。未删除任何文件。");
+                throw new InvalidDataException("清理计划无效，请重新打开清理器。");
             }
 
             return new CleanupPlan
@@ -1852,6 +1845,7 @@ namespace WechatDuokai.Installer
     internal sealed class RunningApplicationInfo
     {
         public int ProcessId { get; set; }
+        public DateTime StartTimeUtc { get; set; }
 
         public string ExecutablePath { get; set; }
     }

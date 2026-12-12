@@ -95,7 +95,7 @@ namespace WechatDuokai.Core
             {
                 return HasQuarantinedJournal()
                     ? Result(WeComRegistryRecoveryOutcome.InvalidJournal,
-                        "存在已隔离的无效注册表恢复日志；为避免覆盖未知状态，本次不启用新的临时注册表会话。",
+                        "企业微信恢复记录无效，请查看本地诊断。",
                         "RECOVERY_BLOCKED quarantined-journal")
                     : WeComRegistryRecoveryResult.NoPendingRecovery;
             }
@@ -200,7 +200,7 @@ namespace WechatDuokai.Core
             {
                 QuarantineInvalidJournal();
                 return Result(WeComRegistryRecoveryOutcome.InvalidJournal,
-                    "注册表恢复日志无效，已隔离且未修改当前注册表。",
+                    "已隔离无效的恢复记录。",
                     "RECOVERY_INVALID " + SafeMessage(ex));
             }
 
@@ -241,7 +241,7 @@ namespace WechatDuokai.Core
                 {
                     DeleteJournal();
                     return Result(WeComRegistryRecoveryOutcome.ExternalStatePreserved,
-                        "检测到企业微信注册表已由其他程序修改，已保留外部新设置。",
+                        "已保留企业微信的新设置。",
                         "EXTERNAL_STATE_PRESERVED transaction=" + journal.TransactionId + " reason=" + reason);
                 }
 
@@ -250,14 +250,14 @@ namespace WechatDuokai.Core
                 DeleteJournal();
                 return Result(WeComRegistryRecoveryOutcome.Restored,
                     reason == "startup"
-                        ? "已安全恢复上次异常中断前的企业微信注册表设置。"
+                        ? "已恢复企业微信设置。"
                         : "企业微信临时注册表设置已恢复。",
                     "REGISTRY_RESTORED transaction=" + journal.TransactionId + " reason=" + reason);
             }
             catch (Exception ex)
             {
                 return Result(WeComRegistryRecoveryOutcome.RetryRequired,
-                    "企业微信注册表暂未恢复，恢复日志已保留供下次启动重试。",
+                    "企业微信设置恢复失败，下次启动重试。",
                     "RECOVERY_RETRY transaction=" + journal.TransactionId + " reason=" + reason + " " + SafeMessage(ex));
             }
         }

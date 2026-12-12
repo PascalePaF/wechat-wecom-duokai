@@ -36,6 +36,7 @@ namespace WechatDuokai.Core
                 "微窗助手 本地诊断报告",
                 "生成时间=" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss zzz"),
                 "助手版本=" + GetVersion(),
+                "旧配置待处理=" + (ApplicationStorage.LegacyFilesRetained ? "是，已保留原文件" : "否"),
                 "操作系统=" + Environment.OSVersion.VersionString,
                 "系统位数=" + (Environment.Is64BitOperatingSystem ? "64-bit" : "32-bit"),
                 "进程位数=" + (Environment.Is64BitProcess ? "64-bit" : "32-bit"),

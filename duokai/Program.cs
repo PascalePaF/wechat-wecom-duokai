@@ -1,6 +1,9 @@
 using System;
 using System.Diagnostics;
 using System.Linq;
+using System.IO;
+using System.Runtime.CompilerServices;
+using WechatDuokai.Update;
 using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
@@ -13,6 +16,30 @@ namespace WechatDuokai.App
     {
         [STAThread]
         private static int Main(string[] args)
+        {
+            try { RecoverUpdate(AppDomain.CurrentDomain.BaseDirectory); }
+            catch (Exception ex)
+            {
+                var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                app.Resources.MergedDictionaries.Add(new ResourceDictionary
+                {
+                    Source = new Uri("Themes/ThemeResources.xaml", UriKind.Relative)
+                });
+                ThemeManager.Initialize(ParseForcedTheme(args));
+                var portable = File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".wechat-duokai-portable"));
+                ThemedDialogService.Show(null, "更新恢复",
+                    ex is IOException && ex.Message == "正在更新，请等待更新完成" ? ex.Message :
+                    portable ? "恢复失败，请重新解压绿色版并保留 data 文件夹。" : "恢复失败，请重新运行安装包。", true);
+                return 1;
+            }
+            return RunApplication(args);
+        }
+
+        internal static bool RecoverUpdate(string folder) => PayloadJournal.Recover(folder);
+
+        // The CLR must not bind the Core assembly until the payload has been checked.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static int RunApplication(string[] args)
         {
             var autoStartLaunch = HasArgument(args, WindowsStartupIntegration.AutoStartArgument);
             WindowsShellIntegration.TrySetCurrentProcessAppUserModelId(ProductIdentity.MainAppUserModelId);
@@ -40,55 +67,39 @@ namespace WechatDuokai.App
                 });
                 ThemeManager.Initialize(ParseForcedTheme(args));
                 StartupIntegrationResult startupResult = null;
+                bool deferredStartup = false;
                 try
                 {
                     if (ApplicationStorage.IsInstallationPending())
                     {
                         ThemedDialogService.Show(null, "安装需要完成",
-                            "上次安装尚未完成。请重新运行正式安装包以恢复完整程序文件。", true);
+                            "请重新运行安装包完成安装。", true);
                         return 1;
                     }
                     ApplicationStorage.EnsureReady();
                     var executablePath = Process.GetCurrentProcess().MainModule?.FileName;
                     WindowsShellIntegration.NotifyIconChanged(executablePath);
-                    var runAtStartup = UserPreferences.LoadRunAtWindowsStartup();
-                    var previouslyRegisteredPath = UserPreferences.LoadStartupRegisteredPath();
-                    if (!runAtStartup ||
-                        new ApplicationUpdateService().DetectCurrentMode() !=
-                        ApplicationInstallMode.Unknown)
-                    {
-                        startupResult = WindowsStartupIntegration.Synchronize(runAtStartup,
-                            executablePath, previouslyRegisteredPath);
-                        if (startupResult.Succeeded && !startupResult.Conflict &&
-                            (startupResult.Changed ||
-                             (runAtStartup && !string.Equals(previouslyRegisteredPath,
-                                 executablePath, StringComparison.OrdinalIgnoreCase)) ||
-                             (!runAtStartup && previouslyRegisteredPath != null)))
-                        {
-                            UserPreferences.SaveStartupRegistration(runAtStartup,
-                                runAtStartup ? executablePath : null);
-                        }
-                    }
+                    if (UserPreferences.TryReadSettings(out var settings))
+                        startupResult = SynchronizeStartup(settings, executablePath);
+                    else
+                        deferredStartup = true;
                 }
                 catch (Exception ex)
                 {
-                    ThemedDialogService.Show(null, "程序目录不可写",
-                        "无法在程序安装目录创建 data 文件夹。\r\n\r\n" +
-                                    "请确认当前用户对程序目录具有写入权限：\r\n" +
-                                    ApplicationStorage.ApplicationDirectory + "\r\n\r\n" +
-                                    ex.Message, true);
+                    ThemedDialogService.Show(null, "数据目录不可用", ex.Message, true);
                     return 1;
                 }
                 application.DispatcherUnhandledException += (sender, eventArgs) =>
                 {
                     ThemedDialogService.Show(application.MainWindow, "运行提示",
-                        "程序遇到问题，但没有修改 QQ、微信或企业微信文件。\r\n\r\n" +
+                        "程序已停止。\r\n" +
                         eventArgs.Exception.Message, true);
                     eventArgs.Handled = true;
                     application.Shutdown(1);
                 };
 
                 var mainWindow = new MainWindow();
+                if (deferredStartup) mainWindow.DeferStartupSync();
                 if (startupResult != null && (!startupResult.Succeeded || startupResult.Conflict))
                     mainWindow.StartupSynchronizationWarning = startupResult.Message;
                 if (autoStartLaunch && UserPreferences.LoadRunAtWindowsStartup() &&
@@ -107,6 +118,25 @@ namespace WechatDuokai.App
                     activationListener.Unregister(null);
                 }
             }
+        }
+
+        internal static StartupIntegrationResult SynchronizeStartup(SettingsSnapshot settings, string executablePath)
+        {
+            if (settings.RunAtStartup && new ApplicationUpdateService().DetectCurrentMode() == ApplicationInstallMode.Unknown)
+                return null;
+            var result = WindowsStartupIntegration.Synchronize(settings.RunAtStartup, executablePath, settings.RegisteredPath);
+            if (result.Succeeded && !result.Conflict &&
+                (result.Changed || !string.Equals(settings.RegisteredPath, settings.RunAtStartup ? executablePath : null,
+                    StringComparison.OrdinalIgnoreCase)))
+            {
+                try { UserPreferences.SaveStartupRegistration(settings.RunAtStartup, settings.RunAtStartup ? executablePath : null); }
+                catch (Exception)
+                {
+                    result.Succeeded = false;
+                    result.Message = result.UndoIfUnchanged() ? "开机启动设置保存失败" : "请核对 Windows 启动项";
+                }
+            }
+            return result;
         }
 
         private static AppTheme? ParseForcedTheme(string[] args)

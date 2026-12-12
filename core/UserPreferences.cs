@@ -7,6 +7,16 @@ using System.Text;
 
 namespace WechatDuokai.Core
 {
+    public sealed class SettingsSnapshot
+    {
+        public int TargetCount { get; internal set; }
+        public bool AutoCheck { get; internal set; }
+        public bool AutoDownload { get; internal set; }
+        public bool RunAtStartup { get; internal set; }
+        public bool StartMinimized { get; internal set; }
+        public string RegisteredPath { get; internal set; }
+    }
+
     public static class UserPreferences
     {
         internal const string DataMarkerName = ApplicationStorage.DataMarkerName;
@@ -28,8 +38,15 @@ namespace WechatDuokai.Core
             return GetSettingsFileStatus(ApplicationStorage.DataDirectory);
         }
 
-        internal static string GetSettingsFileStatus(string dataDirectory)
+        public static string GetSettingsFileStatus(out bool writable) =>
+            GetSettingsFileStatus(ApplicationStorage.DataDirectory, out writable);
+
+        internal static string GetSettingsFileStatus(string dataDirectory) =>
+            GetSettingsFileStatus(dataDirectory, out _);
+
+        private static string GetSettingsFileStatus(string dataDirectory, out bool writable)
         {
+            writable = false;
             var path = Path.Combine(dataDirectory, SettingsFileName);
             var exists = true;
             try
@@ -71,6 +88,7 @@ namespace WechatDuokai.Core
                                    FileShare.ReadWrite | FileShare.Delete, 4096, FileOptions.None)) { }
                     }
                 }
+                writable = true;
                 return readStatus + " / 可写";
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
@@ -84,35 +102,48 @@ namespace WechatDuokai.Core
             return LoadTargetCount(DataDirectory);
         }
 
+        private static int ReadTargetCount(IDictionary<string, string> values)
+        {
+            foreach (var key in new[] { "TargetInstanceCount", "WeChatTargetInstanceCount", "WeComTargetInstanceCount" })
+                if (values.TryGetValue(key, out var raw) && int.TryParse(raw, out var count))
+                    return Math.Max(1, Math.Min(10, count));
+            return 2;
+        }
+
         internal static int LoadTargetCount(string dataDirectory)
         {
+            try { return ReadTargetCount(LoadValues(dataDirectory)); }
+            catch (Exception) { return 2; }
+        }
+
+        public static bool TryReadSettings(out SettingsSnapshot settings) =>
+            TryReadSettings(DataDirectory, out settings);
+
+        internal static bool TryReadSettings(string directory, out SettingsSnapshot settings)
+        {
+            settings = null;
             try
             {
-                var values = LoadValues(dataDirectory);
-                int count;
-                string raw;
-                if (values.TryGetValue("TargetInstanceCount", out raw) && int.TryParse(raw, out count))
-                    return Math.Max(1, Math.Min(10, count));
-
-                string weChat;
-                string weCom;
-                var weChatCount = 2;
-                var weComCount = 2;
-                var hasWeChat = values.TryGetValue("WeChatTargetInstanceCount", out weChat) &&
-                                int.TryParse(weChat, out weChatCount);
-                var hasWeCom = values.TryGetValue("WeComTargetInstanceCount", out weCom) &&
-                              int.TryParse(weCom, out weComCount);
-                if (hasWeChat)
-                    return Math.Max(1, Math.Min(10, weChatCount));
-                if (hasWeCom)
-                    return Math.Max(1, Math.Min(10, weComCount));
+                // Missing settings is a first run. An unreadable file must not change system preferences.
+                var values = LoadValues(directory);
+                bool Flag(string key, bool fallback = false)
+                {
+                    if (!values.TryGetValue(key, out var raw)) return fallback;
+                    if (!bool.TryParse(raw, out var value)) throw new InvalidDataException("设置格式错误");
+                    return value;
+                }
+                settings = new SettingsSnapshot
+                {
+                    TargetCount = ReadTargetCount(values),
+                    AutoCheck = Flag("AutoCheckForUpdates", true),
+                    AutoDownload = Flag("AutoDownloadUpdates"),
+                    RunAtStartup = Flag("RunAtWindowsStartup"),
+                    StartMinimized = Flag("StartMinimizedOnAutoStart"),
+                    RegisteredPath = ReadRegisteredPath(values)
+                };
+                return true;
             }
-            catch (Exception)
-            {
-                // A malformed or inaccessible cache falls back to the safe default.
-            }
-
-            return 2;
+            catch (Exception) { return false; }
         }
 
         public static int LoadTargetCount(AppKind kind)
@@ -155,25 +186,8 @@ namespace WechatDuokai.Core
             return LoadAutoCheckForUpdates(DataDirectory);
         }
 
-        internal static bool LoadAutoCheckForUpdates(string dataDirectory)
-        {
-            try
-            {
-                var values = LoadValues(dataDirectory);
-                string raw;
-                bool enabled;
-                if (values.TryGetValue("AutoCheckForUpdates", out raw) && bool.TryParse(raw, out enabled))
-                {
-                    return enabled;
-                }
-            }
-            catch (Exception)
-            {
-                // Keep the historical update-check behaviour if preferences are unavailable.
-            }
-
-            return true;
-        }
+        internal static bool LoadAutoCheckForUpdates(string dataDirectory) =>
+            TryReadSettings(dataDirectory, out var settings) && settings.AutoCheck;
 
         public static void SaveAutoCheckForUpdates(bool enabled)
         {
@@ -234,20 +248,13 @@ namespace WechatDuokai.Core
 
         internal static string LoadStartupRegisteredPath(string dataDirectory)
         {
-            try
-            {
-                var values = LoadValues(dataDirectory);
-                string encoded;
-                return values.TryGetValue("StartupExecutableBase64", out encoded) &&
-                       !string.IsNullOrWhiteSpace(encoded)
-                    ? Path.GetFullPath(Encoding.UTF8.GetString(Convert.FromBase64String(encoded)))
-                    : null;
-            }
-            catch (Exception)
-            {
-                return null;
-            }
+            try { return ReadRegisteredPath(LoadValues(dataDirectory)); }
+            catch (Exception) { return null; }
         }
+
+        private static string ReadRegisteredPath(IDictionary<string, string> values) =>
+            values.TryGetValue("StartupExecutableBase64", out var encoded) && !string.IsNullOrWhiteSpace(encoded)
+                ? Path.GetFullPath(Encoding.UTF8.GetString(Convert.FromBase64String(encoded))) : null;
 
         public static void SaveStartupRegistration(bool enabled, string executablePath)
         {
@@ -343,7 +350,13 @@ namespace WechatDuokai.Core
         {
             var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var settingsPath = Path.Combine(dataDirectory, SettingsFileName);
-            if (!HasValidMarker(dataDirectory)) return result;
+            LocalFileSafety.RejectReparsePoints(settingsPath);
+            if (!HasValidMarker(dataDirectory))
+            {
+                if (File.Exists(settingsPath) || File.Exists(Path.Combine(dataDirectory, DataMarkerName)))
+                    throw new IOException("数据目录标记不可读");
+                return result;
+            }
             string[] lines;
             try
             {

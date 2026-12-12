@@ -98,6 +98,30 @@ namespace WechatDuokai.Tests
             });
         }
 
+        internal static void LateShutdownResults()
+        {
+            WithFakeApp((app, env) =>
+            {
+                // The final refresh in the old loop updated the counts but never set Success.
+                env.Session.States = Enumerable.Repeat(State(app, 1), 40)
+                    .Concat(new[] { State(app, 0) }).ToArray();
+                var result = new InstanceManager(env).ExitAllInstancesAsync(app, null, CancellationToken.None).GetAwaiter().GetResult();
+                Assert(result.Success && result.RemainingProcessCount == 0 && result.Message == "微信已全部退出",
+                    "Late completion was shown as a failure: " + result.Message);
+                env.Session = new ScriptedSession { States = new[] { State(app, 1), new ClientShutdownState { InspectionFailed = true }, State(app, 0) } };
+                result = new InstanceManager(env).ExitAllInstancesAsync(app, null, CancellationToken.None).GetAwaiter().GetResult();
+                Assert(result.Success && !result.InspectionFailed && env.Session.CloseCalls == 1,
+                    "A transient read failure prevented final confirmation.");
+                env.Session = new ScriptedSession { States = new[] { State(app, 1, 0), State(app, 0) }, Denied = 1 };
+                result = new InstanceManager(env).ExitAllInstancesAsync(app, null, CancellationToken.None).GetAwaiter().GetResult();
+                Assert(result.Success && result.AccessDeniedProcessCount == 0, "Stale access denial survived exit.");
+                env.Session = new ScriptedSession { States = new[] { State(app, 1), State(app, 0), State(app, 0), State(app, 2) } };
+                result = new InstanceManager(env).ExitAllInstancesAsync(app, null, CancellationToken.None).GetAwaiter().GetResult();
+                Assert(!result.Success && result.RemainingProcessCount == 1 && result.Message.Contains("1 个窗口"),
+                    "A confirmed remaining window was hidden.");
+            });
+        }
+
         internal static void PreciseShutdownResults()
         {
             WithFakeApp((app, env) =>
@@ -105,7 +129,7 @@ namespace WechatDuokai.Tests
                 env.Session.States = new[] { State(app, 1, 0) }; env.Session.Denied = 1;
                 var result = new InstanceManager(env).ExitAllInstancesAsync(app, null, CancellationToken.None).GetAwaiter().GetResult();
                 Assert(!result.Success && result.AfterCount == 0 && result.RemainingProcessCount == 1 &&
-                    result.Message.Contains("没有可见窗口") && result.Message.Contains("拒绝访问") && !result.Message.Contains("个窗口未退出"),
+                    result.Message.Contains("窗口已关闭") && result.Message.Contains("权限不足") && !result.Message.Contains("个窗口未退出"),
                     "A hidden, denied background process was incorrectly reported as an open window.");
                 Assert(env.Session.CloseCalls == 4 && env.DelayCalls <= 40, "Shutdown retries are not bounded.");
                 env.Session = new ScriptedSession { States = new[] { new ClientShutdownState { InspectionFailed = true } } };

@@ -51,7 +51,7 @@ namespace WechatDuokai.Core
             return known.Count(value =>
             {
                 var live = NativeProcessControl.ReadSnapshot(value.Id, CurrentSessionId, out var unavailable);
-                return unavailable || NativeProcessControl.SameIdentity(value, live);
+                return !unavailable && NativeProcessControl.SameIdentity(value, live);
             });
         }
     }
@@ -193,7 +193,8 @@ namespace WechatDuokai.Core
                     _known.Values.ToArray(), snapshot => _held.TryGetValue(Key(snapshot), out var lease) &&
                         NativeProcessControl.SameIdentity(snapshot, lease.Snapshot), _policy.IsTrusted, out var unverified);
                 // A live held handle is stronger evidence than a transient omission from process enumeration.
-                selected = selected.Concat(_held.Values.Where(value => !value.IsExited).Select(value => value.Snapshot))
+                selected = selected.Where(value => !_held.TryGetValue(Key(value), out var existing) || !existing.IsExited)
+                    .Concat(_held.Values.Where(value => !value.IsExited).Select(value => value.Snapshot))
                     .GroupBy(Key).Select(group => group.First()).ToArray();
                 foreach (var snapshot in selected)
                 {

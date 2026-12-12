@@ -87,7 +87,7 @@ namespace WechatDuokai.Core
                 try { return await DownloadAndVerifyCoreAsync(release, progress, deadline.Token); }
                 catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
                 {
-                    throw new TimeoutException("更新下载超时，可稍后重试；未完成的更新包不会执行。");
+                    throw new TimeoutException("下载超时，请重试。");
                 }
             }
         }
@@ -156,7 +156,7 @@ namespace WechatDuokai.Core
                 var downloadedHash = UpdatePlan.ComputeSha256(temporaryPath);
                 if (!FixedTimeEquals(downloadedHash, manifestHash))
                 {
-                    throw new InvalidDataException("下载后的安装包 SHA-256 校验失败，文件不会被执行。");
+                    throw new InvalidDataException("安装包 SHA-256 校验失败，请重新下载。");
                 }
 
                 if (File.Exists(packagePath))

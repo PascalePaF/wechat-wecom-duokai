@@ -1,7 +1,6 @@
 using System;
 using System.IO;
-using System.Linq;
-using System.Text;
+using WechatDuokai.IO;
 
 namespace WechatDuokai.Core
 {
@@ -33,7 +32,12 @@ namespace WechatDuokai.Core
 
         internal static bool IsInstallationPending(string applicationDirectory)
         {
-            var marker = Path.Combine(applicationDirectory, PendingInstallMarkerName);
+            return IsPendingFile(Path.Combine(applicationDirectory, PendingInstallMarkerName)) ||
+                   IsPendingFile(Path.Combine(applicationDirectory, DataFolderName, "updates", "pending-v1.dat"));
+        }
+
+        private static bool IsPendingFile(string marker)
+        {
             try
             {
                 // Presence alone blocks launch; an interrupted write may leave partial content.
@@ -70,7 +74,7 @@ namespace WechatDuokai.Core
 
                 if (!HasValidMarker(DataDirectory))
                     LocalFileSafety.WriteTextAtomic(Path.Combine(DataDirectory, DataMarkerName), DataMarkerValue);
-                MigrateLegacyFiles(LegacyDataDirectory, DataDirectory);
+                LegacyFilesRetained = MigrateLegacyFiles(LegacyDataDirectory, DataDirectory);
                 _ready = true;
             }
         }
@@ -137,81 +141,9 @@ namespace WechatDuokai.Core
             }
         }
 
-        internal static void MigrateLegacyFiles(string legacy, string destination)
-        {
-            if (PathsEqual(legacy, destination) || !HasValidMarker(legacy))
-            {
-                return;
-            }
+        public static bool LegacyFilesRetained { get; private set; }
 
-            LocalFileSafety.EnsureDirectory(destination);
-            LocalFileSafety.WriteTextAtomic(Path.Combine(destination, DataMarkerName), DataMarkerValue);
-
-            foreach (var fileName in new[] { "settings.ini", "theme.ini" })
-            {
-                var source = Path.Combine(legacy, fileName);
-                var destinationFile = Path.Combine(destination, fileName);
-                try
-                {
-                    LocalFileSafety.RejectReparsePoints(source);
-                    LocalFileSafety.RejectReparsePoints(destinationFile);
-                    if (File.Exists(source) && !File.Exists(destinationFile))
-                    {
-                        File.Copy(source, destinationFile, false);
-                    }
-
-                    if (File.Exists(source))
-                    {
-                        File.Delete(source);
-                    }
-
-                    var oldTemporary = source + ".new";
-                    if (File.Exists(oldTemporary))
-                    {
-                        File.Delete(oldTemporary);
-                    }
-                }
-                catch (Exception)
-                {
-                    // A locked legacy file remains in place. The application never falls
-                    // back to writing there, so a later install/cleanup can remove it.
-                }
-            }
-
-            try
-            {
-                var remaining = Directory.EnumerateFileSystemEntries(legacy)
-                    .Where(path => !string.Equals(Path.GetFileName(path), DataMarkerName,
-                        StringComparison.OrdinalIgnoreCase))
-                    .Any();
-                if (!remaining)
-                {
-                    var marker = Path.Combine(legacy, DataMarkerName);
-                    if (File.Exists(marker))
-                    {
-                        File.Delete(marker);
-                    }
-                    Directory.Delete(legacy, false);
-                }
-            }
-            catch (Exception)
-            {
-                // Migration is best effort; no new file is ever created in the legacy path.
-            }
-        }
-
-        private static bool PathsEqual(string left, string right)
-        {
-            try
-            {
-                return string.Equals(Path.GetFullPath(left).TrimEnd(Path.DirectorySeparatorChar),
-                    Path.GetFullPath(right).TrimEnd(Path.DirectorySeparatorChar),
-                    StringComparison.OrdinalIgnoreCase);
-            }
-            catch (Exception)
-            {
-                return false;
-            }
-        }
+        internal static bool MigrateLegacyFiles(string legacy, string destination) =>
+            LegacyPreferences.Migrate(legacy, destination, DataMarkerName, DataMarkerValue);
     }
 }

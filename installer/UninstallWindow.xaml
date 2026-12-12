@@ -33,7 +33,7 @@
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Height="30" Padding="13,0" CornerRadius="15" Background="{DynamicResource SuccessSurfaceBrush}">
-                        <TextBlock Text="✓ 安全校验已启用" FontSize="11" Foreground="{DynamicResource SuccessBrush}"
+                        <TextBlock Text="选择清理范围" FontSize="11" Foreground="{DynamicResource SuccessBrush}"
                                    VerticalAlignment="Center" />
                     </Border>
                     <Button x:Name="ThemeButton" Margin="10,0,0,0" Style="{StaticResource PillButtonStyle}" Click="ThemeButton_Click"
@@ -95,7 +95,7 @@
                                          Content="全部删除，包括源码与全部发布包"
                                          Style="{StaticResource PremiumRadioStyle}" />
                             <TextBlock Grid.Row="1" Margin="28,7,0,0"
-                                       Text="不可撤销；仅当源码目录通过专用标记与结构校验时可选。"
+                                       Text="此操作将永久删除源码和本地修改。"
                                        TextWrapping="Wrap" Foreground="{DynamicResource DangerBrush}" FontSize="11" />
                             <CheckBox x:Name="ConfirmSourceDeletion" Grid.Row="2" Margin="28,9,0,0"
                                       Content="我确认永久删除本地源码（包括未提交的修改）"
@@ -105,7 +105,7 @@
                     </Border>
 
                     <TextBlock x:Name="SourceUnavailableText" Grid.Row="5" Margin="3,10,0,0" Visibility="Collapsed"
-                               Text="当前没有找到通过安全校验的源码目录，因此已禁用“全部删除”。"
+                               Text="未找到关联源码目录。"
                                Foreground="{DynamicResource WarningBrush}" FontSize="11" />
 
                     <Border Grid.Row="7" Padding="13,10" CornerRadius="12" Background="{DynamicResource SurfaceHoverBrush}">

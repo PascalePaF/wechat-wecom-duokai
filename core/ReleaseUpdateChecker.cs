@@ -139,7 +139,7 @@ namespace WechatDuokai.Core
                                     manifestResult.LatestVersion, StringComparison.Ordinal))
                             {
                                 manifestResult.OneClickUpdateError =
-                                    "静态更新清单与 GitHub API 的版本不一致；为安全起见请从发布页手动更新。";
+                                    "静态更新清单与 GitHub API 的版本不一致，请从发布页手动更新。";
                                 return manifestResult;
                             }
 
@@ -194,7 +194,7 @@ namespace WechatDuokai.Core
                         }
 
                         latest.OneClickUpdateError =
-                            "GitHub Release 页面与 API 元数据不一致；为安全起见请从发布页手动更新。";
+                            "GitHub Release 页面与 API 元数据不一致，请从发布页手动更新。";
                         return latest;
                     }
                 }
@@ -216,7 +216,7 @@ namespace WechatDuokai.Core
             }
             catch (HttpRequestException)
             {
-                return CreateError("无法连接 GitHub，请检查网络、代理或安全软件的 HTTPS 扫描后重试。");
+                return CreateError("无法连接 GitHub，请检查网络或代理。");
             }
             catch (Exception ex)
             {

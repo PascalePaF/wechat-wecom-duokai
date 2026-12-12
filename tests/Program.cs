@@ -32,6 +32,8 @@ namespace WechatDuokai.Tests
         [STAThread]
         private static int Main(string[] args)
         {
+            if (args.Length == 4 && args[0] == "--interrupt-payload")
+                return ReliabilityTests.Interrupt(args[1], bool.Parse(args[2]), int.Parse(args[3]));
             if (args.Length == 2 && args[0] == "--hold-mutex") return HoldMutex(args[1]);
             if (args.Length == 2 && args[0] == "--hold-file") return HoldFile(args[1]);
             if (args.Length == 5 && args[0] == "--abandon-wecom-registry")
@@ -53,6 +55,10 @@ namespace WechatDuokai.Tests
                 Run("Shared target count migrates V1.0.6 preferences and survives a restart", TestPreferenceRoundTrip);
                 Run("Settings replace atomically in one file and preserve data on write failure", TestSingleSettingsFile);
                 Run("A reopened main window restores the last valid target without writing during startup", TestTargetCountWindowReopen);
+                Run("Conflicting settings and themes stay in the marked legacy directory", ReliabilityTests.MigrationConflicts);
+                Run("Settings locks, same-value retry and read-only controls preserve choices", ReliabilityTests.SettingFailures);
+                Run("Interrupted updates recover at every file boundary in both modes", ReliabilityTests.AbruptExitRecovery);
+                Run("Recovery stops on changed files and resumes after unlock", ReliabilityTests.RecoveryVerification);
                 Run("Per-user startup registration distinguishes moved and separate copies", TestWindowsStartupIntegration);
                 Run("A second launch restores the minimized control window", TestSingleInstanceActivation);
                 Run("Footer counts and settings navigation stay live and visible", TestFooterCountsAndSettings);
@@ -80,6 +86,7 @@ namespace WechatDuokai.Tests
                 Run("Shutdown ancestry keeps orphan proof but rejects reused process identifiers", ShutdownRegressionTests.AncestryIdentity);
                 Run("Shutdown helper trust requires an allowed image and preserves its file lease", ShutdownRegressionTests.HelperTrustBoundary);
                 Run("Shutdown waits for stable emptiness and closes short-lived restarts", ShutdownRegressionTests.ConvergentShutdown);
+                Run("Late exit and transient inspection errors use the settled result", ShutdownRegressionTests.LateShutdownResults);
                 Run("Shutdown distinguishes hidden background, denied access and failed inspection", ShutdownRegressionTests.PreciseShutdownResults);
                 Run("Shutdown honors cancellation and does not retain stale success", ShutdownRegressionTests.Cancellation);
                 Run("Native process handles reject stale birth time, path and account identity", ShutdownRegressionTests.NativeIdentityBoundary);
@@ -242,8 +249,7 @@ namespace WechatDuokai.Tests
                     break;
                 case "exit-confirm":
                     window = CreateThemedDialog("退出全部微信窗口",
-                        "将退出当前 Windows 用户会话中的全部 3 个微信实例，并清理已核验的关联后台。\r\n\r\n" +
-                        "先请求正常关闭，超时后结束仍残留的目标进程。不会注销账号或删除聊天；尚未保存的内容可能丢失。是否继续？",
+                        "退出全部 3 个微信实例并关闭后台？请先保存未发送的内容。",
                         true, true, "确认退出");
                     break;
                 case "exit-result":
@@ -336,8 +342,8 @@ namespace WechatDuokai.Tests
                 ((TextBlock)window.FindName("QQStatus")).SetResourceReference(TextBlock.ForegroundProperty, "SuccessBrush");
                 setText("FooterQQCount", "1"); setText("FooterWeChatCount", "2"); setText("FooterWeComCount", "0");
                 setText("FooterStatus", string.Empty);
-                setText("UpdateScheduleText", "每天自动检查 · 安装前需确认");
-                setText("UpdateStatusText", "可手动检查；安装前始终需要确认");
+                setText("UpdateScheduleText", "自动检查已关闭");
+                setText("UpdateStatusText", "可手动检查更新");
             }
             setText("InstallPathText", @"C:\Apps\WechatDuokai");
             setText("VerifiedPathsText", "源码：[演示源码目录]\r\n发布包：[演示发布目录]");
@@ -1267,7 +1273,7 @@ namespace WechatDuokai.Tests
                     "Exit-all did not preserve the exact verified executable path.");
                 Assert(result.GracefulProcessCount == 3 && result.ForcedProcessCount == 0,
                     "The deterministic graceful-close summary is incorrect.");
-                Assert(statuses.Count == 1 && statuses[0].Contains("安全退出全部微信"),
+                Assert(statuses.Count == 1 && statuses[0].Contains("正在退出微信"),
                     "Exit-all did not report its in-progress state.");
             }
             finally

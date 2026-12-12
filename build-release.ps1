@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$Version = '1.2.2',
+    [string]$Version = '1.2.3',
     [string]$MSBuildPath
 )
 
@@ -250,7 +250,8 @@ $manifest = @(
     'UpdateVerification=Static Release update manifest is primary and quota-free; GitHub API digest is optional enrichment; SHA256SUMS and downloaded setup must match',
     'UpdateSchedule=Automatic checks are cached for 24 hours, staggered by 30-300 seconds and backed off for 1/6/24 hours; verified packages are reused without duplicate downloads; manual checks remain immediate',
     'UpdateNetwork=Valid HTTPS_PROXY or HTTP_PROXY environment URI is honored without persistence; GitHub requests require TLS 1.2; latest static manifest redirect uses HEAD',
-    'UpdateRollback=Same-volume staging and per-file backups preserve the previous executable set on failure',
+    'UpdateRollback=Rollback on exceptions; protected file journal verifies and resumes interrupted replacements before loading Core',
+    'SettingsRecovery=Retry failed writes, defer side effects while locked and retain conflicting legacy data',
     'InstallerIdentity=Setup and cleanup are separate assemblies',
     'WeComExtendedMode=Temporary registry policy plus exact known mutex release; restore only if temporary state is still owned',
     'RegistryCrashRecovery=Durable pre-write journal under data/recovery; startup restore remains conditional on temporary-state ownership',

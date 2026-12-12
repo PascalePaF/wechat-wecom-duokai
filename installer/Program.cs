@@ -21,7 +21,6 @@ namespace WechatDuokai.Installer
             application.DispatcherUnhandledException += (sender, eventArgs) =>
             {
                 ThemedDialogService.Show(application.MainWindow, "安装程序已停止",
-                    "安装程序遇到未预期问题，已停止继续操作。\r\n\r\n" +
                     eventArgs.Exception.Message, true);
                 eventArgs.Handled = true;
                 application.Shutdown(1);
@@ -37,7 +36,7 @@ namespace WechatDuokai.Installer
                 catch (Exception ex)
                 {
                     ThemedDialogService.Show(null, "无法开始更新",
-                        "更新计划未通过验证，未修改任何程序文件。\r\n\r\n" + ex.Message, true);
+                        ex.Message, true);
                     return 2;
                 }
             }
