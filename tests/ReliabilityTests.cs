@@ -155,6 +155,36 @@ namespace WechatDuokai.Tests
             Check(!Directory.EnumerateDirectories(Path.Combine(root, "data", "updates")).Any(), "Recovery left staging or backups.");
         }
 
+        // Only executed under the disposable standard account in the Windows job.
+        internal static void RegisteredRecovery()
+        {
+            var installed = InstallerEngine.DefaultInstallDirectory;
+            Check(Environment.UserName.StartsWith("WcTest_", StringComparison.OrdinalIgnoreCase) &&
+                InstallerEngine.IsRegisteredCopy(installed), "Requires the disposable installation.");
+            using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+                @"Software\Microsoft\Windows\CurrentVersion\Uninstall\WechatDuokai", true))
+            {
+                try
+                {
+                    key.SetValue("DisplayVersion", "0.0.1");
+                    WithInterrupted(false, 1, VerifyRecovery);
+                    Check((string)key.GetValue("DisplayVersion") == "0.0.1", "Other copy took over registration.");
+                    WithInterrupted(false, 2, root =>
+                    {
+                        key.SetValue("InstallLocation", root);
+                        VerifyRecovery(root);
+                        Check((string)key.GetValue("DisplayVersion") == InstallerEngine.Version, "Registered version remained stale.");
+                    });
+                }
+                finally
+                {
+                    key.SetValue("InstallLocation", installed);
+                    key.SetValue("DisplayVersion", InstallerEngine.Version);
+                }
+            }
+            Console.WriteLine("PASS: Interrupted update repairs only its own registered version.");
+        }
+
         internal static void AbruptExitRecovery()
         {
             foreach (var portable in new[] { false, true })

@@ -19,4 +19,4 @@
 使用“完全卸载”或包内清理器。先核对所选副本的完整路径。安装版与绿色版分别选择，包含该副本设置、日志、诊断和更新文件。
 发布包和项目源码两项会清空对应目录及子目录，源码需要额外勾选。请先移出要保留的文件。
 
-[项目主页与图文说明](https://github.com/PascalePaF/wechat-wecom-duokai) · [正式发布和校验文件](https://github.com/PascalePaF/wechat-wecom-duokai/releases/latest)
+[项目主页与图文说明](https://github.com/PascalePaF/wechat-wecom-duokai/blob/v1.3.1/README.md) · [正式发布和校验文件](https://github.com/PascalePaF/wechat-wecom-duokai/releases/latest)

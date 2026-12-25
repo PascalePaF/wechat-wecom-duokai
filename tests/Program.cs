@@ -49,6 +49,7 @@ namespace WechatDuokai.Tests
                     Console.WriteLine("Standard user profile ready. Installing.");
                     TestInstall();
                     TestUpgrade();
+                    ReliabilityTests.RegisteredRecovery();
                     Assert(InstallerEngine.IsRegisteredCopy(InstallerEngine.DefaultInstallDirectory), "Missing user registration.");
                     CleanupTestInstall();
                     Assert(!InstallerEngine.IsRegisteredCopy(InstallerEngine.DefaultInstallDirectory) &&

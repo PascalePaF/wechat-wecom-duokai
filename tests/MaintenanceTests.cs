@@ -72,7 +72,8 @@ namespace WechatDuokai.Tests
                 {
                     var text = File.ReadAllText(new DiagnosticReportService().CreateReport(root, null, null, null, new InstanceManager()));
                     Check(text.Contains("每日版本检查=未读取") && text.Contains("开机自动启动设置=未读取") &&
-                        text.Contains("自动启动时最小化=未读取") && text.Contains("目标窗口数=未读取"), "Locked values looked disabled.");
+                        text.Contains("自动启动时最小化=未读取") && text.Contains("目标窗口数=未读取") &&
+                        text.Contains("设置读取=文件正被占用"), "Locked values looked disabled.");
                 }
             }
             finally { Program.DeleteTestDirectoryWithRetries(root); }

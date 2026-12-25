@@ -239,8 +239,14 @@ if (-not $revision -and (Test-Path -LiteralPath (Join-Path $sourceRoot '.git')))
 if (-not $revision) { $revision = 'source-archive' }
 $compiler = Join-Path (Split-Path $msbuild) 'Roslyn\csc.exe'
 $compilerVersion = if (Test-Path -LiteralPath $compiler) { (Get-Item -LiteralPath $compiler).VersionInfo.FileVersion } else { 'unknown' }
+$sourceText = [IO.File]::ReadAllText((Join-Path $sourceRoot 'packaging\OFFLINE.md'))
+$lineEnding = if ($sourceText.Contains("`r`n")) { 'CRLF' } else { 'LF' }
+$sdk = if (Get-Command dotnet -ErrorAction SilentlyContinue) { & dotnet --version } else { 'unknown' }
 $manifest = @(
     "SourceRevision=$revision",
+    "DotnetSdk=$sdk",
+    "OfflineGuideLineEndings=$lineEnding",
+    'PortableArchive=Sorted paths, fixed timestamp 2026-01-01 UTC, optimal compression',
     "MSBuildVersion=$((Get-Item -LiteralPath $msbuild).VersionInfo.FileVersion)",
     "CSharpCompiler=$compilerVersion",
     "WindowsImage=$env:ImageOS $env:ImageVersion",

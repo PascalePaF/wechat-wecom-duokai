@@ -31,7 +31,7 @@ namespace WechatDuokai.Core
             LocalFileSafety.EnsureDirectoryUnderRoot(root, folder);
             var path = Path.Combine(folder, "diagnostic-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") +
                 "-" + Guid.NewGuid().ToString("N") + ".txt");
-            UserPreferences.TryReadSettings(dataDirectory, out var settings);
+            UserPreferences.TryReadSettings(dataDirectory, out var settings, out var failure);
             string Describe(string key, bool? value) => settings == null ? "未读取" :
                 settings.IsInvalid(key) ? "格式错误" : value == true ? "开启" : "关闭";
             var lines = new List<string>
@@ -46,6 +46,7 @@ namespace WechatDuokai.Core
                 ".NET=" + Environment.Version,
                 "联网说明=本报告只写入本地；不会自动上传",
                 "隐私模式=" + (includeSensitivePaths ? "包含本机完整路径；公开前请先脱敏" : "已隐藏本机完整路径，可供分享前复核"),
+                "设置读取=" + (failure ?? "成功"),
                 "目标窗口数=" + (settings == null ? "未读取" : settings.HasSavedCount ? settings.TargetCount.ToString() : "默认 2"),
                 "异常设置项=" + (settings == null ? "未读取" : settings.InvalidFields.Count == 0 ? "无" : string.Join(", ", settings.InvalidFields)),
                 "开机自动启动设置=" + Describe("RunAtWindowsStartup", settings?.RunAtStartup),

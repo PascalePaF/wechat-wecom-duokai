@@ -1,10 +1,7 @@
-using System.Windows.Input;
 using System;
-using System.Diagnostics;
-using System.IO;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using WechatDuokai.Core;
 using WechatDuokai.Presentation;
 
@@ -12,6 +9,8 @@ namespace WechatDuokai.App
 {
     public partial class MainWindow
     {
+        private bool _invalidSavedCount;
+
         private void StepCount(int delta)
         {
             if (_loadingTargetCount) return;
@@ -63,7 +62,8 @@ namespace WechatDuokai.App
 
         private void ShowCountState()
         {
-            CountSaveHint.Text = _hasSavedCount ? "✓  已自动保存" : "默认 2 个";
+            CountSaveHint.Text = _hasSavedCount ? "✓  已自动保存" :
+                _invalidSavedCount ? "数量无效，使用默认 2 个" : "默认 2 个";
         }
 
         internal void CommitTargetCount(bool cancel = false)

@@ -131,9 +131,13 @@ namespace WechatDuokai.Core
         public static bool TryReadSettings(out SettingsSnapshot settings) =>
             TryReadSettings(DataDirectory, out settings);
 
-        internal static bool TryReadSettings(string directory, out SettingsSnapshot settings)
+        internal static bool TryReadSettings(string directory, out SettingsSnapshot settings) =>
+            TryReadSettings(directory, out settings, out _);
+
+        internal static bool TryReadSettings(string directory, out SettingsSnapshot settings, out string reason)
         {
             settings = null;
+            reason = null;
             try
             {
                 // Missing settings is a first run. An unreadable file must not change system preferences.
@@ -166,7 +170,14 @@ namespace WechatDuokai.Core
                 };
                 return true;
             }
-            catch (Exception) { return false; }
+            catch (Exception ex)
+            {
+                reason = ex is InvalidDataException ? "文件格式或大小不符合要求" :
+                    ex is UnauthorizedAccessException || ex is SecurityException ? "访问被拒绝" :
+                    ex is IOException && ((ex.HResult & 65535) == 32 || (ex.HResult & 65535) == 33) ?
+                        "文件正被占用" : "读取失败 (" + ex.GetType().Name + ")";
+                return false;
+            }
         }
 
         public static int LoadTargetCount(AppKind kind)

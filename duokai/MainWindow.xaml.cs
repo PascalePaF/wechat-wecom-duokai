@@ -95,7 +95,7 @@ namespace WechatDuokai.App
             };
             _refreshTimer.Tick += async (sender, args) =>
             {
-                if (_settingsUnavailable || (!_settingsWritable && _showingSettings))
+                if (_settingsUnavailable || _settingsIssue != null || (!_settingsWritable && _showingSettings))
                     SynchronizeSettingsControls();
                 await RefreshClientStatusAsync();
                 await RefreshPendingExitAsync();
@@ -605,12 +605,17 @@ namespace WechatDuokai.App
                 string.Join(", ", settings.InvalidFields) : null;
             if (!_settingsUnavailable)
             {
-                if (_loadingTargetCount)
+                if (_loadingTargetCount || (!_hasSavedCount && !_countDirty && !_editingCount && settings.HasSavedCount))
                 {
+                    _loadingTargetCount = true;
                     _targetCount = settings.TargetCount;
                     TargetCountBox.Text = _targetCount.ToString();
                     _loadingTargetCount = false;
                     _hasSavedCount = settings.HasSavedCount;
+                }
+                if (!_countDirty && !_editingCount)
+                {
+                    _invalidSavedCount = settings.IsInvalid("TargetInstanceCount");
                     ShowCountState();
                     RefreshActions();
                 }
