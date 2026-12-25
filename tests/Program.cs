@@ -45,23 +45,7 @@ namespace WechatDuokai.Tests
             {
                 try
                 {
-                    using (var identity = System.Security.Principal.WindowsIdentity.GetCurrent())
-                    {
-                        var principal = new System.Security.Principal.WindowsPrincipal(identity);
-                        if (!Environment.UserName.StartsWith("WcTest_", StringComparison.Ordinal) ||
-                            principal.IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator))
-                            throw new InvalidOperationException("A disposable non-administrator test account is required.");
-                    }
-                    var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData,
-                        Environment.SpecialFolderOption.Create);
-                    if (string.IsNullOrWhiteSpace(local) || !local.Contains(Environment.UserName))
-                        throw new InvalidOperationException("The test profile was not loaded.");
-                    // Secondary logon can inherit the host runner's private TEMP directory.
-                    var temp = Directory.CreateDirectory(Path.Combine(local, "Temp")).FullName;
-                    if (!Path.GetTempPath().StartsWith(local, StringComparison.OrdinalIgnoreCase))
-                        Console.WriteLine("Secondary logon inherited a different temp directory.");
-                    Environment.SetEnvironmentVariable("TEMP", temp);
-                    Environment.SetEnvironmentVariable("TMP", temp);
+                    PrepareStandardUserProfile();
                     Console.WriteLine("Standard user profile ready. Installing.");
                     TestInstall();
                     TestUpgrade();
@@ -2687,6 +2671,42 @@ namespace WechatDuokai.Tests
 
                 DeleteTestDirectoryWithRetries(root);
             }
+        }
+
+        private static void PrepareStandardUserProfile()
+        {
+            // Secondary logon can inherit the runner's environment even with LoadUserProfile enabled.
+            // Resolve the disposable account's actual profile by SID before using any shell folders.
+            string profile;
+            using (var identity = System.Security.Principal.WindowsIdentity.GetCurrent())
+            {
+                var principal = new System.Security.Principal.WindowsPrincipal(identity);
+                if (!Environment.UserName.StartsWith("WcTest_", StringComparison.OrdinalIgnoreCase) ||
+                    principal.IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator))
+                    throw new InvalidOperationException("A disposable non-administrator test account is required.");
+                using (var key = Registry.LocalMachine.OpenSubKey(
+                    @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\" + identity.User.Value))
+                    profile = key?.GetValue("ProfileImagePath") as string;
+            }
+            if (string.IsNullOrWhiteSpace(profile) || !Directory.Exists(profile) ||
+                !new DirectoryInfo(profile).Name.StartsWith(Environment.UserName, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("No matching disposable Windows profile registered.");
+            Directory.CreateDirectory(Path.Combine(profile, "Desktop"));
+            var local = Directory.CreateDirectory(Path.Combine(profile, "AppData", "Local")).FullName;
+            var roaming = Directory.CreateDirectory(Path.Combine(profile, "AppData", "Roaming")).FullName;
+            var temp = Directory.CreateDirectory(Path.Combine(local, "Temp")).FullName;
+            var inherited = Environment.GetEnvironmentVariable("USERPROFILE");
+            Console.WriteLine("Inherited USERPROFILE matches logon: " +
+                string.Equals(inherited, profile, StringComparison.OrdinalIgnoreCase));
+            Environment.SetEnvironmentVariable("USERPROFILE", profile);
+            Environment.SetEnvironmentVariable("APPDATA", roaming);
+            Environment.SetEnvironmentVariable("LOCALAPPDATA", local);
+            Environment.SetEnvironmentVariable("TEMP", temp);
+            Environment.SetEnvironmentVariable("TMP", temp);
+            foreach (var target in new[] { InstallerEngine.DefaultInstallDirectory, InstallerEngine.StartMenuDirectory,
+                InstallerEngine.DesktopShortcut, Path.GetTempPath() })
+                if (!Path.GetFullPath(target).StartsWith(profile.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("Shell directory is outside the standard profile: " + Path.GetFileName(target));
         }
 
         private static int TestInstall()
