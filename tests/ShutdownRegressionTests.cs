@@ -318,6 +318,31 @@ class Fixture {
             try { var path = Path.Combine(root, "Weixin.exe"); File.WriteAllText(path, "fixture"); action(new AppDefinition(AppKind.WeChat, "微信", path), new ScriptedEnvironment()); }
             finally { Program.DeleteTestDirectoryWithRetries(root); }
         }
+        internal static void PendingExits()
+        {
+            var env = new ScriptedEnvironment();
+            var window = new WechatDuokai.App.MainWindow(new InstanceManager(env), new ReleaseUpdateChecker());
+            try
+            {
+                var qq = new AppDefinition(AppKind.QQ, "QQ", "QQ.exe");
+                var wx = new AppDefinition(AppKind.WeChat, "微信", "Weixin.exe");
+                window.TrackExit(qq);
+                typeof(WechatDuokai.App.MainWindow).GetMethod("SetBusy",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    .Invoke(window, new object[] { true });
+                window.TrackExit(wx);
+                var task = window.RefreshPendingExitAsync();
+                var deadline = DateTime.UtcNow.AddSeconds(5);
+                while (!task.IsCompleted && DateTime.UtcNow < deadline)
+                    window.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+                Assert(task.IsCompleted, "Exit checks did not settle.");
+                task.GetAwaiter().GetResult();
+                Assert(env.BeginCalls == 2 && env.Session.Reads == 6 && env.Session.CloseCalls == 0,
+                    "An independent follow-up was lost or sent another exit request.");
+            }
+            finally { window.Close(); }
+        }
+
         private sealed class ScriptedSession : IClientShutdownSession
         {
             internal ClientShutdownState[] States = new[] { new ClientShutdownState() };

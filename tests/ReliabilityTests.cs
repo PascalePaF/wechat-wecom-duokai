@@ -87,11 +87,14 @@ namespace WechatDuokai.Tests
                     "The failed change did not roll back.");
                 window.SetSettingsViewVisible(false);
                 count.Text = "7";
+                window.CommitTargetCount();
                 Check(UserPreferences.LoadTargetCount() == 4 && retry.Visibility == Visibility.Visible, "Missing retry state.");
                 File.SetAttributes(file, FileAttributes.Normal);
                 count.Text = ""; count.Text = "7";
+                window.CommitTargetCount();
                 Check(UserPreferences.LoadTargetCount() == 7 && retry.Visibility == Visibility.Collapsed, "Same-value retry failed.");
-                using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) count.Text = "8";
+                using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                { count.Text = "8"; window.CommitTargetCount(); }
                 retry.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Check(UserPreferences.LoadTargetCount() == 8 && !UserPreferences.LoadAutoCheckForUpdates() &&
                       UserPreferences.LoadRunAtWindowsStartup(), "Retry did not preserve other settings.");

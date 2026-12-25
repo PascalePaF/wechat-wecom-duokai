@@ -1,12 +1,13 @@
 [CmdletBinding()]
 param(
-    [string]$Configuration = 'Release'
+    [string]$Configuration = 'Release',
+    [string]$OutputDirectory
 )
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $runner = Join-Path $projectRoot ("tests\bin\" + $Configuration + "\net48\WechatDuokai.Tests.exe")
-$output = Join-Path $projectRoot 'docs\assets'
+$output = if ($OutputDirectory) { [IO.Path]::GetFullPath($OutputDirectory) } else { Join-Path $projectRoot 'docs\assets' }
 [xml]$centralVersionFile = Get-Content -LiteralPath (Join-Path $projectRoot 'Directory.Build.props')
 $version = [string]$centralVersionFile.Project.PropertyGroup.WechatDuokaiVersion
 $prefix = 'v' + $version

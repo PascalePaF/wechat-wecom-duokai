@@ -41,6 +41,22 @@ namespace WechatDuokai.Tests
             if (args.Length >= 4 && args[0] == "--snapshot")
                 return SaveUiSnapshot(args[1], args[2], args[3], args.Length >= 6 ? args[4] : null, args.Length >= 6 ? args[5] : null);
             if (args.Length == 1 && args[0] == "--idle") { Thread.Sleep(30000); return 0; }
+            if (args.Length == 1 && args[0] == "--test-standard-account")
+            {
+                var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
+                var principal = new System.Security.Principal.WindowsPrincipal(identity);
+                if (!Environment.UserName.StartsWith("WcTest_", StringComparison.Ordinal) ||
+                    principal.IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator))
+                    throw new InvalidOperationException("A disposable non-administrator test account is required.");
+                TestInstall();
+                TestUpgrade();
+                Assert(InstallerEngine.IsRegisteredCopy(InstallerEngine.DefaultInstallDirectory), "Missing user registration.");
+                CleanupTestInstall();
+                Assert(!InstallerEngine.IsRegisteredCopy(InstallerEngine.DefaultInstallDirectory) &&
+                    !File.Exists(Path.Combine(InstallerEngine.StartMenuDirectory, "微窗助手.lnk")) &&
+                    !File.Exists(Path.Combine(InstallerEngine.StartMenuDirectory, "完全卸载.lnk")), "User integration remains.");
+                return 0;
+            }
             if (args.Length == 1 && args[0] == "--test-install") return TestInstall();
             if (args.Length == 1 && args[0] == "--test-upgrade") return TestUpgrade();
             if (args.Length == 1 && args[0] == "--cleanup-test-install") return CleanupTestInstall();
@@ -50,8 +66,15 @@ namespace WechatDuokai.Tests
             try
             {
                 BootstrapWpf(typeof(MainWindow), "Light");
-                Run("Null application has zero instances", () =>
+                Run("Restart shows the cached release and HTTP 503 disables stale install", TestUpdateUiCache);
+            Run("Cleanup selects one exact copy and preserves unknown files", MaintenanceTests.CleanupIsolation);
+            Run("Small work areas and installer STA remain responsive", MaintenanceTests.ScreenAndWorker);
+            Run("Locked diagnostics identify unreadable settings", MaintenanceTests.LockedReport);
+            Run("Each client keeps an independent pending exit", ShutdownRegressionTests.PendingExits);
+            Run("Null application has zero instances", () =>
                     Assert(new InstanceManager().GetInstanceCount(null) == 0, "Expected zero."));
+            Run("Settings tolerate invalid flags without changing startup or target", TestIndependentSettings);
+            Run("Unverified snapshots and late launches never send an extra start", TestGuardedCounts);
                 Run("Shared target count migrates V1.0.6 preferences and survives a restart", TestPreferenceRoundTrip);
                 Run("Settings replace atomically in one file and preserve data on write failure", TestSingleSettingsFile);
                 Run("A reopened main window restores the last valid target without writing during startup", TestTargetCountWindowReopen);
@@ -326,6 +349,40 @@ namespace WechatDuokai.Tests
             return 0;
         }
 
+        private static void TestIndependentSettings()
+        {
+            var dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "fields-" + Guid.NewGuid().ToString("N"))).FullName;
+            try
+            {
+                UserPreferences.SaveTargetCount(dir, 7);
+                var file = Path.Combine(dir, "settings.ini");
+                File.WriteAllText(file, " TargetInstanceCount = 7 \nAutoDownloadUpdates=0\nRunAtWindowsStartup=bad\nStartupExecutableBase64=!");
+                Assert(UserPreferences.TryReadSettings(dir, out var snapshot) && snapshot.HasSavedCount &&
+                    snapshot.TargetCount == 7 && !snapshot.StartupValid && snapshot.InvalidFields.Count == 2 &&
+                    !snapshot.AutoDownload, "A single invalid preference blocked unrelated settings.");
+                File.WriteAllText(file, "TargetInstanceCount=20\nAutoCheckForUpdates=bad");
+                Assert(UserPreferences.TryReadSettings(dir, out snapshot) && !snapshot.HasSavedCount &&
+                    snapshot.TargetCount == 2 && !snapshot.AutoCheck, "Invalid values looked saved.");
+            }
+            finally { Directory.Delete(dir, true); }
+        }
+
+        private static void TestGuardedCounts()
+        {
+            var app = new AppDefinition(AppKind.QQ, "QQ", Process.GetCurrentProcess().MainModule.FileName);
+            var environment = new LaunchingFakeProcessEnvironment(app.ExecutablePath, 1) { MissingParents = true };
+            var manager = new InstanceManager(environment);
+            Assert(manager.GetInstanceCount(app) < 0, "Unknown parent table reported a window count.");
+            environment.MissingParents = false;
+            environment.Unavailable = true;
+            var unavailable = manager.EnsureTargetCountAsync(app, 2, null, CancellationToken.None).GetAwaiter().GetResult();
+            Assert(!unavailable.Success && unavailable.StartedCount == 0, "An unverified process was treated as absent.");
+            environment = new LaunchingFakeProcessEnvironment(app.ExecutablePath, 0) { AppearsOnRead = 4 };
+            manager = new InstanceManager(environment);
+            var late = manager.EnsureTargetCountAsync(app, 1, null, CancellationToken.None).GetAwaiter().GetResult();
+            Assert(late.Success && late.StartedCount == 0 && late.AfterCount == 1, "A late launch exceeded the target.");
+        }
+
         private static void ApplySnapshotPrivacy(Window window, string scenario)
         {
             Action<string, string> setText = (name, value) =>
@@ -345,12 +402,24 @@ namespace WechatDuokai.Tests
                 main.PresentCounts(new ClientReading(2), new ClientReading(3), new ClientReading(0));
                 foreach (var button in new[] { main.QQButton, main.WeChatButton, main.WeComButton })
                     button.BeginAnimation(UIElement.OpacityProperty, null);
+                setText("CountSaveHint", "✓  已自动保存");
                 setText("FooterStatus", string.Empty);
                 setText("UpdateScheduleText", "自动检查已关闭");
                 setText("UpdateStatusText", "可手动检查更新");
             }
             setText("InstallPathText", @"C:\Apps\WechatDuokai");
-            setText("VerifiedPathsText", "源码：[演示源码目录]\r\n发布包：[演示发布目录]");
+            setText("PortablePathText", @"D:\Apps\微窗助手绿色版");
+            setText("ArtifactPathText", "未关联");
+            setText("SourcePathText", "未关联");
+            if (window.FindName("InstallOption") is CheckBox installed)
+            {
+                installed.IsEnabled = true;
+                installed.IsChecked = true;
+                ((CheckBox)window.FindName("PortableOption")).IsEnabled = true;
+                ((CheckBox)window.FindName("SourceOption")).IsEnabled = false;
+                ((CheckBox)window.FindName("ArtifactOption")).IsEnabled = false;
+                setText("ScopeSummary", "已选择 1 项 · 下一步核对完整路径");
+            }
             if (!scenario.StartsWith("picker-", StringComparison.OrdinalIgnoreCase)) return;
             var flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var pathBox = (TextBox)window.GetType().GetField("_pathBox", flags).GetValue(window);
@@ -542,8 +611,20 @@ namespace WechatDuokai.Tests
                     ((Button)first.FindName("IncreaseButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     Assert(countBox.Text == "8" && UserPreferences.LoadTargetCount() == 8,
                         "The plus button did not save the changed target.");
+                    foreach (var invalid in new[] { "11", "20", "" })
+                    {
+                        if (invalid.Length > 0) countBox.Text = invalid.Substring(0, 1);
+                        countBox.Text = invalid;
+                        first.CommitTargetCount();
+                        Assert(countBox.Text == "8" && UserPreferences.LoadTargetCount() == 8,
+                            "An incomplete target was persisted.");
+                    }
+                    countBox.Text = "1";
+                    Assert(UserPreferences.LoadTargetCount() == 8, "A partial keystroke was saved.");
                     countBox.Text = "10";
+                    first.CommitTargetCount();
                     countBox.Text = "11";
+                    first.CommitTargetCount();
                     Assert(UserPreferences.LoadTargetCount() == 10,
                         "A valid typed target was not saved or was overwritten by invalid input.");
                 }
@@ -775,7 +856,10 @@ namespace WechatDuokai.Tests
                 SetPrivateField(window, "_weChat", new AppDefinition(AppKind.WeChat, "微信", weChatPath));
                 SetPrivateField(window, "_weCom", new AppDefinition(AppKind.WeCom, "企业微信", weComPath));
                 SetPrivateField(window, "_qq", new AppDefinition(AppKind.QQ, "QQ", qqPath));
-                InvokePrivate(window, "RefreshClientStatus");
+                var samples = window.SampleClients(new AppDefinition(AppKind.QQ, "QQ", qqPath),
+                    new AppDefinition(AppKind.WeChat, "微信", weChatPath), new AppDefinition(AppKind.WeCom, "企业微信", weComPath));
+                window.PresentCounts(samples[0], samples[1], samples[2]);
+                Assert(environment.Enumerations == 1 && environment.ParentMaps == 1, "Clients were sampled separately.");
 
                 var qqCount = (TextBlock)window.FindName("FooterQQCount");
                 var weChatCount = (TextBlock)window.FindName("FooterWeChatCount");
@@ -951,17 +1035,20 @@ namespace WechatDuokai.Tests
                 var exit = (Button)window.FindName("WeComExitButton");
                 var target = (TextBox)window.FindName("TargetCountBox");
                 target.Text = "3";
+                window.CommitTargetCount();
                 window.PresentCounts(new ClientReading(2), new ClientReading(3), new ClientReading(0));
                 Assert(qq.IsEnabled && Equals(qq.Content, "补开 1 个") && !wx.IsEnabled &&
                        Equals(wx.Content, "已达目标") && work.IsEnabled && Equals(work.Content, "启动 3 个"),
                     "All three launch states must be derived from the same target.");
                 Assert(exit.Visibility == Visibility.Hidden && !exit.IsEnabled, "An idle client retained an exit action.");
                 target.Text = "1";
+                window.CommitTargetCount();
                 Assert(!wx.IsEnabled && Equals(wx.Content, "无需补开") &&
                        !((Button)window.FindName("DecreaseButton")).IsEnabled &&
                        ((TextBlock)window.FindName("FooterTotal")).Text == "5",
                     "Lowering the target must not reduce the displayed running count.");
                 target.Text = "10";
+                window.CommitTargetCount();
                 Assert(Equals(work.Content, "启动 10 个") && Equals(qq.Content, "补开 8 个") &&
                        !((Button)window.FindName("IncreaseButton")).IsEnabled, "Target changes must update immediately.");
                 window.PresentCounts(default, new ClientReading(-1), new ClientReading(0, 2));
@@ -1222,7 +1309,7 @@ namespace WechatDuokai.Tests
                        countLayout.RowDefinitions[2].Height.Value >= 76 &&
                        ((TextBox)window.FindName("TargetCountBox")).FontSize >= 50,
                     "The target stepper must be centered with space for two digits.");
-                Assert(countScope.Text == "三个应用共用" && countSaveHint.Text.Contains("已自动保存") &&
+                Assert(countScope.Text == "三个应用共用" && (countSaveHint.Text.Contains("已自动保存") || countSaveHint.Text == "默认 2 个") &&
                        countSaveHint.FontSize >= 13, "The shared target and saved state must be legible.");
                 Assert(window.FindName("HeaderVersionText") == null && window.FindName("ApplicationSectionHeader") == null,
                     "The split view must omit redundant title elements.");
@@ -2755,6 +2842,61 @@ namespace WechatDuokai.Tests
             return version.Major + "." + version.Minor + "." + (version.Build + 1);
         }
 
+        private static void TestUpdateUiCache()
+        {
+            var settings = Path.Combine(UserPreferences.DataDirectory, "settings.ini");
+            var cache = Path.Combine(UserPreferences.DataDirectory, UpdateCheckSchedule.StateFileName);
+            var marker = Path.Combine(ApplicationStorage.ApplicationDirectory, InstallerEngine.PortableMarkerName);
+            var originals = new[] { settings, cache, marker }.ToDictionary(path => path, path =>
+                File.Exists(path) ? File.ReadAllBytes(path) : null);
+            MainWindow window = null, reopened = null;
+            try
+            {
+                Assert(!File.Exists(marker), "Run UI tests from the test build folder.");
+                File.WriteAllText(marker, InstallerEngine.PortableMarkerValue);
+                UserPreferences.SaveAutoDownloadUpdates(false);
+                var offline = false;
+                var json = BuildUpdateManifestJson(NextVersion, new string('a', 64), new string('b', 64), null);
+                var checker = new ReleaseUpdateChecker(mode => offline ? (HttpMessageHandler)new OfflineResponse() :
+                    new StaticManifestReleaseHandler(mode, new List<string>(), json));
+                window = new MainWindow(new InstanceManager(), checker);
+                InvokePrivate(window, "SetBusy", false);
+                void Poll()
+                {
+                    var task = window.CheckForUpdatesAsync(true);
+                    var until = DateTime.UtcNow.AddSeconds(8);
+                    while (!task.IsCompleted && DateTime.UtcNow < until)
+                        window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
+                    Assert(task.IsCompleted, "The mock update request timed out.");
+                    task.GetAwaiter().GetResult();
+                }
+                Poll();
+                Assert(window.UpdateNowButton.IsEnabled && window.UpdateNowButton.Visibility == Visibility.Visible,
+                    "Valid release did not enable install.");
+                reopened = new MainWindow(new InstanceManager(), checker);
+                Assert(reopened.UpdateStatusText.Text.Contains(NextVersion) &&
+                    reopened.UpdateNowButton.Visibility == Visibility.Collapsed, "The cache was lost or allowed an unverified install.");
+                offline = true;
+                Poll();
+                Assert(!window.UpdateNowButton.IsEnabled && window.UpdateNowButton.Visibility == Visibility.Collapsed &&
+                    window.UpdateStatusText.Text.Contains("失败"), "Failed check left a stale installer available.");
+            }
+            finally
+            {
+                window?.Close();
+                reopened?.Close();
+                foreach (var saved in originals)
+                    if (saved.Value == null) File.Delete(saved.Key);
+                    else File.WriteAllBytes(saved.Key, saved.Value);
+            }
+        }
+
+        private sealed class OfflineResponse : HttpMessageHandler
+        {
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) =>
+                Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) { RequestMessage = request });
+        }
+
         private sealed class StaticManifestReleaseHandler : HttpMessageHandler
         {
             private readonly bool _deliveryMode;
@@ -2939,9 +3081,15 @@ namespace WechatDuokai.Tests
             internal List<TimeSpan> Delays { get; } = new List<TimeSpan>();
 
             public int CurrentSessionId => 7;
+            public bool MissingParents, Unavailable;
+            public int AppearsOnRead;
+            private int _reads;
 
             public IReadOnlyList<ProcessSnapshot> FindProcesses(IEnumerable<string> processNames)
             {
+                if (++_reads == AppearsOnRead) _count++;
+                if (Unavailable) return new[] { new ProcessSnapshot { Id = 1, ProcessName = "QQ",
+                    SessionId = CurrentSessionId, IsCurrentUser = false, InspectionUnavailable = true } };
                 return Enumerable.Range(1, _count).Select(index => new ProcessSnapshot
                 {
                     Id = 900000 + index,
@@ -2952,7 +3100,7 @@ namespace WechatDuokai.Tests
 
             public IReadOnlyDictionary<int, int> GetParentProcessMap()
             {
-                return new Dictionary<int, int>();
+                return MissingParents ? new Dictionary<int, int>() : Enumerable.Range(1, _count).ToDictionary(i => 900000 + i, _ => 0);
             }
 
             public void StartApplication(string executablePath)
@@ -3004,27 +3152,31 @@ namespace WechatDuokai.Tests
             }
 
             public int CurrentSessionId => 7;
+            public int Enumerations, ParentMaps;
 
             public IReadOnlyList<ProcessSnapshot> FindProcesses(IEnumerable<string> processNames)
             {
-                var isQQ = processNames.Any(name =>
-                    string.Equals(name, "QQ", StringComparison.OrdinalIgnoreCase));
-                var isWeCom = processNames.Any(name =>
-                    string.Equals(name, "WXWork", StringComparison.OrdinalIgnoreCase));
-                var path = isQQ ? _qqPath : isWeCom ? _weComPath : _weChatPath;
-                var count = isQQ ? _qqCount : isWeCom ? _weComCount : _weChatCount;
-                var start = isQQ ? 900000 : isWeCom ? 800000 : 700000;
-                return Enumerable.Range(1, count).Select(index => new ProcessSnapshot
+                Enumerations++;
+                var names = processNames.ToArray();
+                var list = new List<ProcessSnapshot>();
+                void Add(string name, int start, string path, int count)
                 {
-                    Id = start + index,
-                    SessionId = CurrentSessionId,
-                    ExecutablePath = path
-                }).ToArray();
+                    if (!names.Contains(name)) return;
+                    for (int i = 1; i <= count; i++)
+                        list.Add(new ProcessSnapshot { Id = start + i, SessionId = CurrentSessionId, ExecutablePath = path });
+                }
+                Add("QQ", 900000, _qqPath, _qqCount);
+                Add("WXWork", 800000, _weComPath, _weComCount);
+                Add("Weixin", 700000, _weChatPath, _weChatCount);
+                return list;
             }
 
             public IReadOnlyDictionary<int, int> GetParentProcessMap()
             {
-                return new Dictionary<int, int>();
+                ParentMaps++;
+                return Enumerable.Range(1, _qqCount).Select(i => 900000 + i)
+                    .Concat(Enumerable.Range(1, _weComCount).Select(i => 800000 + i))
+                    .Concat(Enumerable.Range(1, _weChatCount).Select(i => 700000 + i)).ToDictionary(i => i, _ => 0);
             }
 
             public void StartApplication(string executablePath)
@@ -3096,7 +3248,7 @@ namespace WechatDuokai.Tests
 
             public System.Collections.Generic.IReadOnlyDictionary<int, int> GetParentProcessMap()
             {
-                return new System.Collections.Generic.Dictionary<int, int> { [11] = 10 };
+                return new Dictionary<int, int> { [10] = 0, [11] = 10, [20] = 0 };
             }
 
             public void StartApplication(string executablePath) { }

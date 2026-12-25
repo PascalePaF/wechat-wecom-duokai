@@ -230,7 +230,11 @@ namespace WechatDuokai.Presentation
             UseLayoutRounding = true;
             SetResourceReference(BackgroundProperty, "WindowBackgroundBrush");
             SetResourceReference(IconProperty, "ProductWindowIcon");
-            SourceInitialized += (sender, args) => WindowChromeHelper.Apply(this);
+            SourceInitialized += (sender, args) =>
+            {
+                WindowChromeHelper.FitToScreen(this);
+                WindowChromeHelper.Apply(this);
+            };
 
             var root = new Grid();
             root.SetResourceReference(Panel.BackgroundProperty, "WindowCanvasBrush");

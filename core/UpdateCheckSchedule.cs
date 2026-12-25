@@ -14,6 +14,14 @@ namespace WechatDuokai.Core
         internal static readonly TimeSpan MaximumBackoff = TimeSpan.FromHours(24);
         private static readonly object SyncRoot = new object();
 
+        public static string LastKnownUpgrade(string currentVersion)
+        {
+            if (!Version.TryParse(currentVersion, out var current)) return null;
+            var latestVersion = Load(ApplicationStorage.DataDirectory).LatestVersion;
+            return Version.TryParse(latestVersion, out var latest) && latest > current
+                ? latest.ToString() : null;
+        }
+
         public static bool ShouldCheckAutomatically()
         {
             try

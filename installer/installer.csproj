@@ -53,7 +53,7 @@
     <EmbeddedResource Include="..\LICENSE">
       <LogicalName>Payload.LICENSE.txt</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="..\README.md">
+    <EmbeddedResource Include="..\packaging\OFFLINE.md">
       <LogicalName>Payload.README.md</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="..\SECURITY-AUDIT.md">

@@ -22,6 +22,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\installer\InstallerEngine.cs" Link="InstallerEngine.cs" />
+    <Compile Include="..\installer\CleanupScope.cs" Link="CleanupScope.cs" />
     <Compile Include="..\installer\UninstallWindow.xaml.cs" Link="UninstallWindow.xaml.cs" />
     <Compile Include="..\shared\UpdateProtocol.cs" Link="Update\UpdateProtocol.cs" />
     <Compile Include="..\shared\LegacyPreferences.cs" Link="IO\LegacyPreferences.cs" />

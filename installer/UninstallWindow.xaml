@@ -46,75 +46,59 @@
         <Grid Grid.Row="1" Margin="26,0,26,4">
             <Border Style="{StaticResource ShadowLayerStyle}" />
             <Border Style="{StaticResource SurfaceCardStyle}" Padding="22,20">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="14" />
-                        <RowDefinition Height="82" />
-                        <RowDefinition Height="12" />
-                        <RowDefinition Height="120" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="80" />
-                    </Grid.RowDefinitions>
-                    <StackPanel>
-                        <TextBlock Text="选择清理范围" Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock Text="两项都会移除微窗助手、绿色版、发布包、快捷方式和本地设置。"
-                                   Margin="0,6,0,0" Style="{StaticResource CaptionStyle}" />
-                    </StackPanel>
-
-                    <Border Grid.Row="2" Style="{StaticResource RaisedCardStyle}" Padding="16,13">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
-                            <RadioButton x:Name="KeepSourceOption" GroupName="CleanupScope" IsChecked="True"
-                                         Content="保留源码"
-                                         Style="{StaticResource PremiumRadioStyle}" />
-                            <TextBlock Grid.Row="1" Margin="28,8,0,0"
-                                       Text="保留本地 Git 仓库、源码和未提交的修改。"
-                                       TextWrapping="Wrap" Style="{StaticResource CaptionStyle}" />
-                        </Grid>
-                    </Border>
-
-                    <Border x:Name="DeleteSourceCard" Grid.Row="4" Style="{StaticResource RaisedCardStyle}"
-                            Padding="16,11">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
-                            <RadioButton x:Name="DeleteSourceOption" GroupName="CleanupScope"
-                                         Content="同时删除源码"
-                                         Style="{StaticResource PremiumRadioStyle}" />
-                            <TextBlock Grid.Row="1" Margin="28,7,0,0"
-                                       Text="源码和未提交的修改将永久删除。"
-                                       TextWrapping="Wrap" Foreground="{DynamicResource ExitHoverBrush}" FontSize="12" />
-                            <CheckBox x:Name="ConfirmSourceDeletion" Grid.Row="2" Margin="28,9,0,0"
-                                      Content="我确认永久删除本地源码（包括未提交的修改）"
-                                      Style="{StaticResource PremiumCheckBoxStyle}" Visibility="Collapsed"
-                                      Checked="ConfirmSourceDeletion_Changed" Unchecked="ConfirmSourceDeletion_Changed" />
-                        </Grid>
-                    </Border>
-
-                    <TextBlock x:Name="SourceUnavailableText" Grid.Row="5" Margin="3,10,0,0" Visibility="Collapsed"
-                               Text="未找到关联源码目录。"
-                               Foreground="{DynamicResource WarningBrush}" FontSize="12" />
-
-                    <Border Grid.Row="7" Padding="13,10" CornerRadius="12" Background="{DynamicResource SurfaceHoverBrush}">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <TextBlock Text="清理位置" FontSize="12" FontWeight="SemiBold" />
-                            <TextBlock x:Name="VerifiedPathsText" Grid.Row="1" Margin="0,6,0,0" FontSize="12" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
-                                       Foreground="{DynamicResource TextTertiaryBrush}" TextTrimming="CharacterEllipsis" />
-                        </Grid>
-                    </Border>
-                </Grid>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="选择清理范围" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,10" />
+                        <UniformGrid Grid.Row="1" Columns="1">
+                            <Border Style="{StaticResource RaisedCardStyle}" Padding="16,5" Margin="0,3">
+                                <StackPanel VerticalAlignment="Center">
+                                    <DockPanel>
+                                        <CheckBox x:Name="InstallOption" Content="安装版" Style="{StaticResource PremiumCheckBoxStyle}" />
+                                        <TextBlock Text="程序、设置、日志与关联快捷方式" Style="{StaticResource CaptionStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <TextBlock x:Name="InstallPathText" Margin="28,4,0,0" TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Style="{StaticResource CaptionStyle}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource RaisedCardStyle}" Padding="16,5" Margin="0,3">
+                                <StackPanel VerticalAlignment="Center">
+                                    <DockPanel>
+                                        <CheckBox x:Name="PortableOption" Content="绿色版" Style="{StaticResource PremiumCheckBoxStyle}" />
+                                        <TextBlock Text="程序、设置与日志" Style="{StaticResource CaptionStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <TextBlock x:Name="PortablePathText" Margin="28,4,0,0" TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Style="{StaticResource CaptionStyle}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource RaisedCardStyle}" Padding="16,5" Margin="0,3">
+                                <StackPanel VerticalAlignment="Center">
+                                    <DockPanel>
+                                        <CheckBox x:Name="ArtifactOption" Content="发布包" Style="{StaticResource PremiumCheckBoxStyle}" />
+                                        <TextBlock Text="整个目录" Style="{StaticResource CaptionStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <TextBlock x:Name="ArtifactPathText" Margin="28,4,0,0" TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Style="{StaticResource CaptionStyle}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource RaisedCardStyle}" Padding="16,5" Margin="0,3">
+                                <StackPanel VerticalAlignment="Center">
+                                    <DockPanel>
+                                        <CheckBox x:Name="SourceOption" Content="项目源码" Style="{StaticResource PremiumCheckBoxStyle}" />
+                                        <TextBlock Text="整个目录，包含所有子目录" Style="{StaticResource CaptionStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <TextBlock x:Name="SourcePathText" Margin="28,4,0,0" TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Style="{StaticResource CaptionStyle}" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+                        <CheckBox x:Name="ConfirmSourceDeletion" Grid.Row="2" Margin="4,10,0,0"
+                                  Content="确认永久删除上方源码目录内的全部文件"
+                                  Style="{StaticResource PremiumCheckBoxStyle}" Visibility="Collapsed" />
+                    </Grid>
             </Border>
         </Grid>
 
@@ -127,7 +111,7 @@
                     <ColumnDefinition Width="10" />
                     <ColumnDefinition Width="126" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="点击“开始清理”后确认范围" VerticalAlignment="Center"
+                <TextBlock x:Name="ScopeSummary" Text="请选择要清理的项目" VerticalAlignment="Center"
                            Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
                 <Button Grid.Column="1" Content="取消" Height="40" Style="{StaticResource SecondaryButtonStyle}"
                         Click="CancelButton_Click" />

@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$Version = '1.3.0',
+    [string]$Version = '1.3.1',
     [string]$MSBuildPath
 )
 
@@ -107,7 +107,7 @@ Copy-Item -LiteralPath (Join-Path $appOutput 'wechat_duokai.exe.config') -Destin
 Copy-Item -LiteralPath (Join-Path $appOutput 'WechatDuokai.Core.dll') -Destination (Join-Path $portableDirectory 'WechatDuokai.Core.dll')
 Copy-Item -LiteralPath $cleanupOutput -Destination (Join-Path $portableDirectory ("wechat_duokai-cleanup-" + $versionSuffix + '.exe'))
 Copy-Item -LiteralPath (Join-Path $sourceRoot 'LICENSE') -Destination (Join-Path $portableDirectory 'LICENSE.txt')
-Copy-Item -LiteralPath (Join-Path $sourceRoot 'README.md') -Destination (Join-Path $portableDirectory 'README.md')
+Copy-Item -LiteralPath (Join-Path $sourceRoot 'packaging\OFFLINE.md') -Destination (Join-Path $portableDirectory 'README.md')
 Copy-Item -LiteralPath (Join-Path $sourceRoot 'SECURITY-AUDIT.md') -Destination (Join-Path $portableDirectory 'SECURITY-AUDIT.md')
 Copy-Item -LiteralPath (Join-Path $sourceRoot 'packaging\PORTABLE-README.txt') -Destination (Join-Path $portableDirectory '使用说明.txt')
 $hardcodedPathReport = Join-Path $sourceRoot 'docs\旧版EXE硬编码路径说明与风险评估报告.txt'
@@ -231,14 +231,29 @@ $utf8NoBom = New-Object Text.UTF8Encoding($false)
 [IO.File]::WriteAllText((Join-Path $artifactRoot 'update-manifest.json'),
     $updateManifestJson + "`n", $utf8NoBom)
 
+$revision = $env:GITHUB_SHA
+if (-not $revision -and (Test-Path -LiteralPath (Join-Path $sourceRoot '.git'))) {
+    $revision = & git -C $sourceRoot rev-parse HEAD
+    if (& git -C $sourceRoot status --porcelain --untracked-files=no) { $revision += '-modified' }
+}
+if (-not $revision) { $revision = 'source-archive' }
+$compiler = Join-Path (Split-Path $msbuild) 'Roslyn\csc.exe'
+$compilerVersion = if (Test-Path -LiteralPath $compiler) { (Get-Item -LiteralPath $compiler).VersionInfo.FileVersion } else { 'unknown' }
 $manifest = @(
+    "SourceRevision=$revision",
+    "MSBuildVersion=$((Get-Item -LiteralPath $msbuild).VersionInfo.FileVersion)",
+    "CSharpCompiler=$compilerVersion",
+    "WindowsImage=$env:ImageOS $env:ImageVersion",
+    "PowerShell=$($PSVersionTable.PSVersion)",
+    'CleanupScope=Select marked copies separately, preview scope and recheck before deletion',
+    'Refresh=Shared process snapshot on worker, 2 seconds visible and 12 seconds minimized',
     "Product=$Version",
     'Brand=微窗助手',
     'BrandPalette=WeChat-adjacent green plus WeCom-adjacent blue; original dual-window mark',
     'ShellIdentity=Explicit WPF window icon plus matching process/shortcut AppUserModelID and Explorer icon-cache notification',
     'Framework=.NET Framework 4.8',
     'Platform=Windows 10/11 x64',
-    'UI=Unified classic light/dark and complete Halloween day/night artwork across WPF windows, dialogs and pickers; split list with state-aware actions, switchable footer totals and Windows animation preference; proportional three-client layout from 901x513 through maximized; no outer scrollbars',
+    'UI=Unified classic light/dark and complete Halloween day/night artwork across WPF windows, dialogs and pickers; split list with state-aware actions, switchable footer totals and Windows animation preference; proportional three-client layout from a work-area-aware minimum through maximized; no outer scrollbars',
     'SeasonalPresentation=Embedded vector logo, in-memory active-window icon, moon/bats/webs/ghosts, gradient cards and candy traces; passive decoration with no animation timers or remote assets; classic shell icons remain stable',
     'LaunchPolicy=Explicit confirmation after install',
     'ExitAllPolicy=Per-client confirmation; current user SID/session; exact main image and signature-allowlisted proven descendants; held native identity handles; graceful close then bounded cleanup and three stable empty samples',

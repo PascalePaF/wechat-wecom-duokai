@@ -15,6 +15,10 @@ namespace WechatDuokai.Core
         public bool RunAtStartup { get; internal set; }
         public bool StartMinimized { get; internal set; }
         public string RegisteredPath { get; internal set; }
+        public bool HasSavedCount { get; internal set; }
+        public IReadOnlyList<string> InvalidFields { get; internal set; } = Array.Empty<string>();
+        public bool StartupValid => !IsInvalid("RunAtWindowsStartup") && !IsInvalid("StartupExecutableBase64");
+        public bool IsInvalid(string key) => System.Linq.Enumerable.Contains(InvalidFields, key);
     }
 
     public static class UserPreferences
@@ -102,17 +106,25 @@ namespace WechatDuokai.Core
             return LoadTargetCount(DataDirectory);
         }
 
-        private static int ReadTargetCount(IDictionary<string, string> values)
+        private static int ReadTargetCount(IDictionary<string, string> values, out bool found, List<string> invalid = null)
         {
+            found = false;
             foreach (var key in new[] { "TargetInstanceCount", "WeChatTargetInstanceCount", "WeComTargetInstanceCount" })
-                if (values.TryGetValue(key, out var raw) && int.TryParse(raw, out var count))
-                    return Math.Max(1, Math.Min(10, count));
+            {
+                if (!values.TryGetValue(key, out var raw)) continue;
+                if (int.TryParse(raw, out var count) && count >= 1 && count <= 10)
+                {
+                    found = true;
+                    return count;
+                }
+                invalid?.Add(key);
+            }
             return 2;
         }
 
         internal static int LoadTargetCount(string dataDirectory)
         {
-            try { return ReadTargetCount(LoadValues(dataDirectory)); }
+            try { return ReadTargetCount(LoadValues(dataDirectory), out _); }
             catch (Exception) { return 2; }
         }
 
@@ -126,20 +138,31 @@ namespace WechatDuokai.Core
             {
                 // Missing settings is a first run. An unreadable file must not change system preferences.
                 var values = LoadValues(directory);
+                var invalid = new List<string>();
+                string registered = null;
+                try { registered = ReadRegisteredPath(values); }
+                catch (Exception ex) when (ex is FormatException || ex is ArgumentException ||
+                    ex is IOException || ex is NotSupportedException || ex is SecurityException)
+                {
+                    invalid.Add("StartupExecutableBase64");
+                }
                 bool Flag(string key, bool fallback = false)
                 {
                     if (!values.TryGetValue(key, out var raw)) return fallback;
-                    if (!bool.TryParse(raw, out var value)) throw new InvalidDataException("设置格式错误");
-                    return value;
+                    if (TryFlag(raw, out var value)) return value;
+                    invalid.Add(key);
+                    return false;
                 }
                 settings = new SettingsSnapshot
                 {
-                    TargetCount = ReadTargetCount(values),
+                    TargetCount = ReadTargetCount(values, out var saved, invalid),
+                    HasSavedCount = saved,
                     AutoCheck = Flag("AutoCheckForUpdates", true),
                     AutoDownload = Flag("AutoDownloadUpdates"),
                     RunAtStartup = Flag("RunAtWindowsStartup"),
                     StartMinimized = Flag("StartMinimizedOnAutoStart"),
-                    RegisteredPath = ReadRegisteredPath(values)
+                    RegisteredPath = registered,
+                    InvalidFields = invalid.AsReadOnly()
                 };
                 return true;
             }
@@ -374,7 +397,8 @@ namespace WechatDuokai.Core
             {
                 var separator = line.IndexOf('=');
                 if (separator <= 0) continue;
-                result[line.Substring(0, separator)] = line.Substring(separator + 1);
+                var key = line.Substring(0, separator).Trim();
+                if (key.Length != 0) result[key] = line.Substring(separator + 1).Trim();
             }
             return result;
         }
@@ -417,6 +441,12 @@ namespace WechatDuokai.Core
             LocalFileSafety.WriteTextAtomic(settingsPath, string.Join(Environment.NewLine, lines) + Environment.NewLine);
         }
 
+        private static bool TryFlag(string raw, out bool enabled)
+        {
+            if (raw == "1" || raw == "0") { enabled = raw == "1"; return true; }
+            return bool.TryParse(raw, out enabled);
+        }
+
         private static bool LoadBooleanPreference(string dataDirectory, string key,
             bool defaultValue)
         {
@@ -425,7 +455,7 @@ namespace WechatDuokai.Core
                 var values = LoadValues(dataDirectory);
                 string raw;
                 bool enabled;
-                return values.TryGetValue(key, out raw) && bool.TryParse(raw, out enabled)
+                return values.TryGetValue(key, out raw) && TryFlag(raw, out enabled)
                     ? enabled
                     : defaultValue;
             }

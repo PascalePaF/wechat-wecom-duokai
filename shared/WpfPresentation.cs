@@ -485,6 +485,66 @@ namespace WechatDuokai.Presentation
         private const int DwmCaptionColor = 35;
         private const int DwmTextColor = 36;
 
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MonitorInfo
+        {
+            public int Size;
+            public int Left, Top, Right, Bottom;
+            public int WorkLeft, WorkTop, WorkRight, WorkBottom;
+            public int Flags;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(IntPtr window, uint flags);
+        [DllImport("user32.dll")]
+        private static extern bool GetMonitorInfoW(IntPtr monitor, ref MonitorInfo info);
+
+        internal static double WorkAreaScale(double width, double height, double minWidth, double minHeight) =>
+            Math.Min(1, Math.Min(width / minWidth, height / minHeight));
+
+        // Called once at SourceInitialized. Keep the original minimum on a larger destination monitor.
+        internal static void FitToScreen(Window window, bool scalesContent = false)
+        {
+            var width = window.MinWidth;
+            var height = window.MinHeight;
+            var handle = new WindowInteropHelper(window).Handle;
+            var content = window.Content as FrameworkElement;
+            var pending = false;
+            void Fit()
+            {
+                pending = false;
+                if (window.WindowState != WindowState.Normal || content == null) return;
+                var source = HwndSource.FromHwnd(handle);
+                var info = new MonitorInfo { Size = Marshal.SizeOf(typeof(MonitorInfo)) };
+                if (source?.CompositionTarget == null || !GetMonitorInfoW(MonitorFromWindow(handle, 2), ref info)) return;
+                var matrix = source.CompositionTarget.TransformFromDevice;
+                var area = matrix.Transform(new Vector(info.WorkRight - info.WorkLeft, info.WorkBottom - info.WorkTop));
+                if (area.X <= 0 || area.Y <= 0) return;
+                var scale = WorkAreaScale(area.X, area.Y, width, height);
+                window.MinWidth = Math.Floor(width * scale);
+                window.MinHeight = Math.Floor(height * scale);
+                if (window.Width > area.X) window.Width = Math.Floor(area.X);
+                if (window.Height > area.Y) window.Height = Math.Floor(area.Y);
+                if (!scalesContent)
+                {
+                    // Non-client title bars stay at system size.
+                    double actual = scale < 1 ? Math.Min(scale, Math.Max(0.1, (area.Y - 42) / (height - 42))) : 1;
+                    if (actual == 1) content.ClearValue(FrameworkElement.LayoutTransformProperty);
+                    else content.LayoutTransform = new ScaleTransform(actual, actual);
+                }
+            }
+            void Schedule()
+            {
+                if (pending) return;
+                pending = true;
+                window.Dispatcher.BeginInvoke(new Action(Fit), System.Windows.Threading.DispatcherPriority.Background);
+            }
+            Fit();
+            window.DpiChanged += (s, e) => Schedule();
+            window.LocationChanged += (s, e) => Schedule();
+            window.StateChanged += (s, e) => Schedule();
+        }
+
         internal static void Apply(Window window)
         {
             if (window == null || Environment.OSVersion.Platform != PlatformID.Win32NT)

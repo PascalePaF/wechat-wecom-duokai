@@ -17,6 +17,27 @@ namespace WechatDuokai.Installer
         private readonly UpdatePlan _updatePlan;
         private readonly string _updatePlanPath;
         private bool _autoUpdateRunning;
+        private bool _writing;
+
+        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+        {
+            base.OnClosing(e);
+            if (_writing) e.Cancel = true;
+        }
+
+        // Shortcut creation uses the Windows shell. Keep it on an STA without blocking the dispatcher.
+        internal static Task<T> RunInstallerAsync<T>(Func<T> work)
+        {
+            var result = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var thread = new System.Threading.Thread(() =>
+            {
+                try { result.TrySetResult(work()); }
+                catch (Exception error) { result.TrySetException(error); }
+            });
+            thread.SetApartmentState(System.Threading.ApartmentState.STA);
+            thread.Start();
+            return result.Task;
+        }
 
         public InstallWindow()
         {
@@ -48,6 +69,7 @@ namespace WechatDuokai.Installer
 
         private void Window_SourceInitialized(object sender, EventArgs e)
         {
+            WindowChromeHelper.FitToScreen(this);
             WindowChromeHelper.Apply(this);
         }
 
@@ -68,7 +90,7 @@ namespace WechatDuokai.Installer
             }
         }
 
-        private void PrimaryButton_Click(object sender, RoutedEventArgs e)
+        private async void PrimaryButton_Click(object sender, RoutedEventArgs e)
         {
             if (_updatePlan != null)
             {
@@ -91,53 +113,53 @@ namespace WechatDuokai.Installer
                 return;
             }
 
-            var running = InstallerEngine.FindRunningApplications(_selectedInstallDirectory);
-            if (running.Count > 0)
-            {
-                var closeChoice = ThemedDialogService.Confirm(this,
-                    "需要关闭正在运行的助手",
-                    "关闭当前运行的微窗助手并继续安装？",
-                    "关闭并安装");
-                if (!closeChoice)
-                {
-                    SetStatus("安装已暂停", "WarningBrush");
-                    return;
-                }
-
-                var remaining = InstallerEngine.CloseRunningApplications(
-                    _selectedInstallDirectory, running, false);
-                if (remaining.Count > 0)
-                {
-                    var forceChoice = ThemedDialogService.Confirm(this,
-                        "助手仍在运行",
-                        "助手未响应，强制关闭后继续安装？",
-                        "强制关闭助手", true);
-                    if (!forceChoice)
-                    {
-                        SetStatus("安装已暂停；请退出助手后重试", "WarningBrush");
-                        return;
-                    }
-
-                    remaining = InstallerEngine.CloseRunningApplications(
-                        _selectedInstallDirectory, remaining, true);
-                    if (remaining.Count > 0)
-                    {
-                        SetStatus("无法关闭正在运行的助手，未覆盖文件", "DangerBrush");
-                        ThemedDialogService.Show(this, "无法继续安装",
-                            "仍有助手进程占用安装文件。请手动退出后重试。", true);
-                        return;
-                    }
-                }
-            }
-
+            var folder = _selectedInstallDirectory;
+            var desktop = DesktopShortcutCheckBox.IsChecked == true;
+            if (_writing) return;
+            _writing = true;
             SetInteractiveState(false);
-            SetStatus("正在写入程序文件和快捷方式…", "AccentBrush");
-            Mouse.OverrideCursor = Cursors.Wait;
             try
             {
-                _installedResult = InstallerEngine.Install(
-                    _selectedInstallDirectory,
-                    DesktopShortcutCheckBox.IsChecked == true);
+                var running = await Task.Run(() => InstallerEngine.FindRunningApplications(folder));
+                if (running.Count > 0)
+                {
+                    var closeChoice = ThemedDialogService.Confirm(this,
+                        "需要关闭正在运行的助手",
+                        "关闭当前运行的微窗助手并继续安装？",
+                        "关闭并安装");
+                    if (!closeChoice)
+                    {
+                        SetStatus("安装已暂停", "WarningBrush");
+                        return;
+                    }
+
+                    var remaining = await Task.Run(() => InstallerEngine.CloseRunningApplications(folder, running, false));
+                    if (remaining.Count > 0)
+                    {
+                        var forceChoice = ThemedDialogService.Confirm(this,
+                            "助手仍在运行",
+                            "助手未响应，强制关闭后继续安装？",
+                            "强制关闭助手", true);
+                        if (!forceChoice)
+                        {
+                            SetStatus("安装已暂停；请退出助手后重试", "WarningBrush");
+                            return;
+                        }
+
+                        remaining = await Task.Run(() => InstallerEngine.CloseRunningApplications(folder, remaining, true));
+                        if (remaining.Count > 0)
+                        {
+                            SetStatus("无法关闭正在运行的助手，未覆盖文件", "DangerBrush");
+                            ThemedDialogService.Show(this, "无法继续安装",
+                                "仍有助手进程占用安装文件。请手动退出后重试。", true);
+                            return;
+                        }
+                    }
+                }
+
+                SetStatus("正在写入程序文件和快捷方式…", "AccentBrush");
+                Mouse.OverrideCursor = Cursors.Wait;
+                _installedResult = await RunInstallerAsync(() => InstallerEngine.Install(folder, desktop));
                 EnterCompletedState();
             }
             catch (Exception ex)
@@ -148,6 +170,8 @@ namespace WechatDuokai.Installer
             }
             finally
             {
+                _writing = false;
+                if (!_installCompleted) SetInteractiveState(true);
                 Mouse.OverrideCursor = null;
             }
         }
@@ -195,6 +219,7 @@ namespace WechatDuokai.Installer
             }
 
             _autoUpdateRunning = true;
+            _writing = true;
             SetInteractiveState(false);
             PrimaryButton.Visibility = Visibility.Collapsed;
             SetStatus("正在关闭旧版本…", "AccentBrush");
@@ -202,11 +227,12 @@ namespace WechatDuokai.Installer
             await Task.Delay(120);
             try
             {
-                _installedResult = InstallerEngine.ApplyVerifiedUpdate(_updatePlan, _updatePlanPath);
+                _installedResult = await RunInstallerAsync(() => InstallerEngine.ApplyVerifiedUpdate(_updatePlan, _updatePlanPath));
                 _installCompleted = true;
                 CompletionPanel.Visibility = Visibility.Visible;
                 SetStatus("更新完成 · 即将重新启动 V" + _updatePlan.TargetVersion, "SuccessBrush");
                 await Task.Delay(650);
+                _writing = false;
                 LaunchInstalledApplication();
             }
             catch (Exception ex)
@@ -218,6 +244,7 @@ namespace WechatDuokai.Installer
             }
             finally
             {
+                _writing = false;
                 _autoUpdateRunning = false;
                 Mouse.OverrideCursor = null;
             }

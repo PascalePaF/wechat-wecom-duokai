@@ -209,7 +209,7 @@ namespace WechatDuokai.Installer
                     }
                     else
                     {
-                        RemoveObsoletePortableCleanupFiles(plan.TargetDirectory);
+                        PayloadJournal.RemoveOlderCleaners(plan.TargetDirectory, Version);
                     }
                 }
                 catch (Exception integrationError)
@@ -672,24 +672,6 @@ namespace WechatDuokai.Installer
             }
         }
 
-        private static void RemoveObsoletePortableCleanupFiles(string targetDirectory)
-        {
-            var keep = "wechat_duokai-cleanup-v" + Version + ".exe";
-            foreach (var file in new DirectoryInfo(targetDirectory)
-                         .EnumerateFiles("wechat_duokai-cleanup-v*.exe", SearchOption.TopDirectoryOnly))
-            {
-                if (string.Equals(file.Name, keep, StringComparison.OrdinalIgnoreCase)) continue;
-                try
-                {
-                    file.Delete();
-                }
-                catch (Exception)
-                {
-                    // An obsolete cleanup binary is harmless and can be removed manually.
-                }
-            }
-        }
-
         private static void WaitForUpdateParent(UpdatePlan plan)
         {
             try
@@ -1095,6 +1077,7 @@ namespace WechatDuokai.Installer
                 // Fall back to safely discoverable local markers.
             }
 
+            var current = Path.GetDirectoryName(InstallerExecutablePath);
             sourceRoot = FirstValid(
                 sourceRoot,
                 FindMarkedParent(InstallerExecutablePath, SourceMarkerName, SourceMarkerValue),
@@ -1103,14 +1086,8 @@ namespace WechatDuokai.Installer
                 artifactRoot,
                 FindMarkedParent(InstallerExecutablePath, ArtifactMarkerName, ArtifactMarkerValue),
                 ValidateArtifactRoot);
-            packageRoot = FirstValid(
-                packageRoot,
-                FindMarkedParent(InstallerExecutablePath, PortableMarkerName, PortableMarkerValue),
-                ValidatePortableRoot);
-            installDirectory = FirstValid(
-                installDirectory,
-                FindMarkedParent(InstallerExecutablePath, InstallMarkerName, InstallMarkerValue),
-                ValidateInstallDirectory);
+            packageRoot = FirstValid(current, packageRoot, ValidatePortableRoot);
+            installDirectory = FirstValid(current, installDirectory, ValidateInstallDirectory);
 
             if (installDirectory == null && ValidateInstallDirectory(DefaultInstallDirectory))
             {
@@ -1128,6 +1105,8 @@ namespace WechatDuokai.Installer
 
         internal static void StartCleanup(CleanupLocations locations, bool deleteSource)
         {
+            if (string.IsNullOrEmpty(CleanupScope.Preview(locations)) || deleteSource != (locations.SourceRoot != null))
+                throw new InvalidDataException("请选择清理范围。");
             var tempDirectory = Path.Combine(Path.GetTempPath(), "wechat-duokai-cleanup-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tempDirectory);
 
@@ -1143,9 +1122,8 @@ namespace WechatDuokai.Installer
                 SourceRoot = locations.SourceRoot,
                 ArtifactRoot = locations.ArtifactRoot,
                 PackageRoot = locations.PackageRoot,
-                DesktopShortcut = DesktopShortcut,
-                StartMenuDirectory = StartMenuDirectory,
-                UserDataDirectory = UserDataDirectory,
+                DesktopShortcut = locations.InstallDirectory == null ? null : DesktopShortcut,
+                StartMenuDirectory = locations.InstallDirectory == null ? null : StartMenuDirectory,
                 WorkerPath = workerPath,
                 PlanPath = planPath
             };
@@ -1247,7 +1225,7 @@ namespace WechatDuokai.Installer
             try
             {
                 var directory = new DirectoryInfo(Path.GetFullPath(path));
-                return directory.Name.StartsWith("wechat_duokai-portable-", StringComparison.OrdinalIgnoreCase) &&
+                return !File.Exists(Path.Combine(directory.FullName, InstallMarkerName)) &&
                        File.Exists(Path.Combine(directory.FullName, "wechat_duokai.exe")) &&
                        directory.EnumerateFiles("wechat_duokai-cleanup-v*.exe", SearchOption.TopDirectoryOnly).Any();
             }
@@ -1266,6 +1244,7 @@ namespace WechatDuokai.Installer
 
             try
             {
+                SafeLocalFile.RejectReparsePoints(path);
                 var fullPath = Path.GetFullPath(path);
                 var root = Path.GetPathRoot(fullPath)?.TrimEnd(Path.DirectorySeparatorChar);
                 if (string.Equals(fullPath.TrimEnd(Path.DirectorySeparatorChar), root, StringComparison.OrdinalIgnoreCase))
@@ -1314,16 +1293,15 @@ namespace WechatDuokai.Installer
             return null;
         }
 
-        internal static void RemoveUninstallRegistration()
+        internal static bool IsRegisteredCopy(string directory)
         {
-            try
-            {
-                Registry.CurrentUser.DeleteSubKeyTree(UninstallRegistryPath, false);
-            }
-            catch (Exception)
-            {
-                // The registration may already have been removed.
-            }
+            using (var key = Registry.CurrentUser.OpenSubKey(UninstallRegistryPath, false))
+                return PathsEqual(key?.GetValue("InstallLocation") as string, directory);
+        }
+
+        internal static void RemoveUninstallRegistration(string directory)
+        {
+            if (IsRegisteredCopy(directory)) Registry.CurrentUser.DeleteSubKey(UninstallRegistryPath, false);
         }
 
         private static string FirstValid(string first, string second, Func<string, bool> validator)
@@ -1468,75 +1446,66 @@ namespace WechatDuokai.Installer
         private static void ExecuteCore(string planPath, bool showMessages, bool scheduleSelfDeletion, bool verifyWorkerIdentity)
         {
             CleanupPlan plan = null;
+            bool workerVerified = false;
             var workerExecutable = Process.GetCurrentProcess().MainModule?.FileName;
             try
             {
                 plan = CleanupPlan.Read(planPath);
-                if (verifyWorkerIdentity &&
-                    (!PathsEqual(plan.PlanPath, planPath) ||
-                     !PathsEqual(plan.WorkerPath, workerExecutable)))
+                if (verifyWorkerIdentity)
                 {
-                    throw new InvalidDataException("清理计划不匹配，请重新打开清理器。");
+                    var workerFolder = new DirectoryInfo(Path.GetDirectoryName(workerExecutable));
+                    const string prefix = "wechat-duokai-cleanup-";
+                    if (!PathsEqual(plan.PlanPath, planPath) || !PathsEqual(plan.WorkerPath, workerExecutable) ||
+                        !PathsEqual(Path.Combine(workerFolder.FullName, "cleanup.plan"), planPath) ||
+                        !PathsEqual(workerFolder.Parent?.FullName, Path.GetTempPath()) ||
+                        !workerFolder.Name.StartsWith(prefix, StringComparison.Ordinal) ||
+                        !Guid.TryParseExact(workerFolder.Name.Substring(prefix.Length), "N", out _) ||
+                        !Path.GetFileName(workerExecutable).Equals("cleanup-worker.exe", StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("清理计划不匹配，请重新打开清理器。");
+                    SafeLocalFile.RejectReparsePoints(workerFolder.FullName);
+                    workerVerified = true;
                 }
 
                 WaitForParent(plan.ParentProcessId);
 
+                CleanupScope.Validate(plan);
                 StopOwnedProcesses(plan);
-                var startupExecutables = new List<string>();
-                if (InstallerEngine.ValidateInstallDirectory(plan.InstallDirectory))
-                {
-                    startupExecutables.Add(Path.Combine(plan.InstallDirectory,
-                        "wechat_duokai.exe"));
-                }
-                if (InstallerEngine.ValidatePortableRoot(plan.PackageRoot))
-                {
-                    startupExecutables.Add(Path.Combine(plan.PackageRoot,
-                        "wechat_duokai.exe"));
-                }
-                WindowsStartupIntegration.RemoveIfOwnedByExactExecutables(startupExecutables);
-                InstallerEngine.RemoveUninstallRegistration();
-                DeleteFileIfExact(plan.DesktopShortcut, InstallerEngine.DesktopShortcut);
-                DeleteDirectoryIfExact(plan.StartMenuDirectory, InstallerEngine.StartMenuDirectory);
-                InstallerEngine.RemoveLegacyIntegration();
-                WindowsShellIntegration.NotifyIconChanged(
-                    InstallerEngine.DesktopShortcut,
-                    Path.Combine(InstallerEngine.StartMenuDirectory, "微窗助手.lnk"),
-                    InstallerEngine.PreviousDesktopShortcut,
-                    InstallerEngine.LegacyDesktopShortcut);
+                CleanupScope.Validate(plan);
+                var selected = new[] { plan.InstallDirectory, plan.PackageRoot }
+                    .Where(value => !string.IsNullOrEmpty(value)).ToArray();
+                if (selected.Length > 0)
+                    WindowsStartupIntegration.RemoveIfOwnedByExactExecutables(
+                        selected.Select(InstallerEngine.GetInstalledExecutable).ToList());
 
-                if (InstallerEngine.ValidateInstallDirectory(plan.InstallDirectory))
+                var report = new List<string>();
+                if (!string.IsNullOrEmpty(plan.InstallDirectory))
                 {
-                    DeleteDirectoryWithRetries(plan.InstallDirectory);
-                }
-
-                if (InstallerEngine.ValidateUserDataDirectory(plan.UserDataDirectory))
-                {
-                    DeleteDirectoryWithRetries(plan.UserDataDirectory);
-                }
-
-                if (!plan.DeleteSource)
-                {
-                    if (InstallerEngine.ValidatePortableRoot(plan.PackageRoot))
+                    var root = plan.InstallDirectory;
+                    DeleteOwnedCopy(root, false, report);
+                    if (InstallerEngine.IsRegisteredCopy(root))
                     {
-                        DeleteDirectoryWithRetries(plan.PackageRoot);
-                    }
-
-                    if (InstallerEngine.ValidateArtifactRoot(plan.ArtifactRoot))
-                    {
-                        DeleteDirectoryWithRetries(plan.ArtifactRoot);
+                        RemoveShortcut(InstallerEngine.DesktopShortcut, InstallerEngine.GetInstalledExecutable(root));
+                        var menu = InstallerEngine.StartMenuDirectory;
+                        RemoveShortcut(Path.Combine(menu, "微窗助手.lnk"), InstallerEngine.GetInstalledExecutable(root));
+                        RemoveShortcut(Path.Combine(menu, "完全卸载.lnk"), InstallerEngine.GetInstalledUninstaller(root));
+                        DeleteIfEmpty(menu);
+                        InstallerEngine.RemoveUninstallRegistration(root);
+                        WindowsShellIntegration.NotifyIconChanged(InstallerEngine.DesktopShortcut);
                     }
                 }
-                else if (InstallerEngine.ValidateSourceRoot(plan.SourceRoot))
+                if (!string.IsNullOrEmpty(plan.PackageRoot)) DeleteOwnedCopy(plan.PackageRoot, true, report);
+                if (!string.IsNullOrEmpty(plan.ArtifactRoot))
+                {
+                    DeleteDirectoryWithRetries(plan.ArtifactRoot);
+                    report.Add("已清理发布包");
+                }
+                if (plan.DeleteSource)
                 {
                     DeleteDirectoryWithRetries(plan.SourceRoot);
+                    report.Add("已清理源码目录");
                 }
-
                 if (showMessages)
-                {
-                    ThemedDialogService.Show(null, "清理完成", plan.DeleteSource
-                        ? "已删除安装程序、发布包和已确认的源码目录。"
-                        : "已删除安装程序和发布包，源码已保留。");
-                }
+                    ThemedDialogService.Show(null, "清理完成", string.Join("\r\n", report));
             }
             catch (Exception ex)
             {
@@ -1552,9 +1521,9 @@ namespace WechatDuokai.Installer
             {
                 try
                 {
-                    if (plan != null && !string.IsNullOrWhiteSpace(plan.PlanPath) && File.Exists(plan.PlanPath))
+                    if ((!verifyWorkerIdentity || workerVerified) && plan != null && File.Exists(planPath))
                     {
-                        File.Delete(plan.PlanPath);
+                        File.Delete(planPath);
                     }
                 }
                 catch (Exception)
@@ -1562,13 +1531,14 @@ namespace WechatDuokai.Installer
                     // Best effort only.
                 }
 
-                if (scheduleSelfDeletion && !string.IsNullOrWhiteSpace(workerExecutable))
+                if (workerVerified && scheduleSelfDeletion)
                 {
-                    MoveFileEx(workerExecutable, null, 0x4);
                     var workerDirectory = Path.GetDirectoryName(workerExecutable);
-                    if (!string.IsNullOrWhiteSpace(workerDirectory))
+                    if (!MoveFileEx(workerExecutable, null, 0x4) || !MoveFileEx(workerDirectory, null, 0x4))
                     {
-                        MoveFileEx(workerDirectory, null, 0x4);
+                        if (showMessages)
+                            ThemedDialogService.Show(null, "清理器临时文件",
+                                "关闭后可删除此临时目录：\r\n" + workerDirectory);
                     }
                 }
             }
@@ -1596,19 +1566,13 @@ namespace WechatDuokai.Installer
             {
                 validatedRoots.Add(plan.InstallDirectory);
             }
-            if (InstallerEngine.ValidateSourceRoot(plan.SourceRoot))
-            {
-                validatedRoots.Add(plan.SourceRoot);
-            }
             if (InstallerEngine.ValidatePortableRoot(plan.PackageRoot))
             {
                 validatedRoots.Add(plan.PackageRoot);
             }
-            var permittedRoots = validatedRoots
-                .Select(path => Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar)
-                .ToArray();
+            var executables = validatedRoots.Select(InstallerEngine.GetInstalledExecutable).ToArray();
 
-            foreach (var processName in new[] { "wechat_duokai", "duokai" })
+            foreach (var processName in new[] { "wechat_duokai" })
             {
                 foreach (var process in Process.GetProcessesByName(processName))
                 {
@@ -1621,7 +1585,7 @@ namespace WechatDuokai.Installer
 
                         var executablePath = process.MainModule?.FileName;
                         if (string.IsNullOrWhiteSpace(executablePath) ||
-                            !permittedRoots.Any(root => Path.GetFullPath(executablePath).StartsWith(root, StringComparison.OrdinalIgnoreCase)))
+                            !executables.Any(expected => PathsEqual(executablePath, expected)))
                         {
                             continue;
                         }
@@ -1645,32 +1609,54 @@ namespace WechatDuokai.Installer
             }
         }
 
-        private static void DeleteFileIfExact(string path, string expectedPath)
+        private static void RemoveShortcut(string path, string target)
         {
-            if (!PathsEqual(path, expectedPath))
-            {
-                return;
-            }
-
-            try
-            {
-                if (File.Exists(path))
-                {
-                    File.Delete(path);
-                }
-            }
-            catch (Exception)
-            {
-                // Non-critical shortcut cleanup.
-            }
+            if (!File.Exists(path)) return;
+            SafeLocalFile.RejectReparsePoints(path);
+            if (PathsEqual(Shortcut.ReadTarget(path), target)) File.Delete(path);
         }
 
-        private static void DeleteDirectoryIfExact(string path, string expectedPath)
+        private static void DeleteIfEmpty(string directory)
         {
-            if (PathsEqual(path, expectedPath))
+            if (!Directory.Exists(directory)) return;
+            SafeLocalFile.RejectReparsePoints(directory);
+            if (!Directory.EnumerateFileSystemEntries(directory).Any()) Directory.Delete(directory, false);
+        }
+
+        internal static void DeleteOwnedCopy(string folder, bool portable, List<string> report)
+        {
+            if (!(portable ? InstallerEngine.ValidatePortableRoot(folder) : InstallerEngine.ValidateInstallDirectory(folder)))
+                throw new IOException("目录已变化：" + folder);
+            var files = PayloadJournal.Files(portable, InstallerEngine.Version).ToList();
+            if (portable)
             {
-                DeleteDirectoryWithRetries(path);
+                files.Add("安全说明-旧版EXE硬编码路径报告.txt");
+                PayloadJournal.RemoveOlderCleaners(folder, InstallerEngine.Version);
             }
+            var data = Path.Combine(folder, "data");
+            if (InstallerEngine.ValidateMarkedDirectory(data, InstallerEngine.UserDataMarkerName, InstallerEngine.UserDataMarkerValue))
+            {
+                foreach (var name in new[] { "settings.ini", "theme.ini", "update-state.ini" })
+                {
+                    var file = Path.Combine(data, name);
+                    SafeLocalFile.RejectReparsePoints(file);
+                    File.Delete(file);
+                }
+                foreach (var sub in new[] { "updates", "recovery", "logs", "diagnostics" })
+                    DeleteDirectoryWithRetries(Path.Combine(data, sub));
+                File.Delete(Path.Combine(data, InstallerEngine.UserDataMarkerName));
+                DeleteIfEmpty(data);
+            }
+            files.Add(portable ? InstallerEngine.PortableMarkerName : InstallerEngine.InstallMarkerName);
+            foreach (var name in files)
+            {
+                var file = Path.Combine(folder, name);
+                SafeLocalFile.RejectReparsePoints(file);
+                if (File.Exists(file)) File.Delete(file);
+            }
+            DeleteIfEmpty(folder);
+            report.Add("已清理" + (portable ? "绿色版" : "安装版") +
+                (Directory.Exists(folder) ? "，其他文件已保留\r\n" + folder : ""));
         }
 
         private static bool PathsEqual(string left, string right)
@@ -1731,7 +1717,7 @@ namespace WechatDuokai.Installer
 
             foreach (var file in root.EnumerateFiles())
             {
-                if ((file.Attributes & FileAttributes.ReadOnly) != 0)
+                if ((file.Attributes & FileAttributes.ReparsePoint) == 0 && (file.Attributes & FileAttributes.ReadOnly) != 0)
                 {
                     file.Attributes &= ~FileAttributes.ReadOnly;
                 }
@@ -1876,6 +1862,19 @@ namespace WechatDuokai.Installer
             {
                 if (link != null && Marshal.IsComObject(link)) Marshal.FinalReleaseComObject(link);
             }
+        }
+
+        internal static string ReadTarget(string shortcutPath)
+        {
+            var link = (IShellLinkW)new ShellLink();
+            try
+            {
+                ((IPersistFile)link).Load(shortcutPath, 0);
+                var target = new StringBuilder(32768);
+                link.GetPath(target, target.Capacity, IntPtr.Zero, 4);
+                return target.ToString();
+            }
+            finally { Marshal.FinalReleaseComObject(link); }
         }
 
         internal static string ReadAppUserModelId(string shortcutPath)

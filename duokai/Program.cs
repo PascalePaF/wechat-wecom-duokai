@@ -65,27 +65,29 @@ namespace WechatDuokai.App
                 {
                     Source = new Uri("Themes/ThemeResources.xaml", UriKind.Relative)
                 });
-                ThemeManager.Initialize(ParseForcedTheme(args));
                 StartupIntegrationResult startupResult = null;
                 bool deferredStartup = false;
                 try
                 {
                     if (ApplicationStorage.IsInstallationPending())
                     {
+                        ThemeManager.Initialize(ParseForcedTheme(args));
                         ThemedDialogService.Show(null, "安装需要完成",
                             "请重新运行安装包完成安装。", true);
                         return 1;
                     }
                     ApplicationStorage.EnsureReady();
+                    ThemeManager.Initialize(ParseForcedTheme(args));
                     var executablePath = Process.GetCurrentProcess().MainModule?.FileName;
                     WindowsShellIntegration.NotifyIconChanged(executablePath);
-                    if (UserPreferences.TryReadSettings(out var settings))
+                    if (UserPreferences.TryReadSettings(out var settings) && settings.StartupValid)
                         startupResult = SynchronizeStartup(settings, executablePath);
                     else
                         deferredStartup = true;
                 }
                 catch (Exception ex)
                 {
+                    ThemeManager.Initialize(ParseForcedTheme(args));
                     ThemedDialogService.Show(null, "数据目录不可用", ex.Message, true);
                     return 1;
                 }

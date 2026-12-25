@@ -16,6 +16,8 @@ namespace WechatDuokai.Update
         internal const string MarkerValue = "wechat-duokai-install-pending:2dbd593b-48a3-4ef1-aac7-743387420745";
         private const string FileName = "pending-v1.dat";
         private readonly string root, staging, backup, path;
+        private readonly string targetVersion;
+        private readonly bool portableMode;
         private readonly string[] names, before, after;
         private readonly bool manual;
 
@@ -38,7 +40,7 @@ namespace WechatDuokai.Update
             "WechatDuokai.Update.v1|" + Path.GetFullPath(folder).TrimEnd('\\').ToUpperInvariant());
 
         // Names are never taken from on-disk metadata.
-        private static string[] Files(bool portable, string version)
+        internal static string[] Files(bool portable, string version)
         {
             if (!Version.TryParse(version, out var parsed) || parsed.ToString(3) != version)
                 throw new InvalidDataException("更新版本无效");
@@ -57,6 +59,8 @@ namespace WechatDuokai.Update
             if (!Guid.TryParseExact(id, "N", out _)) throw new InvalidDataException("更新编号无效");
             root = folder;
             manual = manualInstall;
+            targetVersion = version;
+            portableMode = portable;
             names = Files(portable, version);
             before = new string[names.Length];
             after = new string[names.Length];
@@ -183,6 +187,8 @@ namespace WechatDuokai.Update
                     else File.Replace(source, dest, old, true);
                 }
                 Verify(false);
+                if (portableMode) RemoveOlderCleaners(root, targetVersion);
+                else RefreshRegisteredVersion(root, targetVersion);
             }
             else Verify(true);
 
@@ -191,6 +197,46 @@ namespace WechatDuokai.Update
             File.Delete(path);
             Clean(staging, after);
             Clean(backup, before);
+        }
+
+        internal static void RemoveOlderCleaners(string folder, string version)
+        {
+            if (!Version.TryParse(version, out var target)) return;
+            SafeLocalFile.RejectReparsePoints(folder);
+            foreach (var file in new DirectoryInfo(folder).EnumerateFiles("wechat_duokai-cleanup-v*.exe"))
+            {
+                if ((file.Attributes & FileAttributes.ReparsePoint) != 0) continue;
+                try
+                {
+                    var info = System.Diagnostics.FileVersionInfo.GetVersionInfo(file.FullName);
+                    if (info.ProductName != "微窗助手清理器" || !Version.TryParse(info.FileVersion, out var old) ||
+                        old.Build < 0 || old >= target) continue;
+                    var expected = "wechat_duokai-cleanup-v" + old.ToString(3) + ".exe";
+                    if (file.Name.Equals(expected, StringComparison.OrdinalIgnoreCase) &&
+                        string.Equals(info.OriginalFilename, expected, StringComparison.OrdinalIgnoreCase))
+                        file.Delete();
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException ||
+                    ex is System.ComponentModel.Win32Exception) { System.Diagnostics.Debug.WriteLine(ex.GetType().Name); }
+            }
+        }
+
+        // Recovery must never register a second copy or take over a moved installation.
+        private static void RefreshRegisteredVersion(string folder, string version)
+        {
+            try
+            {
+                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+                    @"Software\Microsoft\Windows\CurrentVersion\Uninstall\WechatDuokai", true))
+                {
+                    var registered = key?.GetValue("InstallLocation") as string;
+                    if (string.IsNullOrWhiteSpace(registered) || !string.Equals(
+                        Path.GetFullPath(registered).TrimEnd('\\'), Path.GetFullPath(folder).TrimEnd('\\'),
+                        StringComparison.OrdinalIgnoreCase)) return;
+                    key.SetValue("DisplayVersion", version);
+                }
+            }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex.GetType().Name); }
         }
 
         private void Clean(string directory, string[] hashes)

@@ -11,6 +11,7 @@ namespace WechatDuokai.Core
     public sealed class InstanceManager
     {
         private readonly IProcessEnvironment _environment;
+        private readonly ClientSampler _sampler;
         private readonly IWeComLaunchPolicy _weComLaunchPolicy;
         private readonly ConcurrentDictionary<string, ExitAllResult> _lastExitResults =
             new ConcurrentDictionary<string, ExitAllResult>(StringComparer.OrdinalIgnoreCase);
@@ -29,6 +30,7 @@ namespace WechatDuokai.Core
         public InstanceManager(IProcessEnvironment environment, IWeComLaunchPolicy weComLaunchPolicy)
         {
             _environment = environment ?? throw new ArgumentNullException(nameof(environment));
+            _sampler = new ClientSampler(_environment);
             _weComLaunchPolicy = weComLaunchPolicy ?? throw new ArgumentNullException(nameof(weComLaunchPolicy));
         }
 
@@ -40,26 +42,16 @@ namespace WechatDuokai.Core
                 "企业微信配置恢复失败，请重启助手。"); }
         }
 
-        public int GetInstanceCount(AppDefinition application)
+        public int GetInstanceCount(AppDefinition application) => GetInstanceCounts(application)[0];
+
+        public int[] GetInstanceCounts(params AppDefinition[] applications) => _sampler.Read(applications);
+
+        private static LaunchResult Unavailable(LaunchResult result, AppDefinition application)
         {
-            if (application == null)
-            {
-                return 0;
-            }
-
-            var processIds = GetApplicationProcessIds(application);
-            if (processIds.Count == 0)
-            {
-                return 0;
-            }
-
-            // WeChat/WeCom helpers normally use different executable names. If a newer
-            // version reuses the main name for child processes, count only process roots.
-            var parentMap = _environment.GetParentProcessMap();
-            var roots = processIds.Count(processId =>
-                !parentMap.TryGetValue(processId, out var parentId) || !processIds.Contains(parentId));
-
-            return Math.Max(1, roots);
+            result.Success = false;
+            result.AfterCount = ClientSampler.Unknown;
+            result.Message = application.DisplayName + "状态暂时无法核实，已暂停补开";
+            return result;
         }
 
         public async Task<LaunchResult> EnsureTargetCountAsync(
@@ -86,6 +78,7 @@ namespace WechatDuokai.Core
                 RequestedCount = targetCount,
                 BeforeCount = GetInstanceCount(application)
             };
+            if (result.BeforeCount < 0) return Unavailable(result, application);
 
             if (result.BeforeCount >= targetCount)
             {
@@ -111,6 +104,7 @@ namespace WechatDuokai.Core
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     var currentCount = GetInstanceCount(application);
+                    if (currentCount < 0) return Unavailable(result, application);
                     if (currentCount >= targetCount)
                     {
                         break;
@@ -135,6 +129,9 @@ namespace WechatDuokai.Core
                     }
 
                     var beforeLaunch = GetInstanceCount(application);
+                    if (beforeLaunch < 0) return Unavailable(result, application);
+                    if (beforeLaunch >= targetCount) break;
+                    cancellationToken.ThrowIfCancellationRequested();
                     _environment.StartApplication(application.ExecutablePath);
                     result.StartedCount++;
 
@@ -144,6 +141,7 @@ namespace WechatDuokai.Core
             }
 
             result.AfterCount = GetInstanceCount(application);
+            if (result.AfterCount < 0) return Unavailable(result, application);
             result.Success = result.AfterCount >= targetCount;
             result.Message = result.Success
                 ? $"{application.DisplayName}已达到目标数量：{result.AfterCount} 个。"
@@ -171,6 +169,7 @@ namespace WechatDuokai.Core
             }
 
             result.BeforeCount = GetInstanceCount(application);
+            if (result.BeforeCount < 0) { result.Message = "客户端状态暂时无法核实"; return result; }
             if (result.BeforeCount == 0)
             {
                 result.Success = true;
@@ -285,7 +284,7 @@ namespace WechatDuokai.Core
             }
         }
 
-        private static bool PathsEqual(string left, string right)
+        internal static bool PathsEqual(string left, string right)
         {
             try
             {

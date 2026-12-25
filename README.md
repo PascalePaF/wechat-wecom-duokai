@@ -26,9 +26,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/v1.3.0-main-dark-901x513.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/v1.3.0-main-light-901x513.png">
-    <img src="docs/assets/v1.3.0-main-light-901x513.png" width="901" alt="微窗助手 V1.3.0 主界面">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/v1.3.1-main-dark-901x513.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/v1.3.1-main-light-901x513.png">
+    <img src="docs/assets/v1.3.1-main-light-901x513.png" width="901" alt="微窗助手 V1.3.1 主界面">
   </picture>
 </p>
 
@@ -42,21 +42,21 @@
 
 ## 下载
 
-当前正式版本：**V1.3.0**。请只从本仓库的
+当前正式版本：**V1.3.1**。请只从本仓库的
 [GitHub Releases](https://github.com/PascalePaF/wechat-wecom-duokai/releases/latest) 下载。
 
 | 版本 | 适合谁 | 下载 |
 | --- | --- | --- |
-| 安装版（推荐） | 希望自选安装目录、创建快捷方式并使用完整卸载功能 | [下载 `wechat_duokai-setup-v1.3.0.exe`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.3.0/wechat_duokai-setup-v1.3.0.exe) |
-| 绿色免安装版 | 希望解压即用，不写入安装登记 | [下载 `wechat_duokai-portable-v1.3.0.zip`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.3.0/wechat_duokai-portable-v1.3.0.zip) |
-| 独立清理器 | 需要完整卸载，或清理本项目安装包与带标记的源码目录 | [下载 `wechat_duokai-cleanup-v1.3.0.exe`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.3.0/wechat_duokai-cleanup-v1.3.0.exe) |
+| 安装版（推荐） | 希望自选安装目录、创建快捷方式并使用完整卸载功能 | [下载 `wechat_duokai-setup-v1.3.1.exe`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.3.1/wechat_duokai-setup-v1.3.1.exe) |
+| 绿色免安装版 | 希望解压即用，不写入安装登记 | [下载 `wechat_duokai-portable-v1.3.1.zip`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.3.1/wechat_duokai-portable-v1.3.1.zip) |
+| 独立清理器 | 需要完整卸载，或清理本项目安装包与带标记的源码目录 | [下载 `wechat_duokai-cleanup-v1.3.1.exe`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.3.1/wechat_duokai-cleanup-v1.3.1.exe) |
 
 发布核验资料：
 
-- [SHA256SUMS.txt](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.3.0/SHA256SUMS.txt)：正式附件 SHA-256 清单；
-- [SPDX 2.2 SBOM](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.3.0/manifest.spdx.json)：软件物料清单；
-- [Kaspersky 扫描记录（路径已脱敏）](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.3.0/kaspersky-scan-v1.3.0.txt)：对正式发布原件的扫描记录；
-- [V1.3.0 发布说明](https://github.com/PascalePaF/wechat-wecom-duokai/releases/tag/v1.3.0)：变化、限制和全部附件。
+- [SHA256SUMS.txt](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.3.1/SHA256SUMS.txt)：正式附件 SHA-256 清单；
+- [SPDX 2.2 SBOM](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.3.1/manifest.spdx.json)：软件物料清单；
+- [Kaspersky 扫描记录（路径已脱敏）](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.3.1/kaspersky-scan-v1.3.1.txt)：对正式发布原件的扫描记录；
+- [V1.3.1 发布说明](https://github.com/PascalePaF/wechat-wecom-duokai/releases/tag/v1.3.1)：变化、限制和全部附件。
 
 > [!CAUTION]
 > 当前版本没有受公共信任的 Authenticode 代码签名，首次运行可能出现“未知发布者”、SmartScreen 或
@@ -65,7 +65,7 @@
 
 ## 三步上手
 
-1. 打开微窗助手，在右侧用 `−` / `+` 或键盘设置目标窗口数。QQ、微信和企业微信共用这个 `1–10` 的目标值，下次启动时继续使用。
+1. 打开微窗助手，在右侧用 `−` / `+` 或键盘设置目标窗口数。QQ、微信和企业微信共用这个 `1–10` 的目标值。键入后按回车或点击别处保存，按 Esc 取消。下次打开会恢复上次保存的数量。
 2. 点击应用右侧的绿色按钮。例如目标为 3，当前打开 2 个窗口，点击“补开 1 个”即可补齐。已达目标时按钮停用，降低数量会保留现有窗口。
 3. 点击左下角在总数和分项统计之间切换。要关闭某一端的窗口及关联后台，点击该行的“全部退出”并确认。
 
@@ -91,12 +91,15 @@
 | 确认式一键更新 | 可选发现版本后自动下载并校验；安装仍需确认，支持验证缓存复用、独立安装进程与失败回滚 |
 | 可核验发布 | 源码标签、干净 Windows CI、哈希、SPDX SBOM、UI 回归矩阵与扫描日志公开 |
 
-## V1.3.0 更新
+## V1.3.1 更新
 
-- **分栏清单**将 QQ、微信和企业微信排在左侧，右侧共用一个目标数量。当前有 2 个窗口、目标为 3 时，按钮直接显示“补开 1 个”。调低目标会保留已打开的窗口。
-- **窗口统计**支持点击左下角切换总数和各应用数量。点击应用旁的“…”查看或更改程序位置。只有窗口或相关后台仍在运行时才显示“全部退出”。
-- **主题与设置**统一日间、夜间、万圣日间和万圣夜的主窗口、安装器、清理器和对话框。点击右上角“主题”进入或收起主题页。
-- **操作反馈**增加按压、数字和主题切换动效，跟随 Windows 动画设置。成功信息短暂显示，保存失败保留重试入口。
+- **状态刷新**。QQ、微信和企业微信共用一次后台扫描。状态无法核实时暂停对应客户端的补开，启动前再次核对数量，各端独立复查退出结果。
+- **数量记忆**。键入数字后按回车或移开焦点保存，按 Esc 放弃。无效输入保留上次的数量，某个设置字段损坏时其他设置仍可使用。
+- **清理范围**。安装版、绿色版、发布包、源码可独立勾选。清理前核对完整路径，支持更名后的绿色版。卸载程序只处理选中副本的助手文件、专用数据和关联项。
+- **更新恢复**。上次发现的新版在重启后仍有提示。检查失败会停用旧安装入口。中断恢复后清理符合产品及版本信息的旧清理器，更新匹配安装目录的系统登记版本。
+- **窗口与安装**。小工作区自动缩放，安装和更新等待移到独立线程。离线说明不再引用仓库内的图片。
+
+本机两轮对照中，三个客户端状态采样的中位耗时从 68.8 / 71.2 毫秒降至 31.4 / 33.0 毫秒。详见[性能记录与验证范围](docs/V1.3.1-全项目自查报告.md)。
 
 在「设置 → 常规 → 本地诊断」查看设置文件的读写状态，点击“打开数据目录”查看当前副本的 `data` 文件夹。
 
@@ -107,27 +110,27 @@
 <details>
 <summary><strong>查看万圣夜、独立主题页和大尺寸适配</strong></summary>
 
-![V1.3.0 万圣日间主题](docs/assets/v1.3.0-main-halloween-light-901x513.png)
+![V1.3.1 万圣日间主题](docs/assets/v1.3.1-main-halloween-light-901x513.png)
 
-![V1.3.0 万圣日间主题页](docs/assets/v1.3.0-themes-halloween-light-901x513.png)
+![V1.3.1 万圣日间主题页](docs/assets/v1.3.1-themes-halloween-light-901x513.png)
 
-![V1.3.0 万圣夜主题](docs/assets/v1.3.0-main-halloween-901x513.png)
+![V1.3.1 万圣夜主题](docs/assets/v1.3.1-main-halloween-901x513.png)
 
-![V1.3.0 独立主题页](docs/assets/v1.3.0-themes-halloween-901x513.png)
+![V1.3.1 独立主题页](docs/assets/v1.3.1-themes-halloween-901x513.png)
 
-![V1.3.0 夜间主题](docs/assets/v1.3.0-main-dark-901x513.png)
+![V1.3.1 夜间主题](docs/assets/v1.3.1-main-dark-901x513.png)
 
-![V1.3.0 设置页](docs/assets/v1.3.0-settings-light-901x513.png)
+![V1.3.1 设置页](docs/assets/v1.3.1-settings-light-901x513.png)
 
-![V1.3.0 软件介绍页](docs/assets/v1.3.0-about-light-901x513.png)
+![V1.3.1 软件介绍页](docs/assets/v1.3.1-about-light-901x513.png)
 
-![V1.3.0 1920×1080 夜间界面](docs/assets/v1.3.0-main-dark-1920x1080.png)
+![V1.3.1 1920×1080 夜间界面](docs/assets/v1.3.1-main-dark-1920x1080.png)
 
-![V1.3.0 3440×1392 超宽屏界面](docs/assets/v1.3.0-main-ultrawide-light-3440x1392.png)
+![V1.3.1 3440×1392 超宽屏界面](docs/assets/v1.3.1-main-ultrawide-light-3440x1392.png)
 
-![V1.3.0 统一主题的确认弹窗](docs/assets/v1.3.0-confirm-dark.png)
+![V1.3.1 统一主题的确认弹窗](docs/assets/v1.3.1-confirm-dark.png)
 
-![V1.3.0 统一主题的路径选择器](docs/assets/v1.3.0-picker-folder-light.png)
+![V1.3.1 统一主题的路径选择器](docs/assets/v1.3.1-picker-folder-light.png)
 
 </details>
 
@@ -135,13 +138,13 @@
 
 ### 安装版
 
-1. 运行 `wechat_duokai-setup-v1.3.0.exe`；
+1. 运行 `wechat_duokai-setup-v1.3.1.exe`；
 2. 点击“选择文件夹”，选择或新建专用安装目录；
 3. 选择是否创建桌面快捷方式，然后点击“立即安装”；
 4. 如果旧版正在运行，安装器会询问是否关闭对应目录中的助手后覆盖；
 5. 安装完成后不会自行启动，只有点击“确认并启动”才会运行。
 
-![V1.3.0 安装器](docs/assets/v1.3.0-installer-light.png)
+![V1.3.1 安装器](docs/assets/v1.3.1-installer-light.png)
 
 更新中断后请先重新打开微窗助手。程序会核对文件并继续未完成的更新。如果首次安装中断或暂存文件损坏，请重新运行安装程序，选择原目录。
 
@@ -218,21 +221,21 @@
 
 启用版本检查时，GitHub 会看到普通 HTTPS 请求所需的 IP 和 User-Agent；这是唯一默认可能发生的外部
 网络访问。可以在设置中关闭每日检查与自动下载，手动检查仍由用户主动触发。开机自动启动只写入当前
-Windows 用户的标准 `Run` 启动项；除这一项和安装版已有的卸载登记/快捷方式外，不在程序目录外保存运行文件。
+Windows 用户的标准 `Run` 启动项；除这一项和安装版已有的卸载登记/快捷方式外，清理器执行时会在系统临时目录创建工作副本。
 
 安全资料：
 
-- [V1.3.0 完整安全审计报告](docs/微窗助手_V1.3.0_完整安全审计报告.txt)
-- [V1.3.0 更新与安装安全验证报告](docs/V1.3.0-一键更新安全验证报告.md)
-- [V1.3.0 全项目自查报告](docs/V1.3.0-全项目自查报告.md)
-- [V1.3.0 UI 回归矩阵](docs/V1.3.0-UI回归矩阵.md)
+- [V1.3.1 完整安全审计报告](docs/微窗助手_V1.3.1_完整安全审计报告.txt)
+- [V1.3.1 更新与安装安全验证报告](docs/V1.3.1-一键更新安全验证报告.md)
+- [V1.3.1 全项目自查报告](docs/V1.3.1-全项目自查报告.md)
+- [V1.3.1 UI 回归矩阵](docs/V1.3.1-UI回归矩阵.md)
 - [源码与旧版二进制安全审计（历史）](SECURITY-AUDIT.md)
 - [旧版 EXE 硬编码路径说明](docs/旧版EXE硬编码路径说明与风险评估报告.txt)
 
 ### 在 Windows 中核对 SHA-256
 
 ```powershell
-Get-FileHash .\wechat_duokai-setup-v1.3.0.exe -Algorithm SHA256
+Get-FileHash .\wechat_duokai-setup-v1.3.1.exe -Algorithm SHA256
 ```
 
 将结果与同一 Release 中的 `SHA256SUMS.txt` 比较。文件名相同但哈希不同，不要运行。
@@ -292,19 +295,21 @@ Get-FileHash .\wechat_duokai-setup-v1.3.0.exe -Algorithm SHA256
 
 ## 完全卸载
 
-从开始菜单“完全卸载”、Windows“已安装的应用”，或运行独立清理器进入：
+从开始菜单、Windows“已安装的应用”或绿色版内的清理器进入。独立下载的清理器需要手动选择目标。
 
-1. **删除程序与全部发布包，保留源码**：删除已验证安装目录、快捷方式、安装包、绿色版和助手设置；
-2. **全部删除，包括源码与全部发布包**：只有源码目录带正确标记且结构匹配时可选，还需要额外复选和确认。
+1. **核对副本**。安装版和绿色版分别列出。默认只勾选清理器所在的副本，更改过绿色版文件夹名称也能识别。未勾选的副本会保留。
+2. **查看数据**。清理选中的程序会删除对应的设置、主题、诊断、日志、恢复记录和更新缓存。程序目录中的其他文件会保留。需要备份时，请先在设置中打开数据目录。
+3. **可选清理发布包和项目源码**。这两项会删除整个目录及其子目录。只有目录标记和结构通过校验才可选，源码还需额外勾选。确认框会列出所选路径。
+4. **点击确认清理**。如果 Windows 无法安排临时清理器在重启后删除，程序会给出对应的临时目录。
 
-![V1.3.0 完整卸载器](docs/assets/v1.3.0-uninstaller-light.png)
+![V1.3.1 完整卸载器](docs/assets/v1.3.1-uninstaller-light.png)
 
 ## 兼容性与限制
 
 - Windows 10/11 x64，.NET Framework 4.8；
 - 支持腾讯签名的 `QQ.exe`、微信旧版 `WeChat.exe`、微信 4.x `Weixin.exe` 和企业微信 `WXWork.exe`；
 - 当前真机基线：QQ `9.9.35.52892` 双实例启动、微信 `4.1.15.6`、企业微信 `5.0.11.6018`、Windows 11 x64；QQ 实测未使用账号登录，不等于所有版本、账号都可多开；
-- 支持 100%、125%、150%、175%、200% 缩放和 Per-Monitor V2 跨屏 DPI；
+- 常规最小尺寸 901×513。可用空间更小时按比例缩放，跨屏实际效果受 Windows DPI 与工作区影响。
 - 不以客户端小版本号作为白名单，但腾讯调整锁机制、签名或组织策略后仍可能需要适配；
 - 项目使用 WPF / .NET Framework 4.8，不需要 WinUI 3、Tauri、Python 或浏览器运行时。
 
@@ -316,10 +321,10 @@ Get-FileHash .\wechat_duokai-setup-v1.3.0.exe -Algorithm SHA256
 ```powershell
 MSBuild .\duokai.sln /restore /t:Rebuild /p:Configuration=Release
 .\tests\bin\Release\net48\WechatDuokai.Tests.exe
-PowerShell -ExecutionPolicy Bypass -File .\build-release.ps1 -Version 1.3.0
+PowerShell -ExecutionPolicy Bypass -File .\build-release.ps1 -Version 1.3.1
 ```
 
-产物位于 `artifacts\V1.3.0`。构建脚本会重新编译、执行测试、分别打包 setup/cleanup、生成绿色版、
+产物位于 `artifacts\V1.3.1`。构建脚本会重新编译、执行测试、分别打包 setup/cleanup、生成绿色版、
 发布清单、静态更新清单和 SHA-256。GitHub Actions 会在全新的 Windows Server 2022 环境重复构建，
 复核哈希并生成、验证 SPDX 2.2 SBOM。
 
@@ -347,7 +352,7 @@ PowerShell -ExecutionPolicy Bypass -File .\build-release.ps1 -Version 1.3.0
 
 发布程序
 ├─ setup                           安装、覆盖、断点重试、安装版/绿色版事务更新和失败回滚
-├─ cleanup                         卸载、完整清理和临时工作进程自删除
+├─ cleanup                         按副本选择清理范围，核对程序与关联项
 ├─ build-release.ps1               重编译、测试、组包、清单和哈希
 └─ GitHub Actions                  干净 Windows 重建、哈希复核和 SPDX SBOM
 ```

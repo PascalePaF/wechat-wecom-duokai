@@ -31,6 +31,9 @@ namespace WechatDuokai.Core
             LocalFileSafety.EnsureDirectoryUnderRoot(root, folder);
             var path = Path.Combine(folder, "diagnostic-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") +
                 "-" + Guid.NewGuid().ToString("N") + ".txt");
+            UserPreferences.TryReadSettings(dataDirectory, out var settings);
+            string Describe(string key, bool? value) => settings == null ? "未读取" :
+                settings.IsInvalid(key) ? "格式错误" : value == true ? "开启" : "关闭";
             var lines = new List<string>
             {
                 "微窗助手 本地诊断报告",
@@ -43,10 +46,12 @@ namespace WechatDuokai.Core
                 ".NET=" + Environment.Version,
                 "联网说明=本报告只写入本地；不会自动上传",
                 "隐私模式=" + (includeSensitivePaths ? "包含本机完整路径；公开前请先脱敏" : "已隐藏本机完整路径，可供分享前复核"),
-                "开机自动启动设置=" + (UserPreferences.LoadRunAtWindowsStartup(dataDirectory) ? "开启" : "关闭"),
-                "自动启动时最小化=" + (UserPreferences.LoadStartMinimizedOnAutoStart(dataDirectory) ? "开启" : "关闭"),
-                "每日版本检查=" + (UserPreferences.LoadAutoCheckForUpdates(dataDirectory) ? "开启" : "关闭"),
-                "更新包自动下载=" + (UserPreferences.LoadAutoDownloadUpdates(dataDirectory) ? "开启；安装仍需确认" : "关闭"),
+                "目标窗口数=" + (settings == null ? "未读取" : settings.HasSavedCount ? settings.TargetCount.ToString() : "默认 2"),
+                "异常设置项=" + (settings == null ? "未读取" : settings.InvalidFields.Count == 0 ? "无" : string.Join(", ", settings.InvalidFields)),
+                "开机自动启动设置=" + Describe("RunAtWindowsStartup", settings?.RunAtStartup),
+                "自动启动时最小化=" + Describe("StartMinimizedOnAutoStart", settings?.StartMinimized),
+                "每日版本检查=" + Describe("AutoCheckForUpdates", settings?.AutoCheck),
+                "更新包自动下载=" + Describe("AutoDownloadUpdates", settings?.AutoDownload),
                 string.Empty
             };
 
@@ -108,7 +113,8 @@ namespace WechatDuokai.Core
             lines.Add("产品=" + (validation.ProductName ?? string.Empty));
             lines.Add("版本=" + (validation.FileVersion ?? string.Empty));
             lines.Add("腾讯签名=" + (validation.IsValid ? "有效" : "未通过"));
-            lines.Add("检测实例=" + instanceManager.GetInstanceCount(app));
+                var count = instanceManager.GetInstanceCount(app);
+                lines.Add("检测实例=" + (count < 0 ? "未读取" : count.ToString()));
             var lastExit = instanceManager.GetLastExitResult(app);
             if (lastExit != null)
             {

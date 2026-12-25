@@ -6,85 +6,76 @@ namespace WechatDuokai.Installer
 {
     public partial class UninstallWindow : Window
     {
-        private readonly CleanupLocations _locations;
+        private readonly CleanupScope _scope;
+        private CleanupLocations _selected;
 
         public UninstallWindow()
         {
-            _locations = InstallerEngine.GetCleanupLocations();
+            var locations = InstallerEngine.GetCleanupLocations();
+            _scope = new CleanupScope(locations, System.IO.Path.GetDirectoryName(InstallerEngine.InstallerExecutablePath));
             InitializeComponent();
-
-            KeepSourceOption.Checked += OptionChanged;
-            DeleteSourceOption.Checked += OptionChanged;
-
-            var sourceAvailable = InstallerEngine.ValidateSourceRoot(_locations.SourceRoot);
-            DeleteSourceOption.IsEnabled = sourceAvailable;
-            SourceUnavailableText.Visibility = sourceAvailable ? Visibility.Collapsed : Visibility.Visible;
-            VerifiedPathsText.Text =
-                "源码：" + (_locations.SourceRoot ?? "未关联") + "\r\n" +
-                "发布包：" + (_locations.ArtifactRoot ?? _locations.PackageRoot ?? "未关联");
-
+            Bind(InstallOption, InstallPathText, locations.InstallDirectory, _scope.OwnInstall);
+            Bind(PortableOption, PortablePathText, locations.PackageRoot, _scope.OwnPortable);
+            Bind(ArtifactOption, ArtifactPathText, locations.ArtifactRoot, false);
+            Bind(SourceOption, SourcePathText, locations.SourceRoot, false);
+            ConfirmSourceDeletion.Checked += OptionChanged;
+            ConfirmSourceDeletion.Unchecked += OptionChanged;
             UpdateChoice();
             UpdateThemeButton();
         }
 
         private void Window_SourceInitialized(object sender, EventArgs e)
         {
+            WindowChromeHelper.FitToScreen(this);
             WindowChromeHelper.Apply(this);
         }
 
-        private void OptionChanged(object sender, RoutedEventArgs e)
+        private void Bind(System.Windows.Controls.CheckBox box, System.Windows.Controls.TextBlock label,
+            string path, bool selected)
         {
-            UpdateChoice();
+            label.Text = path ?? "未关联";
+            box.IsEnabled = path != null;
+            box.IsChecked = selected && box.IsEnabled;
+            box.Checked += OptionChanged;
+            box.Unchecked += OptionChanged;
         }
 
-        private void ConfirmSourceDeletion_Changed(object sender, RoutedEventArgs e)
-        {
-            UpdateChoice();
-        }
+        private void OptionChanged(object sender, RoutedEventArgs e) => UpdateChoice();
 
         private void UpdateChoice()
         {
-            if (CleanupButton == null || DeleteSourceOption == null || ConfirmSourceDeletion == null)
+            var source = SourceOption.IsChecked == true;
+            if (!source) ConfirmSourceDeletion.IsChecked = false;
+            ConfirmSourceDeletion.Visibility = source ? Visibility.Visible : Visibility.Collapsed;
+            CleanupButton.Style = (Style)FindResource(source ? "DangerButtonStyle" : "PrimaryButtonStyle");
+            try
             {
-                return;
+                _selected = _scope.Select(InstallOption.IsChecked == true, PortableOption.IsChecked == true,
+                    ArtifactOption.IsChecked == true, source);
+                var count = (InstallOption.IsChecked == true ? 1 : 0) + (PortableOption.IsChecked == true ? 1 : 0) +
+                    (ArtifactOption.IsChecked == true ? 1 : 0) + (source ? 1 : 0);
+                CleanupButton.IsEnabled = count > 0 && (!source || ConfirmSourceDeletion.IsChecked == true);
+                ScopeSummary.Text = count == 0 ? "请选择要清理的项目" : $"已选择 {count} 项 · 下一步核对完整路径";
             }
-
-            var deleteSource = DeleteSourceOption.IsChecked == true;
-            if (!deleteSource && ConfirmSourceDeletion.IsChecked == true)
+            catch (InvalidOperationException error)
             {
-                ConfirmSourceDeletion.IsChecked = false;
+                CleanupButton.IsEnabled = false;
+                _selected = null;
+                ScopeSummary.Text = error.Message;
             }
-            ConfirmSourceDeletion.Visibility = deleteSource ? Visibility.Visible : Visibility.Collapsed;
-            CleanupButton.IsEnabled = !deleteSource || ConfirmSourceDeletion.IsChecked == true;
-            CleanupButton.Style = (Style)FindResource(deleteSource ? "DangerButtonStyle" : "PrimaryButtonStyle");
         }
 
         private void CleanupButton_Click(object sender, RoutedEventArgs e)
         {
-            var deleteSource = DeleteSourceOption.IsChecked == true;
-            if (deleteSource &&
-                (!InstallerEngine.ValidateSourceRoot(_locations.SourceRoot) || ConfirmSourceDeletion.IsChecked != true))
-            {
-                ThemedDialogService.Show(this, "清理失败",
-                    "请确认源码目录和删除选项。", true);
-                return;
-            }
-
-            var details = deleteSource
-                ? "即将永久删除源码目录：\r\n" + _locations.SourceRoot +
-                  "\r\n\r\n同时删除安装程序、绿色版和全部发布包。"
-                : "即将删除安装程序、绿色版和全部发布包。\r\n\r\n源码目录会保留：\r\n" +
-                  (_locations.SourceRoot ?? "未关联");
-
-            if (!ThemedDialogService.Confirm(this, "最后确认",
-                    details + "\r\n\r\n确定继续吗？", "确认清理", true))
-            {
-                return;
-            }
+            UpdateChoice();
+            if (!CleanupButton.IsEnabled || _selected == null) return;
+            var selected = _selected;
+            if (!ThemedDialogService.Confirm(this, "确认清理以下项目？",
+                CleanupScope.Preview(selected), "确认清理", true)) return;
 
             try
             {
-                InstallerEngine.StartCleanup(_locations, deleteSource);
+                InstallerEngine.StartCleanup(selected, selected.SourceRoot != null);
                 Close();
             }
             catch (Exception ex)
