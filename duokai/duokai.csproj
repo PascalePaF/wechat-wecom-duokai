@@ -38,6 +38,9 @@
     <Compile Include="..\shared\SafeLocalFile.cs" Link="IO\SafeLocalFile.cs" />
     <Compile Include="..\shared\ThemedDialogs.cs" Link="Presentation\ThemedDialogs.cs" />
     <Compile Include="..\shared\WindowsShellIntegration.cs" Link="Presentation\WindowsShellIntegration.cs" />
+    <Compile Include="..\shared\AssistantIntegration.cs" Link="Presentation\AssistantIntegration.cs" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
     <Compile Include="..\shared\WindowsStartupIntegration.cs" Link="Presentation\WindowsStartupIntegration.cs" />
     <Page Include="..\shared\ThemeResources.xaml" Link="Themes\ThemeResources.xaml" />
   </ItemGroup>

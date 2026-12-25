@@ -262,6 +262,7 @@ namespace WechatDuokai.Installer
                 Process.Start(new ProcessStartInfo
                 {
                     FileName = _installedResult.ExecutablePath,
+                    Arguments = _updatePlan == null ? string.Empty : AssistantIntegration.AfterUpdate,
                     WorkingDirectory = _installedResult.InstallDirectory,
                     UseShellExecute = true
                 });

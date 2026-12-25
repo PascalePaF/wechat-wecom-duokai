@@ -7,6 +7,17 @@ using System.Text;
 
 namespace WechatDuokai.Core
 {
+    public sealed class LaunchPreferences(bool tray = false, bool autoFill = false,
+        bool qq = false, bool weChat = false, bool weCom = false)
+    {
+        public bool Tray { get; } = tray;
+        public bool AutoFill { get; } = autoFill;
+        public bool QQ { get; } = qq;
+        public bool WeChat { get; } = weChat;
+        public bool WeCom { get; } = weCom;
+        public bool HasSelection => QQ || WeChat || WeCom;
+    }
+
     public sealed class SettingsSnapshot
     {
         public int TargetCount { get; internal set; }
@@ -14,6 +25,7 @@ namespace WechatDuokai.Core
         public bool AutoDownload { get; internal set; }
         public bool RunAtStartup { get; internal set; }
         public bool StartMinimized { get; internal set; }
+        public LaunchPreferences Launch { get; internal set; } = new LaunchPreferences();
         public string RegisteredPath { get; internal set; }
         public bool HasSavedCount { get; internal set; }
         public IReadOnlyList<string> InvalidFields { get; internal set; } = Array.Empty<string>();
@@ -165,6 +177,8 @@ namespace WechatDuokai.Core
                     AutoDownload = Flag("AutoDownloadUpdates"),
                     RunAtStartup = Flag("RunAtWindowsStartup"),
                     StartMinimized = Flag("StartMinimizedOnAutoStart"),
+                    Launch = new LaunchPreferences(Flag("KeepInTray"), Flag("AutoFillOnLaunch"),
+                        Flag("AutoFillQQ"), Flag("AutoFillWeChat"), Flag("AutoFillWeCom")),
                     RegisteredPath = registered,
                     InvalidFields = invalid.AsReadOnly()
                 };
@@ -414,6 +428,29 @@ namespace WechatDuokai.Core
             return result;
         }
 
+        public static void SaveLaunchPreferences(LaunchPreferences options) =>
+            SaveLaunchPreferences(DataDirectory, options);
+
+        internal static void SaveLaunchPreferences(string dataDirectory, LaunchPreferences options)
+        {
+            var values = LoadValues(dataDirectory);
+            values["KeepInTray"] = options.Tray.ToString();
+            values["AutoFillOnLaunch"] = options.AutoFill.ToString();
+            values["AutoFillQQ"] = options.QQ.ToString();
+            values["AutoFillWeChat"] = options.WeChat.ToString();
+            values["AutoFillWeCom"] = options.WeCom.ToString();
+            SaveValues(dataDirectory, values);
+        }
+
+        private static readonly string[] SavedKeys =
+        {
+            "TargetInstanceCount", "WeChatTargetInstanceCount", "WeComTargetInstanceCount",
+            "AutoCheckForUpdates", "AutoDownloadUpdates", "RunAtWindowsStartup",
+            "StartupExecutableBase64", "StartMinimizedOnAutoStart", "KeepInTray",
+            "AutoFillOnLaunch", "AutoFillQQ", "AutoFillWeChat", "AutoFillWeCom",
+            "WeChatExecutableBase64", "WeComExecutableBase64", "QQExecutableBase64"
+        };
+
         private static void SaveValues(string dataDirectory, IDictionary<string, string> values)
         {
             LocalFileSafety.EnsureDirectory(dataDirectory);
@@ -421,34 +458,8 @@ namespace WechatDuokai.Core
                 LocalFileSafety.WriteTextAtomic(Path.Combine(dataDirectory, DataMarkerName), DataMarkerValue);
             var settingsPath = Path.Combine(dataDirectory, SettingsFileName);
             var lines = new List<string>();
-            string target;
-            if (values.TryGetValue("TargetInstanceCount", out target)) lines.Add("TargetInstanceCount=" + target);
-            string weChatTarget;
-            if (values.TryGetValue("WeChatTargetInstanceCount", out weChatTarget))
-                lines.Add("WeChatTargetInstanceCount=" + weChatTarget);
-            string weComTarget;
-            if (values.TryGetValue("WeComTargetInstanceCount", out weComTarget))
-                lines.Add("WeComTargetInstanceCount=" + weComTarget);
-            string autoCheck;
-            if (values.TryGetValue("AutoCheckForUpdates", out autoCheck)) lines.Add("AutoCheckForUpdates=" + autoCheck);
-            string autoDownload;
-            if (values.TryGetValue("AutoDownloadUpdates", out autoDownload))
-                lines.Add("AutoDownloadUpdates=" + autoDownload);
-            string runAtStartup;
-            if (values.TryGetValue("RunAtWindowsStartup", out runAtStartup))
-                lines.Add("RunAtWindowsStartup=" + runAtStartup);
-            string startupExecutable;
-            if (values.TryGetValue("StartupExecutableBase64", out startupExecutable))
-                lines.Add("StartupExecutableBase64=" + startupExecutable);
-            string startMinimized;
-            if (values.TryGetValue("StartMinimizedOnAutoStart", out startMinimized))
-                lines.Add("StartMinimizedOnAutoStart=" + startMinimized);
-            string weChat;
-            if (values.TryGetValue("WeChatExecutableBase64", out weChat)) lines.Add("WeChatExecutableBase64=" + weChat);
-            string weCom;
-            if (values.TryGetValue("WeComExecutableBase64", out weCom)) lines.Add("WeComExecutableBase64=" + weCom);
-            string qq;
-            if (values.TryGetValue("QQExecutableBase64", out qq)) lines.Add("QQExecutableBase64=" + qq);
+            foreach (var key in SavedKeys)
+                if (values.TryGetValue(key, out var value)) lines.Add(key + "=" + value);
             LocalFileSafety.WriteTextAtomic(settingsPath, string.Join(Environment.NewLine, lines) + Environment.NewLine);
         }
 

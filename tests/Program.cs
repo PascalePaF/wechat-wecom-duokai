@@ -72,6 +72,12 @@ namespace WechatDuokai.Tests
             try
             {
                 BootstrapWpf(typeof(MainWindow), "Light");
+                Run("Launch preferences default off and survive atomic updates", LaunchTests.Preferences);
+                Run("Only intentional startup and fixed shortcut arguments trigger fill", LaunchTests.Plans);
+                Run("Desktop links preserve unrelated files, arguments and other copies", LaunchTests.Shortcuts);
+                Run("Tray hides, restores and exits without re-running startup requests", LaunchTests.Tray);
+                Run("Minimized startup integrates with the real tray and restores normal close on opt-out", LaunchTests.MinimizedLaunch);
+                Run("Process signals route only the selected client to the matching copy", LaunchTests.Signals);
                 Run("Restart shows the cached release and HTTP 503 disables stale install", TestUpdateUiCache);
             Run("Cleanup selects one exact copy and preserves unknown files", MaintenanceTests.CleanupIsolation);
             Run("Small work areas and installer STA remain responsive", MaintenanceTests.ScreenAndWorker);
@@ -234,6 +240,7 @@ namespace WechatDuokai.Tests
             switch (windowName.ToLowerInvariant())
             {
                 case "main": windowType = typeof(MainWindow); break;
+                case "main-launch":
                 case "main-settings":
                     windowType = typeof(MainWindow);
                     showMainSettings = true;
@@ -320,6 +327,7 @@ namespace WechatDuokai.Tests
                         ((MainWindow)window).SetSettingsSection(true);
                     }
                     if (showMainThemes) ((MainWindow)window).SetSettingsSection(MainWindow.SettingsSection.Themes);
+                    if (windowName == "main-launch") ((MainWindow)window).SetSettingsSection(MainWindow.SettingsSection.Launch);
                 }
                 window.ShowInTaskbar = false;
                 window.WindowStartupLocation = WindowStartupLocation.Manual;
@@ -404,6 +412,14 @@ namespace WechatDuokai.Tests
                 setText("TargetCountBox", "3");
                 SetPrivateField(main, "_targetCount", 3);
                 SetPrivateField(main, "_loadingTargetCount", false);
+                if (scenario == "main-launch")
+                {
+                    SetPrivateField(main, "_initializingSettings", true);
+                    main.TrayCheckBox.IsChecked = main.AutoFillCheckBox.IsChecked = true;
+                    main.FillQQCheckBox.IsChecked = false;
+                    main.FillWeChatCheckBox.IsChecked = main.FillWeComCheckBox.IsChecked = true;
+                    SetPrivateField(main, "_initializingSettings", false);
+                }
                 InvokePrivate(main, "SetBusy", false);
                 main.PresentCounts(new ClientReading(2), new ClientReading(3), new ClientReading(0));
                 foreach (var button in new[] { main.QQButton, main.WeChatButton, main.WeComButton })
@@ -3172,7 +3188,7 @@ namespace WechatDuokai.Tests
             }
         }
 
-        private sealed class MultiClientFakeProcessEnvironment : IProcessEnvironment
+        internal sealed class MultiClientFakeProcessEnvironment : IProcessEnvironment
         {
             private readonly string _weChatPath;
             private int _weChatCount;

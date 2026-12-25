@@ -96,7 +96,7 @@ namespace WechatDuokai.App
         {
             bool retrying = _countDirty;
             _countDirty = !TrySaveSetting(() => UserPreferences.SaveTargetCount(_targetCount));
-            if (!_countDirty) { _hasSavedCount = true; ShowCountState(); }
+            if (!_countDirty) { _hasSavedCount = true; _invalidSavedCount = false; ShowCountState(); }
             CountSaveHint.Visibility = _countDirty ? Visibility.Collapsed : Visibility.Visible;
             RetryCountButton.Visibility = _countDirty ? Visibility.Visible : Visibility.Collapsed;
             if (_countDirty) SetStatus("本次使用 " + _targetCount + " 个窗口，数量未保存", "WarningBrush");

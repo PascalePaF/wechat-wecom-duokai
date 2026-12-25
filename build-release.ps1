@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$Version = '1.3.1',
+    [string]$Version = '1.4.0',
     [string]$MSBuildPath
 )
 
@@ -252,7 +252,7 @@ $manifest = @(
     "WindowsImage=$env:ImageOS $env:ImageVersion",
     "PowerShell=$($PSVersionTable.PSVersion)",
     'CleanupScope=Select marked copies separately, preview scope and recheck before deletion',
-    'Refresh=Shared process snapshot on worker, 2 seconds visible and 12 seconds minimized',
+    'Refresh=Shared process snapshot on worker, 2 seconds visible, 12 seconds minimized and paused in tray',
     "Product=$Version",
     'Brand=微窗助手',
     'BrandPalette=WeChat-adjacent green plus WeCom-adjacent blue; original dual-window mark',
@@ -261,7 +261,9 @@ $manifest = @(
     'Platform=Windows 10/11 x64',
     'UI=Unified classic light/dark and complete Halloween day/night artwork across WPF windows, dialogs and pickers; split list with state-aware actions, switchable footer totals and Windows animation preference; proportional three-client layout from a work-area-aware minimum through maximized; no outer scrollbars',
     'SeasonalPresentation=Embedded vector logo, in-memory active-window icon, moon/bats/webs/ghosts, gradient cards and candy traces; passive decoration with no animation timers or remote assets; classic shell icons remain stable',
-    'LaunchPolicy=Explicit confirmation after install',
+    'LaunchPolicy=Explicit confirmation after install; updater restart skips auto-fill',
+    'Tray=Opt-in close and minimize to tray; window polling paused while hidden',
+    'AutoFill=Opt-in once at startup for selected clients; dedicated shortcuts target one client only',
     'ExitAllPolicy=Per-client confirmation; current user SID/session; exact main image and signature-allowlisted proven descendants; held native identity handles; graceful close then bounded cleanup and three stable empty samples',
     'ThemeNavigation=Main header toggles between theme settings and the main workspace',
     'TargetCount=Read once from data/settings.ini at startup and save valid user changes with atomic file replacement',

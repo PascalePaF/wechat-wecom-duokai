@@ -51,6 +51,11 @@ namespace WechatDuokai.Core
                 "异常设置项=" + (settings == null ? "未读取" : settings.InvalidFields.Count == 0 ? "无" : string.Join(", ", settings.InvalidFields)),
                 "开机自动启动设置=" + Describe("RunAtWindowsStartup", settings?.RunAtStartup),
                 "自动启动时最小化=" + Describe("StartMinimizedOnAutoStart", settings?.StartMinimized),
+                "托盘常驻=" + Describe("KeepInTray", settings?.Launch.Tray),
+                "启动后自动补开=" + Describe("AutoFillOnLaunch", settings?.Launch.AutoFill),
+                "补开QQ=" + Describe("AutoFillQQ", settings?.Launch.QQ),
+                "补开微信=" + Describe("AutoFillWeChat", settings?.Launch.WeChat),
+                "补开企业微信=" + Describe("AutoFillWeCom", settings?.Launch.WeCom),
                 "每日版本检查=" + Describe("AutoCheckForUpdates", settings?.AutoCheck),
                 "更新包自动下载=" + Describe("AutoDownloadUpdates", settings?.AutoDownload),
                 string.Empty

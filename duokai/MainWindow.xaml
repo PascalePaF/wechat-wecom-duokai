@@ -204,6 +204,8 @@
                     <StackPanel Orientation="Horizontal">
                         <Button x:Name="GeneralSettingsTabButton" Content="常规" Style="{StaticResource SettingsTabStyle}"
                                 Click="GeneralSettingsTabButton_Click" />
+                        <Button x:Name="LaunchSettingsTabButton" Content="托盘与补开" Style="{StaticResource SettingsTabStyle}"
+                                Click="LaunchSettingsTabButton_Click" />
                         <Button x:Name="ThemeSettingsTabButton" Content="主题" Style="{StaticResource SettingsTabStyle}"
                                 Click="ThemeSettingsTabButton_Click" />
                         <Button x:Name="AboutSettingsTabButton" Content="软件介绍" Style="{StaticResource SettingsTabStyle}"
@@ -284,6 +286,78 @@
                                         Style="{StaticResource PrimaryButtonStyle}" Visibility="Collapsed"
                                         AutomationProperties.Name="下载校验并一键更新" Click="UpdateNowButton_Click" />
                             </StackPanel>
+                        </Grid>
+                    </Grid>
+
+                    <Grid x:Name="LaunchSettingsPanel" Grid.Row="1" Margin="0,16,0,0" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="55" /><ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Rectangle Grid.Column="1" Fill="{DynamicResource BorderBrush}" Width="1" />
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" /><RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" /><RowDefinition Height="0.55*" />
+                            </Grid.RowDefinitions>
+                            <StackPanel>
+                                <CheckBox x:Name="TrayCheckBox" Content="托盘常驻" FontSize="15" FontWeight="SemiBold" Style="{StaticResource SwitchStyle}"
+                                          Checked="LaunchPreference_Changed" Unchecked="LaunchPreference_Changed" />
+                                <TextBlock Text="关闭或最小化时收起，右键托盘图标可退出" FontSize="12.5"
+                                           Margin="0,2,0,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+                            <Rectangle Grid.Row="1" Height="1" Fill="{DynamicResource BorderBrush}" />
+                            <StackPanel Grid.Row="2">
+                                <CheckBox x:Name="AutoFillCheckBox" Content="启动后自动补开" FontSize="15" FontWeight="SemiBold" Style="{StaticResource SwitchStyle}"
+                                          Checked="LaunchPreference_Changed" Unchecked="LaunchPreference_Changed" />
+                                <TextBlock x:Name="LaunchHint" Margin="0,2,0,0" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,4,0,0">
+                                <CheckBox x:Name="FillQQCheckBox" Content="QQ" FontSize="14" Margin="0,0,24,0"
+                                          Style="{StaticResource PremiumCheckBoxStyle}" VerticalAlignment="Center"
+                                          Checked="LaunchPreference_Changed" Unchecked="LaunchPreference_Changed" />
+                                <CheckBox x:Name="FillWeChatCheckBox" Content="微信" FontSize="14" Margin="0,0,24,0"
+                                          Style="{StaticResource PremiumCheckBoxStyle}" VerticalAlignment="Center"
+                                          Checked="LaunchPreference_Changed" Unchecked="LaunchPreference_Changed" />
+                                <CheckBox x:Name="FillWeComCheckBox" Content="企业微信" FontSize="14" Margin="0,0,24,0"
+                                          Style="{StaticResource PremiumCheckBoxStyle}" VerticalAlignment="Center"
+                                          Checked="LaunchPreference_Changed" Unchecked="LaunchPreference_Changed" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Grid.Column="2">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="60" /><RowDefinition /><RowDefinition /><RowDefinition />
+                            </Grid.RowDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="桌面快捷方式" Style="{StaticResource SectionTitleStyle}" Height="34" VerticalAlignment="Center" Padding="0,6,0,0" Margin="0,0,0,2" />
+                                <TextBlock Text="双击只补开指定应用，数量跟随主界面" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+                            <Grid Grid.Row="1">
+                                <Border Width="32" Height="32" CornerRadius="10" HorizontalAlignment="Left"
+                                        Background="{DynamicResource QqIconSurfaceBrush}">
+                                    <TextBlock Text="QQ" FontFamily="Segoe UI" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource QQGlyphBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="QQ" Margin="44,0,0,0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextBrush}" />
+                                <Button x:Name="QQShortcutButton" Content="创建" HorizontalAlignment="Right" Height="32" MinWidth="76" Padding="12,0"
+                                        AutomationProperties.Name="QQ桌面快捷方式" Style="{StaticResource SecondaryButtonStyle}" Click="Shortcut_Click" />
+                            </Grid>
+                            <Grid Grid.Row="2">
+                                <Border Width="32" Height="32" CornerRadius="10" HorizontalAlignment="Left"
+                                        Background="{DynamicResource WeChatIconSurfaceBrush}">
+                                    <Image Source="Resources/WeChat.png" Width="25" Height="25" RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Border>
+                                <TextBlock Text="微信" Margin="44,0,0,0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextBrush}" />
+                                <Button x:Name="WeChatShortcutButton" Content="创建" HorizontalAlignment="Right" Height="32" MinWidth="76" Padding="12,0"
+                                        AutomationProperties.Name="微信桌面快捷方式" Style="{StaticResource SecondaryButtonStyle}" Click="Shortcut_Click" />
+                            </Grid>
+                            <Grid Grid.Row="3">
+                                <Border Width="32" Height="32" CornerRadius="10" HorizontalAlignment="Left"
+                                        Background="{DynamicResource WeComIconSurfaceBrush}">
+                                    <Image Source="Resources/WXWork.png" Width="25" Height="25" RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Border>
+                                <TextBlock Text="企业微信" Margin="44,0,0,0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextBrush}" />
+                                <Button x:Name="WeComShortcutButton" Content="创建" HorizontalAlignment="Right" Height="32" MinWidth="76" Padding="12,0"
+                                        AutomationProperties.Name="企业微信桌面快捷方式" Style="{StaticResource SecondaryButtonStyle}" Click="Shortcut_Click" />
+                            </Grid>
                         </Grid>
                     </Grid>
 

@@ -6,7 +6,6 @@ using WechatDuokai.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 using System.Threading;
 using Microsoft.Win32;
@@ -1023,7 +1022,8 @@ namespace WechatDuokai.Installer
                         }
                         else
                         {
-                            process.CloseMainWindow();
+                            if (!AssistantIntegration.Signal(AssistantIntegration.ExitEvent(process.Id)))
+                                process.CloseMainWindow();
                         }
                     }
                 }
@@ -1478,6 +1478,13 @@ namespace WechatDuokai.Installer
                         selected.Select(InstallerEngine.GetInstalledExecutable).ToList());
 
                 var report = new List<string>();
+            var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            foreach (var directory in selected)
+            foreach (var link in ClientLink.All)
+            {
+                try { link.RemoveOwned(desktop, InstallerEngine.GetInstalledExecutable(directory)); }
+                catch (Exception) { report.Add("未能移除补开" + link.Label + "的桌面快捷方式"); }
+            }
                 if (!string.IsNullOrEmpty(plan.InstallDirectory))
                 {
                     var root = plan.InstallDirectory;
@@ -1590,8 +1597,9 @@ namespace WechatDuokai.Installer
                             continue;
                         }
 
-                        process.CloseMainWindow();
-                        if (!process.WaitForExit(1500))
+                        var signaled = AssistantIntegration.Signal(AssistantIntegration.ExitEvent(process.Id));
+                        if (!signaled) process.CloseMainWindow();
+                        if (!process.WaitForExit(signaled ? 6000 : 1500))
                         {
                             process.Kill();
                             process.WaitForExit(1500);
@@ -1838,154 +1846,10 @@ namespace WechatDuokai.Installer
 
     internal static class Shortcut
     {
-        private const ushort VariantTypeUnicodeString = 31;
-        private static readonly PropertyKey AppUserModelIdKey = new PropertyKey(
-            new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), 5);
-
-        internal static void Create(string shortcutPath, string targetPath, string arguments,
-            string workingDirectory, string iconPath, string description, string appUserModelId)
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(shortcutPath));
-            IShellLinkW link = null;
-            try
-            {
-                link = (IShellLinkW)new ShellLink();
-                link.SetPath(targetPath);
-                link.SetArguments(arguments ?? string.Empty);
-                link.SetWorkingDirectory(workingDirectory ?? string.Empty);
-                link.SetIconLocation(iconPath ?? targetPath, 0);
-                link.SetDescription(description ?? string.Empty);
-                SetAppUserModelId(link, appUserModelId);
-                ((IPersistFile)link).Save(shortcutPath, false);
-            }
-            finally
-            {
-                if (link != null && Marshal.IsComObject(link)) Marshal.FinalReleaseComObject(link);
-            }
-        }
-
-        internal static string ReadTarget(string shortcutPath)
-        {
-            var link = (IShellLinkW)new ShellLink();
-            try
-            {
-                ((IPersistFile)link).Load(shortcutPath, 0);
-                var target = new StringBuilder(32768);
-                link.GetPath(target, target.Capacity, IntPtr.Zero, 4);
-                return target.ToString();
-            }
-            finally { Marshal.FinalReleaseComObject(link); }
-        }
-
-        internal static string ReadAppUserModelId(string shortcutPath)
-        {
-            IShellLinkW link = null;
-            var value = new PropVariant();
-            try
-            {
-                link = (IShellLinkW)new ShellLink();
-                ((IPersistFile)link).Load(shortcutPath, 0);
-                var propertyStore = (IPropertyStore)link;
-                var key = AppUserModelIdKey;
-                Marshal.ThrowExceptionForHR(propertyStore.GetValue(ref key, out value));
-                return value.ValueType == VariantTypeUnicodeString && value.PointerValue != IntPtr.Zero
-                    ? Marshal.PtrToStringUni(value.PointerValue)
-                    : null;
-            }
-            finally
-            {
-                if (value.ValueType != 0) PropVariantClear(ref value);
-                if (link != null && Marshal.IsComObject(link)) Marshal.FinalReleaseComObject(link);
-            }
-        }
-
-        private static void SetAppUserModelId(IShellLinkW link, string appUserModelId)
-        {
-            if (string.IsNullOrWhiteSpace(appUserModelId))
-            {
-                throw new ArgumentException("快捷方式必须具有稳定的 AppUserModelID。", nameof(appUserModelId));
-            }
-
-            var value = new PropVariant();
-            try
-            {
-                value.ValueType = VariantTypeUnicodeString;
-                value.PointerValue = Marshal.StringToCoTaskMemUni(appUserModelId);
-                var propertyStore = (IPropertyStore)link;
-                var key = AppUserModelIdKey;
-                Marshal.ThrowExceptionForHR(propertyStore.SetValue(ref key, ref value));
-                Marshal.ThrowExceptionForHR(propertyStore.Commit());
-            }
-            finally
-            {
-                if (value.ValueType != 0) PropVariantClear(ref value);
-            }
-        }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct PropertyKey
-        {
-            internal PropertyKey(Guid formatId, uint propertyId)
-            {
-                FormatId = formatId;
-                PropertyId = propertyId;
-            }
-
-            internal Guid FormatId;
-            internal uint PropertyId;
-        }
-
-        [StructLayout(LayoutKind.Explicit, Size = 24)]
-        private struct PropVariant
-        {
-            [FieldOffset(0)] internal ushort ValueType;
-            [FieldOffset(8)] internal IntPtr PointerValue;
-        }
-
-        [ComImport]
-        [Guid("00021401-0000-0000-C000-000000000046")]
-        private class ShellLink
-        {
-        }
-
-        [ComImport]
-        [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        [Guid("000214F9-0000-0000-C000-000000000046")]
-        private interface IShellLinkW
-        {
-            void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder file, int maximumPath, IntPtr findData, uint flags);
-            void GetIDList(out IntPtr itemIdList);
-            void SetIDList(IntPtr itemIdList);
-            void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder name, int maximumName);
-            void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string name);
-            void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder directory, int maximumPath);
-            void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string directory);
-            void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder arguments, int maximumPath);
-            void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string arguments);
-            void GetHotkey(out short hotkey);
-            void SetHotkey(short hotkey);
-            void GetShowCmd(out int showCommand);
-            void SetShowCmd(int showCommand);
-            void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder iconPath, int iconPathLength, out int iconIndex);
-            void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string iconPath, int iconIndex);
-            void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string path, uint reserved);
-            void Resolve(IntPtr windowHandle, uint flags);
-            void SetPath([MarshalAs(UnmanagedType.LPWStr)] string path);
-        }
-
-        [ComImport]
-        [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        [Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99")]
-        private interface IPropertyStore
-        {
-            [PreserveSig] int GetCount(out uint propertyCount);
-            [PreserveSig] int GetAt(uint propertyIndex, out PropertyKey key);
-            [PreserveSig] int GetValue(ref PropertyKey key, out PropVariant value);
-            [PreserveSig] int SetValue(ref PropertyKey key, ref PropVariant value);
-            [PreserveSig] int Commit();
-        }
-
-        [DllImport("ole32.dll", PreserveSig = true)]
-        private static extern int PropVariantClear(ref PropVariant propVariant);
+        internal static void Create(string path, string target, string arguments, string directory,
+            string icon, string description, string id) =>
+            ShellLinkFile.Create(path, target, arguments, directory, icon, description, id);
+        internal static string ReadTarget(string path) => ShellLinkFile.ReadTarget(path);
+        internal static string ReadAppUserModelId(string path) => ShellLinkFile.ReadAppUserModelId(path);
     }
 }

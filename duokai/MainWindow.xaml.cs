@@ -29,6 +29,7 @@ namespace WechatDuokai.App
         private readonly AutomaticUpdateCoordinator _automaticUpdateCoordinator;
         private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
         private readonly CancellationToken _lifetimeToken;
+        private readonly Func<(AppDefinition QQ, AppDefinition WeChat, AppDefinition WeCom)> _locate;
         private AppDefinition _qq;
         private AppDefinition _weChat;
         private AppDefinition _weCom;
@@ -62,11 +63,13 @@ namespace WechatDuokai.App
         {
         }
 
-        internal MainWindow(InstanceManager instanceManager, ReleaseUpdateChecker updateChecker)
+        internal MainWindow(InstanceManager instanceManager, ReleaseUpdateChecker updateChecker,
+            Func<(AppDefinition QQ, AppDefinition WeChat, AppDefinition WeCom)> locate = null)
         {
             _lifetimeToken = _lifetime.Token;
             _instanceManager = instanceManager ?? throw new ArgumentNullException(nameof(instanceManager));
             _updateChecker = updateChecker ?? throw new ArgumentNullException(nameof(updateChecker));
+            _locate = locate ?? LocateInstalled;
             InitializeComponent();
             UpdateThemeButton();
             Title = ProductIdentity.Name;
@@ -100,11 +103,7 @@ namespace WechatDuokai.App
                 await RefreshClientStatusAsync();
                 await RefreshPendingExitAsync();
             };
-            StateChanged += async (sender, args) =>
-            {
-                _refreshTimer.Interval = TimeSpan.FromSeconds(WindowState == WindowState.Minimized ? 12 : 2);
-                if (WindowState != WindowState.Minimized && _refreshTimer.IsEnabled) await RefreshClientStatusAsync();
-            };
+            StateChanged += OnWindowStateChanged;
             _automaticUpdateCoordinator = new AutomaticUpdateCoordinator(
                 () => UserPreferences.LoadAutoCheckForUpdates(),
                 () => !_checkingUpdates && UpdateCheckSchedule.ShouldCheckAutomatically(),
@@ -118,16 +117,20 @@ namespace WechatDuokai.App
 
             Loaded += async (sender, args) =>
             {
+                if (_loadedOnce) return;
+                _loadedOnce = true;
+                if (_tray != null && WindowState == WindowState.Minimized) HideToTray();
                 var recovery = await Task.Run(() => _instanceManager.RecoverPendingWeComRegistryState());
                 if (_lifetimeToken.IsCancellationRequested) return;
                 await LocateClientsAsync();
                 if (_lifetimeToken.IsCancellationRequested) return;
+                _ready = true;
                 SetBusy(false);
                 UpdateThemeButton();
                 ApplyProportionalScale();
                 await RefreshClientStatusAsync();
                 if (_lifetimeToken.IsCancellationRequested) return;
-                _refreshTimer.Start();
+                if (IsVisible) _refreshTimer.Start();
                 _automaticUpdateTimer.Start();
                 await Task.Run(() => _applicationUpdater.CleanupStaleDownloads());
                 if (_lifetimeToken.IsCancellationRequested) return;
@@ -165,9 +168,11 @@ namespace WechatDuokai.App
                     WindowChromeHelper.Apply(this);
                 }
             };
-            Closing += (sender, args) => CommitTargetCount();
+            Closing += OnWindowClosing;
             Closed += (sender, args) =>
             {
+                _exiting = true;
+                RemoveTray();
                 _statusTimer.Stop();
                 _refreshTimer.Stop();
                 _automaticUpdateTimer.Stop();
@@ -229,12 +234,14 @@ namespace WechatDuokai.App
             ScaledRoot.Height = viewportHeight / scale;
         }
 
-        private async Task LocateClientsAsync()
-        {
-            var clients = await Task.Run(() => (
+        private static (AppDefinition, AppDefinition, AppDefinition) LocateInstalled() => (
                 ApplicationLocator.FindQQ(UserPreferences.LoadCustomClientPath(AppKind.QQ)),
                 ApplicationLocator.FindWeChat(UserPreferences.LoadCustomClientPath(AppKind.WeChat)),
-                ApplicationLocator.FindWeCom(UserPreferences.LoadCustomClientPath(AppKind.WeCom))));
+                ApplicationLocator.FindWeCom(UserPreferences.LoadCustomClientPath(AppKind.WeCom)));
+
+        private async Task LocateClientsAsync()
+        {
+            var clients = await Task.Run(_locate);
             if (!_lifetimeToken.IsCancellationRequested) (_qq, _weChat, _weCom) = clients;
         }
 
@@ -249,16 +256,7 @@ namespace WechatDuokai.App
             }
         }
 
-        private static string DisplayName(AppKind kind)
-        {
-            switch (kind)
-            {
-                case AppKind.QQ: return "QQ";
-                case AppKind.WeChat: return "微信";
-                case AppKind.WeCom: return "企业微信";
-                default: throw new ArgumentOutOfRangeException(nameof(kind));
-            }
-        }
+        private static string DisplayName(AppKind kind) => LaunchPlan.Link(kind).Label;
 
         internal void PresentCounts(ClientReading qq, ClientReading weChat, ClientReading weCom)
         {
@@ -400,17 +398,17 @@ namespace WechatDuokai.App
             }
         }
 
-        private async Task StartOrRestoreAsync(AppKind kind)
+        private async Task<bool> StartOrRestoreAsync(AppKind kind, bool quiet = false)
         {
-            if (_busy || _loadingTargetCount) return;
+            if (_busy || _loadingTargetCount) return false;
             CommitTargetCount();
             var application = ClientFor(kind);
-            if (application == null || !application.IsAvailable)
+            if (!quiet && (application == null || !application.IsAvailable))
             {
                 SetBusy(true);
                 try { await LocateClientsAsync(); }
                 finally { SetBusy(false); }
-                if (_lifetimeToken.IsCancellationRequested) return;
+                if (_lifetimeToken.IsCancellationRequested) return false;
                 application = ClientFor(kind);
             }
 
@@ -418,10 +416,10 @@ namespace WechatDuokai.App
             {
                 var name = DisplayName(kind);
                 SetStatus("未找到" + name + "，可点击应用旁的 … 手动选择。", "WarningBrush");
-                ThemedDialogService.Show(this, "未找到客户端",
+                if (!quiet) ThemedDialogService.Show(this, "未找到客户端",
                     "没有找到通过腾讯签名验证的官方客户端。\r\n\r\n" +
                     "请先安装官方版本，或点击应用旁的 … 选择程序文件。");
-                return;
+                return false;
             }
 
             _pendingExits.Remove(kind);
@@ -431,34 +429,39 @@ namespace WechatDuokai.App
             try
             {
                 var target = _targetCount;
-                var result = await Task.Run(() => _instanceManager.EnsureTargetCountAsync(
+                var operation = Task.Run(() => _instanceManager.EnsureTargetCountAsync(
                     application, target, message => Dispatcher.Invoke(() => SetStatus(message, "InfoBrush")),
                     _lifetimeToken), _lifetimeToken);
-                if (_lifetimeToken.IsCancellationRequested) return;
+                _clientOperation = operation;
+                var result = await operation;
+                if (_lifetimeToken.IsCancellationRequested) return false;
                 var added = result.AfterCount - result.BeforeCount;
                 var summary = result.Success && added > 0
                     ? application.DisplayName + (result.BeforeCount > 0 ? "已补开 " : "已启动 ") + added + " 个窗口"
                     : result.Message;
                 SetStatus(summary, result.Success ? "SuccessBrush" : "WarningBrush");
-                if (!result.Success)
+                if (!result.Success && !quiet)
                     ThemedDialogService.Show(this, "补开结果", result.Message);
+                return result.Success;
             }
             catch (OperationCanceledException) when (_lifetimeToken.IsCancellationRequested)
             {
+                return false;
             }
             catch (Exception ex)
             {
-                if (_lifetimeToken.IsCancellationRequested) return;
+                if (_lifetimeToken.IsCancellationRequested) return false;
                 SetStatus("启动未完成：" + ex.Message, "DangerBrush");
-                ThemedDialogService.Show(this, "启动提示",
+                if (!quiet) ThemedDialogService.Show(this, "启动提示",
                     ex.Message, true);
+                return false;
             }
             finally
             {
                 if (!_lifetimeToken.IsCancellationRequested)
                 {
                     SetBusy(false);
-                    await RefreshClientStatusAsync();
+                    if (!quiet) await RefreshClientStatusAsync();
                 }
             }
         }
@@ -499,10 +502,12 @@ namespace WechatDuokai.App
                 _activeKind = kind;
                 _operation = "退出中…";
                 RefreshActions();
-                var result = await _instanceManager.ExitAllInstancesAsync(
+                var operation = _instanceManager.ExitAllInstancesAsync(
                     application,
                     message => Dispatcher.Invoke(() => SetStatus(message, "InfoBrush")),
                     _lifetimeToken);
+                _clientOperation = operation;
+                var result = await operation;
                 _lifetimeToken.ThrowIfCancellationRequested();
                 SetStatus(result.Message, result.Success ? "SuccessBrush" : "WarningBrush");
                 if (!result.Success) TrackExit(application);
@@ -549,6 +554,8 @@ namespace WechatDuokai.App
                                         _availableUpdate != null && _availableUpdate.CanInstallUpdate;
             SettingsReleaseButton.IsEnabled = !busy;
             ThemeButton.IsEnabled = !busy;
+            if (!busy && _requests.Count != 0 && !_draining)
+                Dispatcher.BeginInvoke(new Action(DrainRequests));
         }
 
         private bool TrySaveSetting(Action save, CheckBox toggle = null)
@@ -630,6 +637,7 @@ namespace WechatDuokai.App
                 AutoDownloadUpdatesCheckBox.IsChecked = settings.AutoDownload;
                 RunAtStartupCheckBox.IsChecked = settings.RunAtStartup && string.IsNullOrWhiteSpace(StartupSynchronizationWarning);
                 StartMinimizedCheckBox.IsChecked = settings.StartMinimized;
+                ReadLaunchSettings(settings);
                 RefreshUpdateScheduleText();
             }
             else
@@ -864,7 +872,7 @@ namespace WechatDuokai.App
             SetSettingsSection(SettingsSection.Themes);
         }
 
-        internal enum SettingsSection { General, Themes, About }
+        internal enum SettingsSection { General, Themes, About, Launch }
 
         internal void SetSettingsSection(bool showAbout)
         {
@@ -879,10 +887,15 @@ namespace WechatDuokai.App
             GeneralSettingsPanel.Visibility = section == SettingsSection.General ? Visibility.Visible : Visibility.Collapsed;
             ThemeSettingsPanel.Visibility = showThemes ? Visibility.Visible : Visibility.Collapsed;
             AboutSettingsPanel.Visibility = showAbout ? Visibility.Visible : Visibility.Collapsed;
-            GeneralSettingsTabButton.Tag = !showAbout && !showThemes ? "Selected" : null;
+            var launch = section == SettingsSection.Launch;
+            LaunchSettingsPanel.Visibility = launch ? Visibility.Visible : Visibility.Collapsed;
+            LaunchSettingsTabButton.Tag = launch ? "Selected" : null;
+            if (launch) ApplySettingsAvailability();
+            GeneralSettingsTabButton.Tag = section == SettingsSection.General ? "Selected" : null;
             ThemeSettingsTabButton.Tag = showThemes ? "Selected" : null;
             AboutSettingsTabButton.Tag = showAbout ? "Selected" : null;
-            InterfaceMotion.Reveal(showAbout ? AboutSettingsPanel : showThemes ? ThemeSettingsPanel : GeneralSettingsPanel);
+            InterfaceMotion.Reveal(launch ? LaunchSettingsPanel : showAbout ? AboutSettingsPanel :
+                showThemes ? ThemeSettingsPanel : GeneralSettingsPanel);
             UpdatePageNavigation();
 
             if (_showingSettings)
@@ -946,6 +959,7 @@ namespace WechatDuokai.App
             AutoUpdateCheckBox.IsEnabled = RunAtStartupCheckBox.IsEnabled = canChange;
             AutoDownloadUpdatesCheckBox.IsEnabled = canChange && !_preparingUpdate;
             StartMinimizedCheckBox.IsEnabled = canChange && RunAtStartupCheckBox.IsChecked == true;
+            ApplyLaunchAvailability(canChange);
         }
 
         private void OpenDataDirectoryButton_Click(object sender, RoutedEventArgs e)

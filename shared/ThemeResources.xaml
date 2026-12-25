@@ -544,6 +544,7 @@
     </Style>
 
     <Style x:Key="SwitchStyle" TargetType="CheckBox">
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="34" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource ControlFocus}" />
@@ -551,7 +552,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <Grid Background="Transparent">
-                        <TextBlock Text="{TemplateBinding Content}" FontSize="13" VerticalAlignment="Center" />
+                        <TextBlock Text="{TemplateBinding Content}" FontSize="{TemplateBinding FontSize}"
+                                       FontWeight="{TemplateBinding FontWeight}" VerticalAlignment="Center" />
                         <Border x:Name="Track" Width="36" Height="20" CornerRadius="10" HorizontalAlignment="Right"
                                 Background="{DynamicResource TextTertiaryBrush}">
                             <Ellipse x:Name="Thumb" Width="14" Height="14" Margin="3" HorizontalAlignment="Left" Fill="#F8FDFF" />

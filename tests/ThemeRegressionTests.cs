@@ -197,7 +197,7 @@ namespace WechatDuokai.Tests
                         foreach (var size in new[] { new Size(901, 513), new Size(1280, 720), new Size(1920, 1080), new Size(3440, 1392) })
                         {
                             window.Width = size.Width; window.Height = size.Height;
-                            foreach (var section in new[] { -1, 0, 1, 2 })
+                            foreach (var section in new[] { -1, 0, 1, 2, 3 })
                             {
                                 window.SetSettingsViewVisible(section >= 0);
                                 if (section >= 0) window.SetSettingsSection((MainWindow.SettingsSection)section);

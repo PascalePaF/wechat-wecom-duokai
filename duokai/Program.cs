@@ -17,7 +17,8 @@ namespace WechatDuokai.App
         [STAThread]
         private static int Main(string[] args)
         {
-            try { RecoverUpdate(AppDomain.CurrentDomain.BaseDirectory); }
+            bool recovered;
+            try { recovered = RecoverUpdate(AppDomain.CurrentDomain.BaseDirectory); }
             catch (Exception ex)
             {
                 var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -32,14 +33,14 @@ namespace WechatDuokai.App
                     portable ? "恢复失败，请重新解压绿色版并保留 data 文件夹。" : "恢复失败，请重新运行安装包。", true);
                 return 1;
             }
-            return RunApplication(args);
+            return RunApplication(args, recovered);
         }
 
         internal static bool RecoverUpdate(string folder) => PayloadJournal.Recover(folder);
 
         // The CLR must not bind the Core assembly until the payload has been checked.
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private static int RunApplication(string[] args)
+        private static int RunApplication(string[] args, bool recovered)
         {
             var autoStartLaunch = HasArgument(args, WindowsStartupIntegration.AutoStartArgument);
             WindowsShellIntegration.TrySetCurrentProcessAppUserModelId(ProductIdentity.MainAppUserModelId);
@@ -52,7 +53,10 @@ namespace WechatDuokai.App
                 {
                     if (!autoStartLaunch)
                     {
-                        activation.Set();
+                        var command = LaunchPlan.ExplicitClient(args);
+                        if (command == null || !AssistantIntegration.Signal(
+                            LaunchSignals.Name(typeof(Program).Assembly.Location, command.Value)))
+                            activation.Set();
                     }
                     return 0;
                 }
@@ -104,6 +108,10 @@ namespace WechatDuokai.App
                 if (deferredStartup) mainWindow.DeferStartupSync();
                 if (startupResult != null && (!startupResult.Succeeded || startupResult.Conflict))
                     mainWindow.StartupSynchronizationWarning = startupResult.Message;
+                mainWindow.ConfigureStartup(args, () => new AssistantTray(mainWindow), recovered);
+                application.SessionEnding += (_, _) => mainWindow.AllowShutdown();
+                using var signals = new LaunchSignals(application.Dispatcher, typeof(Program).Assembly.Location,
+                    mainWindow.RequestFill, mainWindow.RequestExit);
                 if (autoStartLaunch && UserPreferences.LoadRunAtWindowsStartup() &&
                     UserPreferences.LoadStartMinimizedOnAutoStart())
                 {
@@ -170,6 +178,7 @@ namespace WechatDuokai.App
 
         internal static void Restore(Window window)
         {
+            if (window is MainWindow assistant) { assistant.RestoreAssistant(); return; }
             if (window == null || !window.IsLoaded) return;
             if (window.WindowState == WindowState.Minimized)
                 window.WindowState = WindowState.Normal;
