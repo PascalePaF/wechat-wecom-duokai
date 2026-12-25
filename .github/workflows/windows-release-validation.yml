@@ -99,7 +99,10 @@ jobs:
             $folder = New-Item -ItemType Directory -Path (Join-Path $env:PUBLIC $name)
             Copy-Item -Path '.\tests\bin\Release\net48\*.exe', '.\tests\bin\Release\net48\*.dll', '.\tests\bin\Release\net48\*.config' -Destination $folder.FullName
             $credential = [pscredential]::new("$env:COMPUTERNAME\$name", $password)
-            $test = Start-Process -FilePath (Join-Path $folder.FullName 'WechatDuokai.Tests.exe') -ArgumentList '--test-standard-account' -WorkingDirectory $folder.FullName -Credential $credential -LoadUserProfile -WindowStyle Hidden -PassThru -Wait
+            $out = Join-Path $env:RUNNER_TEMP 'account-out.txt'
+            $err = Join-Path $env:RUNNER_TEMP 'account-error.txt'
+            $test = Start-Process -FilePath (Join-Path $folder.FullName 'WechatDuokai.Tests.exe') -ArgumentList '--test-standard-account' -WorkingDirectory $folder.FullName -Credential $credential -LoadUserProfile -WindowStyle Hidden -PassThru -Wait -RedirectStandardOutput $out -RedirectStandardError $err
+            Get-Content -LiteralPath $out, $err
             if ($test.ExitCode -ne 0) { throw "Standard account lifecycle exited with $($test.ExitCode)" }
             Write-Host 'PASS: New standard user installed, upgraded and removed app files, shortcuts and registration.'
           } finally {

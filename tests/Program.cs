@@ -43,19 +43,40 @@ namespace WechatDuokai.Tests
             if (args.Length == 1 && args[0] == "--idle") { Thread.Sleep(30000); return 0; }
             if (args.Length == 1 && args[0] == "--test-standard-account")
             {
-                var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
-                var principal = new System.Security.Principal.WindowsPrincipal(identity);
-                if (!Environment.UserName.StartsWith("WcTest_", StringComparison.Ordinal) ||
-                    principal.IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator))
-                    throw new InvalidOperationException("A disposable non-administrator test account is required.");
-                TestInstall();
-                TestUpgrade();
-                Assert(InstallerEngine.IsRegisteredCopy(InstallerEngine.DefaultInstallDirectory), "Missing user registration.");
-                CleanupTestInstall();
-                Assert(!InstallerEngine.IsRegisteredCopy(InstallerEngine.DefaultInstallDirectory) &&
-                    !File.Exists(Path.Combine(InstallerEngine.StartMenuDirectory, "微窗助手.lnk")) &&
-                    !File.Exists(Path.Combine(InstallerEngine.StartMenuDirectory, "完全卸载.lnk")), "User integration remains.");
-                return 0;
+                try
+                {
+                    using (var identity = System.Security.Principal.WindowsIdentity.GetCurrent())
+                    {
+                        var principal = new System.Security.Principal.WindowsPrincipal(identity);
+                        if (!Environment.UserName.StartsWith("WcTest_", StringComparison.Ordinal) ||
+                            principal.IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator))
+                            throw new InvalidOperationException("A disposable non-administrator test account is required.");
+                    }
+                    var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData,
+                        Environment.SpecialFolderOption.Create);
+                    if (string.IsNullOrWhiteSpace(local) || !local.Contains(Environment.UserName))
+                        throw new InvalidOperationException("The test profile was not loaded.");
+                    // Secondary logon can inherit the host runner's private TEMP directory.
+                    var temp = Directory.CreateDirectory(Path.Combine(local, "Temp")).FullName;
+                    if (!Path.GetTempPath().StartsWith(local, StringComparison.OrdinalIgnoreCase))
+                        Console.WriteLine("Secondary logon inherited a different temp directory.");
+                    Environment.SetEnvironmentVariable("TEMP", temp);
+                    Environment.SetEnvironmentVariable("TMP", temp);
+                    Console.WriteLine("Standard user profile ready. Installing.");
+                    TestInstall();
+                    TestUpgrade();
+                    Assert(InstallerEngine.IsRegisteredCopy(InstallerEngine.DefaultInstallDirectory), "Missing user registration.");
+                    CleanupTestInstall();
+                    Assert(!InstallerEngine.IsRegisteredCopy(InstallerEngine.DefaultInstallDirectory) &&
+                        !File.Exists(Path.Combine(InstallerEngine.StartMenuDirectory, "微窗助手.lnk")) &&
+                        !File.Exists(Path.Combine(InstallerEngine.StartMenuDirectory, "完全卸载.lnk")), "User integration remains.");
+                    return 0;
+                }
+                catch (Exception error)
+                {
+                    Console.Error.WriteLine(error);
+                    return 1;
+                }
             }
             if (args.Length == 1 && args[0] == "--test-install") return TestInstall();
             if (args.Length == 1 && args[0] == "--test-upgrade") return TestUpgrade();
