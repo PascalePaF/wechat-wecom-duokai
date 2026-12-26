@@ -103,7 +103,9 @@ namespace WechatDuokai.Tests
                 Run("All themes fit ready-to-install actions and manual completion at minimum size", ThemeRegressionTests.ReadyToInstallLayouts);
                 Run("Shared dialogs and pickers use the active theme", TestSharedDialogTheme);
                 Run("Dark theme uses a restrained palette and theme-aware icon surfaces", TestDarkThemeComfortPalette);
-                Run("Halloween preferences and installer theme arguments survive a round trip", ThemeRegressionTests.SharedThemeRoundTrip);
+                Run("Classic and seasonal preferences round-trip across the app and both helpers", ThemeRegressionTests.SharedThemeRoundTrip);
+                Run("Three theme families retain independent system, light and dark modes", ThemeRegressionTests.FamilyModes);
+                Run("Christmas day and night retain contrast and survive installer handoff", ThemeRegressionTests.ChristmasPalette);
                 Run("Halloween day palette remains readable and toggles within the seasonal pair", ThemeRegressionTests.HalloweenDayPalette);
                 Run("Seasonal artwork, native window icons and classic resources switch together", ThemeRegressionTests.SeasonalArtworkRoundTrip);
                 Run("Seasonal layouts keep decoration passive and button labels inside controls", ThemeRegressionTests.SeasonalLayoutMatrix);
@@ -937,7 +939,8 @@ namespace WechatDuokai.Tests
                        window.FindName("CheckUpdateButton") != null &&
                        window.FindName("UpdateNowButton") != null &&
                        window.FindName("UpdateProgressBar") != null &&
-                       window.FindName("FollowSystemSwitch") != null &&
+                       window.FindName("SystemModeRadio") != null &&
+                       window.FindName("ChristmasThemeRadio") != null &&
                        window.FindName("LightThemeRadio") != null &&
                        window.FindName("DarkThemeRadio") != null &&
                         window.FindName("DiagnosticsButton") != null &&
@@ -1400,7 +1403,7 @@ namespace WechatDuokai.Tests
         {
             foreach (var anchor in new[] { typeof(MainWindow), typeof(InstallWindow), LoadCleanupWindowType() })
             {
-                foreach (var theme in new[] { "Light", "Dark", "Halloween", "HalloweenLight" })
+                foreach (var theme in new[] { "Light", "Dark", "Halloween", "HalloweenLight", "ChristmasLight", "Christmas" })
                 {
                     BootstrapWpf(anchor, theme);
                     Assert(Application.Current.FindResource(typeof(ToolTip)) is Style &&

@@ -88,10 +88,10 @@ namespace WechatDuokai.Presentation
             glyphText.SetResourceReference(TextBlock.ForegroundProperty,
                 warning ? "ExitHoverBrush" : "StatusAccentBrush");
             glyph.Child = glyphText;
-            if (!warning && ThemeManager.IsHalloween)
+            if (!warning && ThemeManager.IsSeasonal)
             {
                 var seasonalGlyph = new Image { Width = 24, Height = 24, IsHitTestVisible = false };
-                seasonalGlyph.SetResourceReference(Image.SourceProperty, "SeasonalGhostImage");
+                seasonalGlyph.SetResourceReference(Image.SourceProperty, "SeasonalDialogImage");
                 glyph.Child = seasonalGlyph;
             }
             headerGrid.Children.Add(glyph);
@@ -153,7 +153,7 @@ namespace WechatDuokai.Presentation
             footer.Child = buttons;
             Grid.SetRow(footer, 2);
             root.Children.Add(footer);
-            var scene = new HalloweenScene { Scene = HalloweenSceneKind.Dialog };
+            var scene = new SeasonalScene { Scene = SeasonalSceneKind.Dialog };
             Grid.SetRowSpan(scene, 3); Panel.SetZIndex(scene, 20); root.Children.Add(scene);
             Content = root;
         }
@@ -397,7 +397,7 @@ namespace WechatDuokai.Presentation
             footer.Child = footerGrid;
             Grid.SetRow(footer, 3);
             root.Children.Add(footer);
-            var scene = new HalloweenScene { Scene = HalloweenSceneKind.Picker };
+            var scene = new SeasonalScene { Scene = SeasonalSceneKind.Picker };
             Grid.SetRowSpan(scene, 4); Panel.SetZIndex(scene, 20); root.Children.Add(scene);
             Content = root;
 

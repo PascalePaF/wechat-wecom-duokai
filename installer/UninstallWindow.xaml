@@ -15,7 +15,7 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="70" />
         </Grid.RowDefinitions>
-        <theme:HalloweenScene x:Name="HolidayScene" Scene="Installer" Grid.RowSpan="3" Panel.ZIndex="20" />
+        <theme:SeasonalScene x:Name="HolidayScene" Scene="Installer" Grid.RowSpan="3" Panel.ZIndex="20" />
 
         <Border Padding="26,12">
             <Grid>

@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$Version = '1.4.0',
+    [string]$Version = '1.5.0',
     [string]$MSBuildPath
 )
 
@@ -259,8 +259,8 @@ $manifest = @(
     'ShellIdentity=Explicit WPF window icon plus matching process/shortcut AppUserModelID and Explorer icon-cache notification',
     'Framework=.NET Framework 4.8',
     'Platform=Windows 10/11 x64',
-    'UI=Unified classic light/dark and complete Halloween day/night artwork across WPF windows, dialogs and pickers; split list with state-aware actions, switchable footer totals and Windows animation preference; proportional three-client layout from a work-area-aware minimum through maximized; no outer scrollbars',
-    'SeasonalPresentation=Embedded vector logo, in-memory active-window icon, moon/bats/webs/ghosts, gradient cards and candy traces; passive decoration with no animation timers or remote assets; classic shell icons remain stable',
+    'UI=Default, Halloween and Christmas themes with independent system, day and night selection across WPF windows, dialogs and pickers; split list with state-aware actions, switchable footer totals and Windows animation preference; proportional three-client layout from a work-area-aware minimum through maximized; no outer scrollbars',
+    'SeasonalPresentation=Embedded vector logo, in-memory active-window icon, moon, bats, snow village, spruce, gifts, gradient cards and ribbon accents; passive decoration with no animation timers or remote assets; classic shell icons remain stable',
     'LaunchPolicy=Explicit confirmation after install; updater restart skips auto-fill',
     'Tray=Opt-in close and minimize to tray; window polling paused while hidden',
     'AutoFill=Opt-in once at startup for selected clients; dedicated shortcuts target one client only',

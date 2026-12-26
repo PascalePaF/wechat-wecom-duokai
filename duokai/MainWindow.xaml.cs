@@ -162,15 +162,12 @@ namespace WechatDuokai.App
             {
                 if (_settingsUnavailable || (_showingSettings && GeneralSettingsPanel.Visibility == Visibility.Visible))
                     SynchronizeSettingsControls();
-                if (ThemeManager.RefreshSystemTheme())
-                {
-                    UpdateThemeButton();
-                    WindowChromeHelper.Apply(this);
-                }
+                RefreshWindowsAppearance();
             };
             Closing += OnWindowClosing;
             Closed += (sender, args) =>
             {
+                Microsoft.Win32.SystemEvents.UserPreferenceChanged -= WindowsPreferenceChanged;
                 _exiting = true;
                 RemoveTray();
                 _statusTimer.Stop();
@@ -184,6 +181,19 @@ namespace WechatDuokai.App
         private void Window_SourceInitialized(object sender, EventArgs e)
         {
             WindowChromeHelper.FitToScreen(this, true);
+            WindowChromeHelper.Apply(this);
+            Microsoft.Win32.SystemEvents.UserPreferenceChanged += WindowsPreferenceChanged;
+        }
+
+        private void WindowsPreferenceChanged(object sender, Microsoft.Win32.UserPreferenceChangedEventArgs e)
+        {
+            if (!Dispatcher.HasShutdownStarted) Dispatcher.BeginInvoke(new Action(RefreshWindowsAppearance));
+        }
+
+        private void RefreshWindowsAppearance()
+        {
+            if (_lifetimeToken.IsCancellationRequested || !ThemeManager.RefreshSystemTheme()) return;
+            UpdateThemeButton();
             WindowChromeHelper.Apply(this);
         }
 
@@ -544,11 +554,7 @@ namespace WechatDuokai.App
             DiagnosticsButton.IsEnabled = !busy;
             OpenDataDirectoryButton.IsEnabled = !busy;
             ApplySettingsAvailability();
-            FollowSystemSwitch.IsEnabled = !busy;
-            LightThemeRadio.IsEnabled = !busy;
-            DarkThemeRadio.IsEnabled = !busy;
-            HalloweenThemeRadio.IsEnabled = !busy;
-            HalloweenLightThemeRadio.IsEnabled = !busy;
+            ThemeSettingsPanel.IsEnabled = !busy;
             CheckUpdateButton.IsEnabled = !busy && !_checkingUpdates && !_preparingUpdate;
             UpdateNowButton.IsEnabled = !busy && !_checkingUpdates && !_installingUpdate && !_preparingUpdate &&
                                         _availableUpdate != null && _availableUpdate.CanInstallUpdate;
@@ -590,8 +596,8 @@ namespace WechatDuokai.App
         {
             ThemeGlyph.Text = ThemeManager.IsDark ? "\uE708" : "\uE706";
             ThemeArrow.Text = IsThemePageOpen ? "\uE70E" : "\uE70D";
-            ThemeGlyph.Visibility = ThemeManager.IsHalloween ? Visibility.Collapsed : Visibility.Visible;
-            ThemeLabel.Text = ThemeManager.IsHalloween ? ThemeManager.DisplayName : "主题";
+            ThemeGlyph.Visibility = ThemeManager.IsSeasonal ? Visibility.Collapsed : Visibility.Visible;
+            ThemeLabel.Text = ThemeManager.IsSeasonal ? ThemeManager.DisplayName : "主题";
             var action = IsThemePageOpen ? "关闭主题页面，回到主界面" : "打开主题页面";
             ThemeButton.ToolTip = action;
             AutomationProperties.SetName(ThemeButton, action);
@@ -658,36 +664,23 @@ namespace WechatDuokai.App
         {
             var wasInitializing = _initializingSettings;
             _initializingSettings = true;
-            FollowSystemSwitch.IsChecked = ThemeManager.Preference == AppThemePreference.System;
-            LightThemeRadio.IsChecked = ThemeManager.Preference == AppThemePreference.Light;
-            DarkThemeRadio.IsChecked = ThemeManager.Preference == AppThemePreference.Dark;
-            HalloweenThemeRadio.IsChecked = ThemeManager.Preference == AppThemePreference.Halloween;
-            HalloweenLightThemeRadio.IsChecked = ThemeManager.Preference == AppThemePreference.HalloweenLight;
+            SystemModeRadio.IsChecked = ThemeManager.Tone == ThemeTone.System;
+            LightThemeRadio.IsChecked = ThemeManager.Tone == ThemeTone.Light;
+            DarkThemeRadio.IsChecked = ThemeManager.Tone == ThemeTone.Dark;
+            DefaultThemeRadio.IsChecked = ThemeManager.Family == ThemeFamily.Default;
+            HalloweenThemeRadio.IsChecked = ThemeManager.Family == ThemeFamily.Halloween;
+            ChristmasThemeRadio.IsChecked = ThemeManager.Family == ThemeFamily.Christmas;
             _initializingSettings = wasInitializing;
-        }
-
-        private void FollowSystem_Changed(object sender, RoutedEventArgs e)
-        {
-            if (_initializingSettings) return;
-            ApplyThemePreference(FollowSystemSwitch.IsChecked == true ? AppThemePreference.System :
-                ThemeManager.IsDark ? AppThemePreference.Dark : AppThemePreference.Light);
         }
 
         private void ThemePreference_Checked(object sender, RoutedEventArgs e)
         {
-            if (_initializingSettings || !(sender is RadioButton radio) || radio.IsChecked != true)
-            {
-                return;
-            }
-
-            AppThemePreference preference;
-            if (!Enum.TryParse(Convert.ToString(radio.Tag), true, out preference) ||
-                !Enum.IsDefined(typeof(AppThemePreference), preference))
-            {
-                return;
-            }
-
-            ApplyThemePreference(preference);
+            if (_initializingSettings || !(sender is RadioButton radio) || radio.IsChecked != true) return;
+            var key = radio.Tag as string;
+            if (radio.GroupName == "ThemeFamily" && Enum.TryParse(key, out ThemeFamily family))
+                ApplyThemePreference(ThemeManager.Combine(family, ThemeManager.Tone));
+            else if (radio.GroupName == "ThemeTone" && Enum.TryParse(key, out ThemeTone tone))
+                ApplyThemePreference(ThemeManager.Combine(ThemeManager.Family, tone));
         }
 
         private void ApplyThemePreference(AppThemePreference preference)
@@ -696,8 +689,8 @@ namespace WechatDuokai.App
             SynchronizeThemePreferenceControls();
             UpdateThemeButton();
             WindowChromeHelper.Apply(this);
-            SetStatus(!saved ? "主题已应用，保存失败" : preference == AppThemePreference.System
-                ? "主题已设为跟随 Windows 系统"
+            SetStatus(!saved ? "主题已应用，保存失败" : ThemeManager.Tone == ThemeTone.System
+                ? ThemeManager.DisplayName + " · 跟随系统明暗"
                 : "主题设置已保存", saved ? "SuccessBrush" : "WarningBrush");
         }
 

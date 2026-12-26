@@ -22,7 +22,7 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="68" />
         </Grid.RowDefinitions>
-        <theme:HalloweenScene x:Name="HolidayScene" Scene="Main" Grid.RowSpan="3" Panel.ZIndex="20" />
+        <theme:SeasonalScene x:Name="HolidayScene" Scene="Main" Grid.RowSpan="3" Panel.ZIndex="20" />
 
         <Grid Margin="26,0">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -34,8 +34,8 @@
             <Button x:Name="ThemeButton" HorizontalAlignment="Right" Style="{StaticResource SecondaryButtonStyle}"
                     AutomationProperties.Name="打开主题页面" Click="ThemeButton_Click" Padding="13,0" Height="36">
                 <StackPanel Orientation="Horizontal">
-                    <Image Width="18" Height="18" Margin="0,0,7,0" Source="{StaticResource HalloweenPumpkinImage}"
-                           Visibility="{DynamicResource HalloweenDecorationVisibility}" />
+                    <Image Width="18" Height="18" Margin="0,0,7,0" Source="{DynamicResource SeasonalHeaderImage}"
+                           Visibility="{DynamicResource SeasonalDecorationVisibility}" />
                     <TextBlock x:Name="ThemeGlyph" FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" />
                     <TextBlock x:Name="ThemeLabel" Text="主题" FontSize="13" />
                     <TextBlock x:Name="ThemeArrow" FontFamily="Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Margin="9,0,0,0" />
@@ -148,11 +148,13 @@
                     <Grid>
                         <Grid HorizontalAlignment="Right" VerticalAlignment="Top" Width="115" Height="99"
                               Clip="M0,0 L99,0 Q114,0 114,15 L114,99 0,99 Z" IsHitTestVisible="False">
-                            <Image Source="{DynamicResource ProductLogoImage}" Width="168" Height="168" Opacity="0.1"
+                            <Image Source="{DynamicResource ProductLogoImage}" Visibility="{DynamicResource BrandWatermarkVisibility}" Width="168" Height="168" Opacity="0.1"
                                    Margin="29,-91,-82,-8" RenderOptions.BitmapScalingMode="HighQuality">
                                 <Image.RenderTransform><RotateTransform Angle="-19" CenterX="84" CenterY="84" /></Image.RenderTransform>
                             </Image>
                         </Grid>
+                            <Image x:Name="WinterGiftsImage" Source="{DynamicResource WinterGifts}" Visibility="{DynamicResource ChristmasVisibility}"
+                               IsHitTestVisible="False" VerticalAlignment="Bottom" Height="40" Margin="6,0,6,4" Stretch="Uniform" />
                         <Grid x:Name="CountLayout" Margin="19,0" VerticalAlignment="Center">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" /><RowDefinition Height="31" />
@@ -362,45 +364,67 @@
                     </Grid>
 
                     <Grid x:Name="ThemeSettingsPanel" Grid.Row="1" Visibility="Collapsed">
-                        <Grid.RowDefinitions><RowDefinition Height="59" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <Grid.RowDefinitions><RowDefinition Height="65" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                         <TextBlock Text="界面主题" Style="{StaticResource SectionTitleStyle}" VerticalAlignment="Center" />
-                        <CheckBox x:Name="FollowSystemSwitch" Content="跟随 Windows" Style="{StaticResource SwitchStyle}"
-                                  Width="151" HorizontalAlignment="Right" Checked="FollowSystem_Changed" Unchecked="FollowSystem_Changed" />
-                        <UniformGrid Grid.Row="1" Rows="1" Columns="4" Margin="0,0,0,6">
-                            <RadioButton x:Name="LightThemeRadio" GroupName="ThemePreference" Tag="Light"
-                                         Style="{StaticResource ThemeChoiceCardStyle}" Margin="6,0"
-                                         Checked="ThemePreference_Checked" AutomationProperties.Name="日间主题">
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Center" Padding="3" CornerRadius="11"
+                                Background="{DynamicResource RaisedCardBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1">
+                            <StackPanel Orientation="Horizontal" AutomationProperties.Name="明暗模式">
+                                <RadioButton x:Name="SystemModeRadio" GroupName="ThemeTone" Tag="System"
+                                             AutomationProperties.Name="跟随系统" Style="{StaticResource ToneChoiceStyle}"
+                                             ToolTip="跟随 Windows 应用明暗设置" Checked="ThemePreference_Checked">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Text="跟随系统" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="LightThemeRadio" GroupName="ThemeTone" Tag="Light"
+                                             AutomationProperties.Name="日间" Style="{StaticResource ToneChoiceStyle}"
+                                             ToolTip="固定为日间模式" Checked="ThemePreference_Checked">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Text="&#xE706;" FontFamily="Segoe MDL2 Assets" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Text="日间" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="DarkThemeRadio" GroupName="ThemeTone" Tag="Dark"
+                                             AutomationProperties.Name="夜间" Style="{StaticResource ToneChoiceStyle}"
+                                             ToolTip="固定为夜间模式" Checked="ThemePreference_Checked">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Text="&#xE708;" FontFamily="Segoe MDL2 Assets" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Text="夜间" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </StackPanel>
+                        </Border>
+                        <UniformGrid Grid.Row="1" Rows="1" Columns="3" Margin="-4,0,-4,3" x:Name="ThemeCards">
+                            <RadioButton x:Name="DefaultThemeRadio" GroupName="ThemeFamily" Tag="Default" Margin="7,0"
+                                         Style="{StaticResource ThemeChoiceCardStyle}" Checked="ThemePreference_Checked"
+                                         AutomationProperties.Name="默认主题">
                                 <Grid>
                                     <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="36" /></Grid.RowDefinitions>
-                                    <Image Source="{DynamicResource ThemePreviewLight}" Margin="0,1" MaxHeight="126" Stretch="Uniform" />
-                                    <TextBlock Grid.Row="1" Text="日间" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="Medium" />
+                                    <Image x:Name="DefaultPreview" Source="{DynamicResource DefaultPreviewImage}"
+                                           Stretch="Uniform" Margin="0,0,0,3" MaxHeight="160" />
+                                    <TextBlock Grid.Row="1" Text="默认" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" />
                                 </Grid>
                             </RadioButton>
-                            <RadioButton x:Name="DarkThemeRadio" GroupName="ThemePreference" Tag="Dark"
-                                         Style="{StaticResource ThemeChoiceCardStyle}" Margin="6,0"
-                                         Checked="ThemePreference_Checked" AutomationProperties.Name="夜间主题">
+                            <RadioButton x:Name="HalloweenThemeRadio" GroupName="ThemeFamily" Tag="Halloween" Margin="7,0"
+                                         Style="{StaticResource ThemeChoiceCardStyle}" Checked="ThemePreference_Checked"
+                                         AutomationProperties.Name="万圣节主题">
                                 <Grid>
                                     <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="36" /></Grid.RowDefinitions>
-                                    <Image Source="{DynamicResource ThemePreviewDark}" Margin="0,1" MaxHeight="126" Stretch="Uniform" />
-                                    <TextBlock Grid.Row="1" Text="夜间" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="Medium" />
+                                    <Image x:Name="HalloweenPreview" Source="{DynamicResource HalloweenPreviewImage}"
+                                           Stretch="Uniform" Margin="0,0,0,3" MaxHeight="160" />
+                                    <TextBlock Grid.Row="1" Text="万圣节" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" />
                                 </Grid>
                             </RadioButton>
-                            <RadioButton x:Name="HalloweenLightThemeRadio" GroupName="ThemePreference" Tag="HalloweenLight"
-                                         Style="{StaticResource ThemeChoiceCardStyle}" Margin="6,0"
-                                         Checked="ThemePreference_Checked" AutomationProperties.Name="万圣日间主题">
+                            <RadioButton x:Name="ChristmasThemeRadio" GroupName="ThemeFamily" Tag="Christmas" Margin="7,0"
+                                         Style="{StaticResource ThemeChoiceCardStyle}" Checked="ThemePreference_Checked"
+                                         AutomationProperties.Name="圣诞节主题">
                                 <Grid>
                                     <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="36" /></Grid.RowDefinitions>
-                                    <Image Source="{DynamicResource ThemePreviewHalloweenLight}" Margin="0,1" MaxHeight="126" Stretch="Uniform" />
-                                    <TextBlock Grid.Row="1" Text="万圣日间" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="Medium" />
-                                </Grid>
-                            </RadioButton>
-                            <RadioButton x:Name="HalloweenThemeRadio" GroupName="ThemePreference" Tag="Halloween"
-                                         Style="{StaticResource ThemeChoiceCardStyle}" Margin="6,0"
-                                         Checked="ThemePreference_Checked" AutomationProperties.Name="万圣夜主题">
-                                <Grid>
-                                    <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="36" /></Grid.RowDefinitions>
-                                    <Image Source="{DynamicResource ThemePreviewHalloween}" Margin="0,1" MaxHeight="126" Stretch="Uniform" />
-                                    <TextBlock Grid.Row="1" Text="万圣夜" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="Medium" />
+                                    <Image x:Name="ChristmasPreview" Source="{DynamicResource ChristmasPreviewImage}"
+                                           Stretch="Uniform" Margin="0,0,0,3" MaxHeight="160" />
+                                    <TextBlock Grid.Row="1" Text="圣诞节" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" />
                                 </Grid>
                             </RadioButton>
                         </UniformGrid>

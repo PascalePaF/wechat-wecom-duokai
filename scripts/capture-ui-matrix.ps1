@@ -67,13 +67,16 @@ $scenarios = @(
     @{ Window='picker-folder'; Theme='Halloween'; Width=660; Height=580; File=($prefix + '-picker-folder-halloween.png') }
 )
 
-$dayScenarios = foreach ($scenario in @($scenarios | Where-Object { $_.Theme -eq 'Halloween' })) {
-    $day = $scenario.Clone()
-    $day.Theme = 'HalloweenLight'
-    $day.File = $day.File.Replace('-halloween', '-halloween-light')
-    $day
+$seasonal = foreach ($scenario in @($scenarios | Where-Object { $_.Theme -eq 'Halloween' })) {
+    foreach ($theme in 'HalloweenLight', 'Christmas', 'ChristmasLight') {
+        $sample = $scenario.Clone()
+        $sample.Theme = $theme
+        $suffix = $theme.Replace('Light', '-light').ToLowerInvariant()
+        $sample.File = $sample.File.Replace('-halloween', '-' + $suffix)
+        $sample
+    }
 }
-$scenarios += @($dayScenarios)
+$scenarios += @($seasonal)
 
 foreach ($scenario in $scenarios) {
     $target = Join-Path $output $scenario.File

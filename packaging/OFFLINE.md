@@ -18,7 +18,9 @@
 
 ## 设置和更新
 
-在右下角打开设置。常规页可以切换开机启动、检查更新和生成本地诊断。点击右上角“主题”打开或收起主题页。
+在右下角打开设置。常规页可以切换开机启动、检查更新和生成本地诊断。点击右上角的主题按钮打开或收起主题页。
+
+每种主题只有一张卡片。可以先选「默认」「万圣节」「圣诞节」，再选「跟随系统」「日间」「夜间」。两个选项互相独立。选择跟随系统后，Windows 的应用模式变化时会保留已选节日。
 数量和更新偏好保存在程序旁的 `data\settings.ini`，主题保存在 `data\theme.ini`。复制给其他人前请使用原始压缩包。
 显示“未保存”时检查目录写入权限，再点重试。手动检查更新可重新确认上次发现的版本，安装更新需要本人确认。
 
@@ -27,4 +29,4 @@
 使用“完全卸载”或包内清理器。先核对所选副本的完整路径。安装版与绿色版分别选择，包含该副本设置、日志、诊断和更新文件。
 发布包和项目源码两项会清空对应目录及子目录，源码需要额外勾选。请先移出要保留的文件。
 
-[项目主页与图文说明](https://github.com/PascalePaF/wechat-wecom-duokai/blob/v1.4.0/README.md) · [正式发布和校验文件](https://github.com/PascalePaF/wechat-wecom-duokai/releases/latest)
+[项目主页与图文说明](https://github.com/PascalePaF/wechat-wecom-duokai/blob/v1.5.0/README.md) · [正式发布和校验文件](https://github.com/PascalePaF/wechat-wecom-duokai/releases/latest)

@@ -26,9 +26,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/v1.4.0-main-dark-901x513.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/v1.4.0-main-light-901x513.png">
-    <img src="docs/assets/v1.4.0-main-light-901x513.png" width="901" alt="微窗助手 V1.4.0 主界面">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/v1.5.0-main-dark-901x513.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/v1.5.0-main-light-901x513.png">
+    <img src="docs/assets/v1.5.0-main-light-901x513.png" width="901" alt="微窗助手 V1.5.0 主界面">
   </picture>
 </p>
 
@@ -42,21 +42,21 @@
 
 ## 下载
 
-当前正式版本为 **V1.4.0**。请只从本仓库的
+当前正式版本为 **V1.5.0**。请只从本仓库的
 [GitHub Releases](https://github.com/PascalePaF/wechat-wecom-duokai/releases/latest) 下载。
 
 | 版本 | 适合谁 | 下载 |
 | --- | --- | --- |
-| 安装版（推荐） | 希望自选安装目录、创建快捷方式并使用完整卸载功能 | [下载 `wechat_duokai-setup-v1.4.0.exe`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.4.0/wechat_duokai-setup-v1.4.0.exe) |
-| 绿色免安装版 | 希望解压即用，不写入安装登记 | [下载 `wechat_duokai-portable-v1.4.0.zip`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.4.0/wechat_duokai-portable-v1.4.0.zip) |
-| 独立清理器 | 需要完整卸载，或清理本项目安装包与带标记的源码目录 | [下载 `wechat_duokai-cleanup-v1.4.0.exe`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.4.0/wechat_duokai-cleanup-v1.4.0.exe) |
+| 安装版（推荐） | 希望自选安装目录、创建快捷方式并使用完整卸载功能 | [下载 `wechat_duokai-setup-v1.5.0.exe`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.5.0/wechat_duokai-setup-v1.5.0.exe) |
+| 绿色免安装版 | 希望解压即用，不写入安装登记 | [下载 `wechat_duokai-portable-v1.5.0.zip`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.5.0/wechat_duokai-portable-v1.5.0.zip) |
+| 独立清理器 | 需要完整卸载，或清理本项目安装包与带标记的源码目录 | [下载 `wechat_duokai-cleanup-v1.5.0.exe`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.5.0/wechat_duokai-cleanup-v1.5.0.exe) |
 
 发布核验资料：
 
-- [SHA256SUMS.txt](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.4.0/SHA256SUMS.txt)：正式附件 SHA-256 清单；
-- [SPDX 2.2 SBOM](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.4.0/manifest.spdx.json)：软件物料清单；
-- [Kaspersky 扫描记录（路径已脱敏）](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.4.0/kaspersky-scan-v1.4.0.txt)：对正式发布原件的扫描记录；
-- [V1.4.0 发布说明](https://github.com/PascalePaF/wechat-wecom-duokai/releases/tag/v1.4.0)：变化、限制和全部附件。
+- [SHA256SUMS.txt](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.5.0/SHA256SUMS.txt)：正式附件 SHA-256 清单；
+- [SPDX 2.2 SBOM](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.5.0/manifest.spdx.json)：软件物料清单；
+- [Kaspersky 扫描记录（路径已脱敏）](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.5.0/kaspersky-scan-v1.5.0.txt)：对正式发布原件的扫描记录；
+- [V1.5.0 发布说明](https://github.com/PascalePaF/wechat-wecom-duokai/releases/tag/v1.5.0)：变化、限制和全部附件。
 
 > [!CAUTION]
 > 当前版本没有受公共信任的 Authenticode 代码签名，首次运行可能出现“未知发布者”、SmartScreen 或
@@ -85,7 +85,7 @@
 | 企业微信扩展模式 | 当前官方 5.0.11.6018 已实测三开，并带注册表崩溃恢复与外部冲突保护 |
 | 官方客户端校验 | 自动定位或手动选择后，核对文件名、产品信息和腾讯数字签名 |
 | 本地数据 | 设置、主题、诊断、恢复证据和更新临时文件统一位于程序目录 `data` |
-| 独立主题页 | 跟随系统及日间、夜间、万圣日间、万圣夜四张预览卡；主程序、安装器、清理器与弹窗风格一致 |
+| 独立主题页 | 默认、万圣节、圣诞节各一张卡片。三种主题都支持跟随系统、日间和夜间 |
 | 开机自动启动 | 可选登录 Windows 后启动助手并最小化，重复启动只唤回窗口 |
 | 托盘常驻 | 关闭和最小化时收起，暂停窗口轮询。右键可补开、打开设置或退出 |
 | 启动后自动补开 | 只对选中的应用执行一轮，更新完成后重新打开会跳过本轮 |
@@ -94,13 +94,28 @@
 | 确认式一键更新 | 可选发现版本后自动下载并校验；安装仍需确认，支持验证缓存复用、独立安装进程与失败回滚 |
 | 可核验发布 | 源码标签、干净 Windows CI、哈希、SPDX SBOM、UI 回归矩阵与扫描日志公开 |
 
-## V1.4.0 如何设置托盘与自动补开
+## V1.5.0 圣诞节主题
+
+点击右上角的主题按钮，或打开 **设置 → 主题**。先选一张主题卡片，再用右上方的明暗选项调整外观。再次点击窗口右上角的按钮即可回到主界面。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/v1.5.0-themes-christmas-901x513.png">
+  <img src="docs/assets/v1.5.0-themes-christmas-light-901x513.png" width="901" alt="主题页只有默认、万圣节和圣诞节三张预览卡，明暗单独控制">
+</picture>
+
+**主题和明暗会分别记住。** 选「圣诞节」和「跟随系统」，白天和夜间都能保留雪村、圣诞帽和礼物插画。选「夜间」后换到万圣节，页面会保持夜间模式。旧版的万圣日间和万圣夜也会自动对应到新选项。
+
+| 圣诞节 · 日间 | 圣诞节 · 夜间 |
+| --- | --- |
+| ![暖白与松绿的圣诞日间](docs/assets/v1.5.0-main-christmas-light-901x513.png) | ![深青与柔金的圣诞夜间](docs/assets/v1.5.0-main-christmas-901x513.png) |
+
+## 如何设置托盘与自动补开
 
 打开右下角的 **设置 → 托盘与补开**。两个开关默认关闭，可以单独启用。下图演示了选中微信和企业微信后的效果。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/v1.4.0-launch-dark-901x513.png">
-  <img src="docs/assets/v1.4.0-launch-light-901x513.png" width="901" alt="微窗助手托盘常驻、启动后自动补开与桌面快捷方式设置">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/v1.5.0-launch-dark-901x513.png">
+  <img src="docs/assets/v1.5.0-launch-light-901x513.png" width="901" alt="微窗助手托盘常驻、启动后自动补开与桌面快捷方式设置">
 </picture>
 
 **想在开机后自动补齐窗口**，以目标 3 个为例，先在主界面设置数量，在「常规」开启「开机启动」，再到「托盘与补开」开启「启动后自动补开」，勾选微信和企业微信。例如启动时已有两个微信和一个企业微信，助手会补一个微信、两个企业微信，QQ 保持原状。手动关闭后要补回时，点击主界面或托盘中的补开按钮。
@@ -109,7 +124,7 @@
 
 **想在桌面快速补开微信**，在微信一行点击「创建」。以后双击「微窗助手 · 补开微信」只处理微信，即便助手已在托盘运行也能使用。点击「移除」删除该快捷方式。移动绿色版前请先移除旧链接。若另一份助手正在运行，请先退出该副本。
 
-详见[启动行为和验证范围](docs/V1.4.0-全项目自查报告.md)。
+详见[主题、启动行为和验证范围](docs/V1.5.0-全项目自查报告.md)。
 
 在「设置 → 常规 → 本地诊断」查看设置文件的读写状态，点击“打开数据目录”查看当前副本的 `data` 文件夹。
 
@@ -118,29 +133,33 @@
 完整变化见 [CHANGELOG.md](CHANGELOG.md)。
 
 <details>
-<summary><strong>查看万圣夜、独立主题页和大尺寸适配</strong></summary>
+<summary><strong>查看节日主题、独立主题页和大尺寸适配</strong></summary>
 
-![V1.4.0 万圣日间主题](docs/assets/v1.4.0-main-halloween-light-901x513.png)
+![V1.5.0 圣诞日间安装器](docs/assets/v1.5.0-installer-christmas-light.png)
 
-![V1.4.0 万圣日间主题页](docs/assets/v1.4.0-themes-halloween-light-901x513.png)
+![V1.5.0 圣诞夜间清理器](docs/assets/v1.5.0-uninstaller-christmas.png)
 
-![V1.4.0 万圣夜主题](docs/assets/v1.4.0-main-halloween-901x513.png)
+![V1.5.0 万圣日间主题](docs/assets/v1.5.0-main-halloween-light-901x513.png)
 
-![V1.4.0 独立主题页](docs/assets/v1.4.0-themes-halloween-901x513.png)
+![V1.5.0 万圣日间主题页](docs/assets/v1.5.0-themes-halloween-light-901x513.png)
 
-![V1.4.0 夜间主题](docs/assets/v1.4.0-main-dark-901x513.png)
+![V1.5.0 万圣夜主题](docs/assets/v1.5.0-main-halloween-901x513.png)
 
-![V1.4.0 设置页](docs/assets/v1.4.0-settings-light-901x513.png)
+![V1.5.0 独立主题页](docs/assets/v1.5.0-themes-halloween-901x513.png)
 
-![V1.4.0 软件介绍页](docs/assets/v1.4.0-about-light-901x513.png)
+![V1.5.0 夜间主题](docs/assets/v1.5.0-main-dark-901x513.png)
 
-![V1.4.0 1920×1080 夜间界面](docs/assets/v1.4.0-main-dark-1920x1080.png)
+![V1.5.0 设置页](docs/assets/v1.5.0-settings-light-901x513.png)
 
-![V1.4.0 3440×1392 超宽屏界面](docs/assets/v1.4.0-main-ultrawide-light-3440x1392.png)
+![V1.5.0 软件介绍页](docs/assets/v1.5.0-about-light-901x513.png)
 
-![V1.4.0 统一主题的确认弹窗](docs/assets/v1.4.0-confirm-dark.png)
+![V1.5.0 1920×1080 夜间界面](docs/assets/v1.5.0-main-dark-1920x1080.png)
 
-![V1.4.0 统一主题的路径选择器](docs/assets/v1.4.0-picker-folder-light.png)
+![V1.5.0 3440×1392 超宽屏界面](docs/assets/v1.5.0-main-ultrawide-light-3440x1392.png)
+
+![V1.5.0 统一主题的确认弹窗](docs/assets/v1.5.0-confirm-dark.png)
+
+![V1.5.0 统一主题的路径选择器](docs/assets/v1.5.0-picker-folder-light.png)
 
 </details>
 
@@ -148,13 +167,13 @@
 
 ### 安装版
 
-1. 运行 `wechat_duokai-setup-v1.4.0.exe`；
+1. 运行 `wechat_duokai-setup-v1.5.0.exe`；
 2. 点击“选择文件夹”，选择或新建专用安装目录；
 3. 选择是否创建桌面快捷方式，然后点击“立即安装”；
 4. 如果旧版正在运行，安装器会询问是否关闭对应目录中的助手后覆盖；
 5. 安装完成后不会自行启动，只有点击“确认并启动”才会运行。
 
-![V1.4.0 安装器](docs/assets/v1.4.0-installer-light.png)
+![V1.5.0 安装器](docs/assets/v1.5.0-installer-light.png)
 
 更新中断后请先重新打开微窗助手。程序会核对文件并继续未完成的更新。如果首次安装中断或暂存文件损坏，请重新运行安装程序，选择原目录。
 
@@ -191,17 +210,14 @@
 
 右下角“设置”包含：
 
-- **主题选项卡**：跟随 Windows，以及四张外观预览卡。右上角按钮可直接打开主题页，再点一次回到主界面。
+- 在「主题」中选择主题类型和明暗模式，预览图随明暗同步更新。
 - 当前用户开机自动启动，以及自动启动时是否最小化。
 - 托盘常驻、启动后自动补开的应用和各应用桌面快捷方式。
 - 每天自动检查、发现后自动下载并校验、检查计划和手动检查；
 - **本地诊断**：查看设置文件读写状态、打开当前副本的数据目录，或生成脱敏报告。
 - 软件介绍与窗口管理说明。
 
-主题完全内置，不从网络下载素材或执行脚本，也不会在节日当天强制切换。偏好保存到
-`data\theme.ini`；如果目录不可写，只临时应用并明确提示，不会虚报保存成功。万圣夜是暗色主题，
-主程序与更新/清理器传递同一主题身份；万圣日间使用浅色标题栏，万圣夜使用暗色标题栏。
-安装器和清理器中的日夜按钮会在两种万圣节外观之间切换，原有普通日间与夜间主题也仍可随时选择。
+全部主题内置，无需下载素材。偏好仍保存在 `data\theme.ini`。目录不可写时会提示保存失败，本次选择在当前会话内生效。更新安装器与清理器可接收当前主题，其明暗按钮始终保留主题类型。
 
 所有持久运行文件都在当前安装目录或绿色版目录的 `data` 中：
 
@@ -236,17 +252,17 @@ Windows 用户的标准 `Run` 启动项。桌面补开链接由用户创建，�
 
 安全资料：
 
-- [V1.4.0 完整安全审计报告](docs/微窗助手_V1.4.0_完整安全审计报告.txt)
-- [V1.4.0 更新与安装安全验证报告](docs/V1.4.0-一键更新安全验证报告.md)
-- [V1.4.0 全项目自查报告](docs/V1.4.0-全项目自查报告.md)
-- [V1.4.0 UI 回归矩阵](docs/V1.4.0-UI回归矩阵.md)
+- [V1.5.0 完整安全审计报告](docs/微窗助手_V1.5.0_完整安全审计报告.txt)
+- [V1.5.0 更新与安装安全验证报告](docs/V1.5.0-一键更新安全验证报告.md)
+- [V1.5.0 全项目自查报告](docs/V1.5.0-全项目自查报告.md)
+- [V1.5.0 UI 回归矩阵](docs/V1.5.0-UI回归矩阵.md)
 - [源码与旧版二进制安全审计（历史）](SECURITY-AUDIT.md)
 - [旧版 EXE 硬编码路径说明](docs/旧版EXE硬编码路径说明与风险评估报告.txt)
 
 ### 在 Windows 中核对 SHA-256
 
 ```powershell
-Get-FileHash .\wechat_duokai-setup-v1.4.0.exe -Algorithm SHA256
+Get-FileHash .\wechat_duokai-setup-v1.5.0.exe -Algorithm SHA256
 ```
 
 将结果与同一 Release 中的 `SHA256SUMS.txt` 比较。文件名相同但哈希不同，不要运行。
@@ -313,7 +329,7 @@ Get-FileHash .\wechat_duokai-setup-v1.4.0.exe -Algorithm SHA256
 3. **可选清理发布包和项目源码**。这两项会删除整个目录及其子目录。只有目录标记和结构通过校验才可选，源码还需额外勾选。确认框会列出所选路径。
 4. **点击确认清理**。如果 Windows 无法安排临时清理器在重启后删除，程序会给出对应的临时目录。
 
-![V1.4.0 完整卸载器](docs/assets/v1.4.0-uninstaller-light.png)
+![V1.5.0 完整卸载器](docs/assets/v1.5.0-uninstaller-light.png)
 
 ## 兼容性与限制
 
@@ -332,10 +348,10 @@ Get-FileHash .\wechat_duokai-setup-v1.4.0.exe -Algorithm SHA256
 ```powershell
 MSBuild .\duokai.sln /restore /t:Rebuild /p:Configuration=Release
 .\tests\bin\Release\net48\WechatDuokai.Tests.exe
-PowerShell -ExecutionPolicy Bypass -File .\build-release.ps1 -Version 1.4.0
+PowerShell -ExecutionPolicy Bypass -File .\build-release.ps1 -Version 1.5.0
 ```
 
-产物位于 `artifacts\V1.4.0`。构建脚本会重新编译、执行测试、分别打包 setup/cleanup、生成绿色版、
+产物位于 `artifacts\V1.5.0`。构建脚本会重新编译、执行测试、分别打包 setup/cleanup、生成绿色版、
 发布清单、静态更新清单和 SHA-256。GitHub Actions 会在全新的 Windows Server 2022 环境重复构建，
 复核哈希并生成、验证 SPDX 2.2 SBOM。
 
@@ -345,8 +361,8 @@ PowerShell -ExecutionPolicy Bypass -File .\build-release.ps1 -Version 1.4.0
 ```text
 主界面 MainWindow
 ├─ 比例缩放画布                   901×513 基准；统一缩放并按比例填满窗口
-├─ 主界面 / 常规 / 主题 / 介绍   同窗切换；三客户端实时计数、主题预览、说明、更新与下载进度
-├─ 统一主题弹窗 / 路径选择器     安装、卸载、确认与自选官方程序共用普通及万圣节日夜主题
+├─ 主界面 / 常规 / 托盘与补开 / 主题 / 介绍   同窗切换；三客户端实时计数、主题预览、说明、更新与下载进度
+├─ 统一主题弹窗 / 路径选择器     安装、卸载、确认与自选官方程序共用默认、万圣节和圣诞节日夜外观
 ├─ ApplicationLocator             注册表、运行进程、官方常见目录与用户自选路径
 ├─ ClientExecutableValidator      文件名、产品信息和腾讯签名验证
 ├─ InstanceManager                根实例统计、增量启动和分端全部退出编排
