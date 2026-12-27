@@ -670,6 +670,7 @@ namespace WechatDuokai.App
             DefaultThemeRadio.IsChecked = ThemeManager.Family == ThemeFamily.Default;
             HalloweenThemeRadio.IsChecked = ThemeManager.Family == ThemeFamily.Halloween;
             ChristmasThemeRadio.IsChecked = ThemeManager.Family == ThemeFamily.Christmas;
+            NewYearThemeRadio.IsChecked = ThemeManager.Family == ThemeFamily.NewYear;
             _initializingSettings = wasInitializing;
         }
 

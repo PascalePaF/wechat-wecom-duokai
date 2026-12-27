@@ -153,8 +153,12 @@
                                 <Image.RenderTransform><RotateTransform Angle="-19" CenterX="84" CenterY="84" /></Image.RenderTransform>
                             </Image>
                         </Grid>
-                            <Image x:Name="WinterGiftsImage" Source="{DynamicResource WinterGifts}" Visibility="{DynamicResource ChristmasVisibility}"
-                               IsHitTestVisible="False" VerticalAlignment="Bottom" Height="40" Margin="6,0,6,4" Stretch="Uniform" />
+                        <Image x:Name="SeasonalFooter" Source="{DynamicResource CountArtwork}" Visibility="{DynamicResource CountArtworkVisibility}"
+                               IsHitTestVisible="False" VerticalAlignment="Bottom" Height="40" Margin="{DynamicResource CountArtworkMargin}"
+                                   Stretch="{DynamicResource CountArtworkStretch}" />
+                        <Image x:Name="PlumSprig" Source="{DynamicResource PlumSprigImage}" Visibility="{DynamicResource NewYearVisibility}"
+                               HorizontalAlignment="Right" VerticalAlignment="Top" Width="86" Height="46"
+                               Margin="0,3,5,0" IsHitTestVisible="False" />
                         <Grid x:Name="CountLayout" Margin="19,0" VerticalAlignment="Center">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" /><RowDefinition Height="31" />
@@ -396,7 +400,7 @@
                                 </RadioButton>
                             </StackPanel>
                         </Border>
-                        <UniformGrid Grid.Row="1" Rows="1" Columns="3" Margin="-4,0,-4,3" x:Name="ThemeCards">
+                        <UniformGrid Grid.Row="1" Rows="1" Columns="4" Margin="-4,0,-4,3" x:Name="ThemeCards">
                             <RadioButton x:Name="DefaultThemeRadio" GroupName="ThemeFamily" Tag="Default" Margin="7,0"
                                          Style="{StaticResource ThemeChoiceCardStyle}" Checked="ThemePreference_Checked"
                                          AutomationProperties.Name="默认主题">
@@ -425,6 +429,16 @@
                                     <Image x:Name="ChristmasPreview" Source="{DynamicResource ChristmasPreviewImage}"
                                            Stretch="Uniform" Margin="0,0,0,3" MaxHeight="160" />
                                     <TextBlock Grid.Row="1" Text="圣诞节" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                </Grid>
+                            </RadioButton>
+                            <RadioButton x:Name="NewYearThemeRadio" GroupName="ThemeFamily" Tag="NewYear" Margin="7,0"
+                                         Style="{StaticResource ThemeChoiceCardStyle}" Checked="ThemePreference_Checked"
+                                         AutomationProperties.Name="元旦主题">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="36" /></Grid.RowDefinitions>
+                                    <Image x:Name="NewYearPreview" Source="{DynamicResource NewYearPreviewImage}"
+                                           Stretch="Uniform" Margin="0,0,0,3" MaxHeight="160" />
+                                    <TextBlock Grid.Row="1" Text="元旦" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" />
                                 </Grid>
                             </RadioButton>
                         </UniformGrid>

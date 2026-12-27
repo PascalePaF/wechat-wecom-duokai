@@ -21,10 +21,12 @@ namespace WechatDuokai.Presentation
         Halloween,
         HalloweenLight,
         Christmas,
-        ChristmasLight
+        ChristmasLight,
+        NewYear,
+        NewYearLight
     }
 
-    internal enum ThemeFamily { Default, Halloween, Christmas }
+    internal enum ThemeFamily { Default, Halloween, Christmas, NewYear }
     internal enum ThemeTone { System, Light, Dark }
 
     // These names are also the persisted identifiers used by earlier versions.
@@ -39,7 +41,10 @@ namespace WechatDuokai.Presentation
         HalloweenSystem,
         Christmas,
         ChristmasLight,
-        ChristmasSystem
+        ChristmasSystem,
+        NewYear,
+        NewYearLight,
+        NewYearSystem
     }
 
     internal static class ThemeManager
@@ -161,48 +166,84 @@ namespace WechatDuokai.Presentation
             QqIconSurface = "#E5F1F7", Shadow = "#1C183F31"
         };
 
+        private static readonly ThemeColors NewYear = new ThemeColors
+        {
+            Window = "#21151A", WindowTop = "#331C23", Surface = "#302025",
+            SurfaceRaised = "#3B282D", SurfaceHover = "#503139",
+            Border = "#51373B", BorderStrong = "#856056",
+            Text = "#F7E8D6", TextSecondary = "#D2BEB0", TextTertiary = "#B69D93",
+            Accent = "#E6B577", AccentHover = "#F0C58F", AccentPressed = "#D8A36A", AccentText = "#391E19",
+            Green = "#B3CDAA", GreenSurface = "#30382D", Blue = "#A8C7D3", Warning = "#ECB173",
+            Danger = "#A53344", DangerHover = "#912E3D", DangerSurface = "#512B32",
+            Selection = "#54302F", WeChatIconSurface = "#29352C", WeComIconSurface = "#29303A",
+            QqIconSurface = "#2B303E", Shadow = "#750F0605"
+        };
+
+        private static readonly ThemeColors NewYearLight = new ThemeColors
+        {
+            Window = "#F9F0E4", WindowTop = "#FAEDDC", Surface = "#FFFDF8",
+            SurfaceRaised = "#FDF6EC", SurfaceHover = "#F8E9DB",
+            Border = "#EBDACA", BorderStrong = "#C5A586",
+            Text = "#3E2722", TextSecondary = "#72594D", TextTertiary = "#836955",
+            Accent = "#A02F2B", AccentHover = "#932824", AccentPressed = "#7A2421", AccentText = "#FFFAEE",
+            Green = "#336443", GreenSurface = "#E8F0E7", Blue = "#465E75", Warning = "#975719",
+            Danger = "#9D2537", DangerHover = "#852337", DangerSurface = "#F9E4DD",
+            Selection = "#F9E3D4", WeChatIconSurface = "#F0F4E7", WeComIconSurface = "#EAF0F4",
+            QqIconSurface = "#E9EEF6", Shadow = "#243C190D"
+        };
+
         internal static AppTheme Current { get; private set; }
-        internal static bool IsDark => Current is AppTheme.Dark or AppTheme.Halloween or AppTheme.Christmas;
+        internal static bool IsDark => Current is AppTheme.Dark or AppTheme.Halloween or AppTheme.Christmas or AppTheme.NewYear;
         internal static bool IsHalloween => Family == ThemeFamily.Halloween;
         internal static bool IsChristmas => Family == ThemeFamily.Christmas;
         internal static bool IsSeasonal => Family != ThemeFamily.Default;
         internal static string CommandLineName => Current.ToString().ToLowerInvariant();
-        internal static string DisplayName => IsChristmas ? "圣诞节" : IsHalloween ? "万圣节" : "默认";
-
-        internal static ThemeFamily Family => FamilyOf(Preference);
-        internal static ThemeTone Tone => ToneOf(Preference);
-
-        private static ThemeFamily FamilyOf(AppThemePreference preference) => preference switch
+        // A single mapping keeps old theme.ini identities and the two independent choices in sync.
+        private sealed class ThemeSet(ThemeFamily family, string caption, AppThemePreference system, AppTheme light, AppTheme dark)
         {
-            AppThemePreference.Halloween or AppThemePreference.HalloweenLight or AppThemePreference.HalloweenSystem
-                => ThemeFamily.Halloween,
-            AppThemePreference.Christmas or AppThemePreference.ChristmasLight or AppThemePreference.ChristmasSystem
-                => ThemeFamily.Christmas,
-            _ => ThemeFamily.Default
+            internal readonly ThemeFamily Family = family;
+            internal readonly string Caption = caption;
+            internal readonly AppTheme Light = light;
+            internal readonly AppTheme Dark = dark;
+            internal readonly AppThemePreference SystemMode = system;
+            internal readonly AppThemePreference DayMode = PreferenceFor(light);
+            internal readonly AppThemePreference NightMode = PreferenceFor(dark);
+
+            internal ThemeTone ToneFor(AppThemePreference value) => value == SystemMode ? ThemeTone.System :
+                value == DayMode ? ThemeTone.Light : ThemeTone.Dark;
+        }
+
+        private static readonly ThemeSet[] Themes =
+        {
+            new(ThemeFamily.Default, "默认", AppThemePreference.System, AppTheme.Light, AppTheme.Dark),
+            new(ThemeFamily.Halloween, "万圣节", AppThemePreference.HalloweenSystem, AppTheme.HalloweenLight, AppTheme.Halloween),
+            new(ThemeFamily.Christmas, "圣诞节", AppThemePreference.ChristmasSystem, AppTheme.ChristmasLight, AppTheme.Christmas),
+            new(ThemeFamily.NewYear, "元旦", AppThemePreference.NewYearSystem, AppTheme.NewYearLight, AppTheme.NewYear)
         };
 
-        private static ThemeTone ToneOf(AppThemePreference preference) => preference switch
+        private static ThemeSet ThemeFor(AppThemePreference preference)
         {
-            AppThemePreference.System or AppThemePreference.HalloweenSystem or AppThemePreference.ChristmasSystem
-                => ThemeTone.System,
-            AppThemePreference.Light or AppThemePreference.HalloweenLight or AppThemePreference.ChristmasLight
-                => ThemeTone.Light,
-            _ => ThemeTone.Dark
-        };
+            foreach (var item in Themes)
+                if (item.SystemMode == preference || item.DayMode == preference || item.NightMode == preference) return item;
+            throw new ArgumentOutOfRangeException(nameof(preference));
+        }
 
-        internal static AppThemePreference Combine(ThemeFamily family, ThemeTone tone) => (family, tone) switch
+        internal static string DisplayName => ThemeFor(Preference).Caption;
+        internal static ThemeFamily Family => ThemeFor(Preference).Family;
+        internal static ThemeTone Tone => ThemeFor(Preference).ToneFor(Preference);
+
+        internal static AppThemePreference Combine(ThemeFamily family, ThemeTone tone)
         {
-            (ThemeFamily.Default, ThemeTone.System) => AppThemePreference.System,
-            (ThemeFamily.Default, ThemeTone.Light) => AppThemePreference.Light,
-            (ThemeFamily.Default, ThemeTone.Dark) => AppThemePreference.Dark,
-            (ThemeFamily.Halloween, ThemeTone.System) => AppThemePreference.HalloweenSystem,
-            (ThemeFamily.Halloween, ThemeTone.Light) => AppThemePreference.HalloweenLight,
-            (ThemeFamily.Halloween, ThemeTone.Dark) => AppThemePreference.Halloween,
-            (ThemeFamily.Christmas, ThemeTone.System) => AppThemePreference.ChristmasSystem,
-            (ThemeFamily.Christmas, ThemeTone.Light) => AppThemePreference.ChristmasLight,
-            (ThemeFamily.Christmas, ThemeTone.Dark) => AppThemePreference.Christmas,
-            _ => throw new ArgumentOutOfRangeException()
-        };
+            foreach (var item in Themes)
+                if (item.Family == family) return tone switch
+                {
+                    ThemeTone.System => item.SystemMode,
+                    ThemeTone.Light => item.DayMode,
+                    ThemeTone.Dark => item.NightMode,
+                    _ => throw new ArgumentOutOfRangeException(nameof(tone))
+                };
+            throw new ArgumentOutOfRangeException(nameof(family));
+        }
 
         internal static AppThemePreference Preference { get; private set; } = AppThemePreference.System;
 
@@ -297,6 +338,8 @@ namespace WechatDuokai.Presentation
 
             var colors = theme switch
             {
+                AppTheme.NewYear => NewYear,
+                AppTheme.NewYearLight => NewYearLight,
                 AppTheme.Christmas => Christmas,
                 AppTheme.ChristmasLight => ChristmasLight,
                 AppTheme.HalloweenLight => HalloweenLight,
@@ -424,18 +467,13 @@ namespace WechatDuokai.Presentation
         }
 
         private static AppTheme ResolveTheme(AppThemePreference preference) =>
-            ResolveForWindows(preference, ToneOf(preference) == ThemeTone.System && ReadWindowsTheme() == AppTheme.Dark);
+            ResolveForWindows(preference, ThemeFor(preference).SystemMode == preference && ReadWindowsTheme() == AppTheme.Dark);
 
         internal static AppTheme ResolveForWindows(AppThemePreference preference, bool windowsDark)
         {
-            var tone = ToneOf(preference);
-            bool dark = tone == ThemeTone.Dark || (tone == ThemeTone.System && windowsDark);
-            return FamilyOf(preference) switch
-            {
-                ThemeFamily.Halloween => dark ? AppTheme.Halloween : AppTheme.HalloweenLight,
-                ThemeFamily.Christmas => dark ? AppTheme.Christmas : AppTheme.ChristmasLight,
-                _ => dark ? AppTheme.Dark : AppTheme.Light
-            };
+            var item = ThemeFor(preference);
+            var tone = item.ToneFor(preference);
+            return tone == ThemeTone.Dark || (tone == ThemeTone.System && windowsDark) ? item.Dark : item.Light;
         }
 
         private static AppTheme ReadWindowsTheme()

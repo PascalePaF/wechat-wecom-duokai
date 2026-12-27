@@ -31,7 +31,7 @@ namespace WechatDuokai.Tests
                     var manager = anchor.Assembly.GetType("WechatDuokai.Presentation.ThemeManager", true);
                     var preference = anchor.Assembly.GetType("WechatDuokai.Presentation.AppThemePreference", true);
                     foreach (var name in new[] { "System", "Light", "Dark", "Halloween", "HalloweenLight",
-                        "HalloweenSystem", "ChristmasSystem", "Christmas", "ChristmasLight" })
+                        "HalloweenSystem", "ChristmasSystem", "Christmas", "ChristmasLight", "NewYearSystem", "NewYear", "NewYearLight" })
                     {
                         manager.GetMethod("SavePreferenceToDirectory", StaticInternal).Invoke(null,
                             new[] { (object)directory, Enum.Parse(preference, name) });
@@ -130,13 +130,14 @@ namespace WechatDuokai.Tests
                     try
                     {
                         ShowOffscreen(window);
-                    foreach (var theme in new[] { "Halloween", "HalloweenLight", "ChristmasLight", "Christmas",
-                        "Dark", "Light", "ChristmasLight", "Halloween", "Light" })
+                        foreach (var theme in new[] { "Halloween", "HalloweenLight", "ChristmasLight", "Christmas",
+                            "NewYear", "NewYearLight", "HalloweenLight", "Dark", "Light", "ChristmasLight", "NewYearLight", "Light" })
                         {
                             Program.BootstrapWpf(anchor, theme);
                             FlushLayout(window);
-                        var winter = theme.StartsWith("Christmas", StringComparison.Ordinal);
-                        var holiday = winter || theme.StartsWith("Halloween", StringComparison.Ordinal);
+                            var winter = theme.StartsWith("Christmas", StringComparison.Ordinal);
+                            var newYear = theme.StartsWith("NewYear", StringComparison.Ordinal);
+                            var holiday = winter || newYear || theme.StartsWith("Halloween", StringComparison.Ordinal);
                             var resources = Application.Current.Resources;
                             var logo = (Image)window.FindName(window is MainWindow ? "BrandLogo" : "HeaderLogo");
                             var scene = (FrameworkElement)window.FindName("HolidayScene");
@@ -146,6 +147,10 @@ namespace WechatDuokai.Tests
                             Assert(scene != null && !scene.IsHitTestVisible && !scene.Focusable &&
                                    scene.Visibility == (holiday ? Visibility.Visible : Visibility.Collapsed),
                                 "Seasonal scene intercepted input or leaked into another theme.");
+                            var expectedFamily = newYear ? "NewYear" : winter ? "Christmas" : holiday ? "Halloween" : "Default";
+                            var renderedFamily = scene.GetType().GetProperty("FamilyName", BindingFlags.Instance | BindingFlags.NonPublic);
+                            Assert((string)renderedFamily.GetValue(scene) == expectedFamily,
+                                "Seasonal scene was stale after switching to " + theme);
                             if (holiday)
                             {
                                 Assert(logo.Source is DrawingImage && logo.Source.IsFrozen &&
@@ -155,9 +160,10 @@ namespace WechatDuokai.Tests
                                     Assert(resources[key] is LinearGradientBrush brush && brush.IsFrozen,
                                         "Seasonal material is missing or mutable: " + key);
                                 Assert(resources["SeasonalTraceBrush"] is DrawingBrush trace && trace.IsFrozen &&
-                                   resources["HalloweenPreviewImage"] is DrawingImage &&
-                                   resources["ChristmasPreviewImage"] is DrawingImage &&
-                                   resources["DefaultPreviewImage"] is DrawingImage,
+                                       resources["HalloweenPreviewImage"] is DrawingImage &&
+                                       resources["ChristmasPreviewImage"] is DrawingImage &&
+                                       resources["NewYearPreviewImage"] is DrawingImage &&
+                                       resources["DefaultPreviewImage"] is DrawingImage,
                                     "Seasonal borders or preview cards are not using the embedded artwork.");
                                 var foreground = Program.GetLuminance(Program.GetThemeColor("AccentTextBrush"));
                                 foreach (var stop in ((LinearGradientBrush)resources["PrimaryFillBrush"]).GradientStops)
@@ -177,7 +183,7 @@ namespace WechatDuokai.Tests
                                        (double)resources["ProductLogoSize"] == 42,
                                     "Leaving a seasonal theme did not restore the original product identity and materials.");
                             }
-                        CheckNativeIcon(window, holiday, winter);
+                            CheckNativeIcon(window, holiday, winter, newYear);
                         }
                     }
                     finally { window.Close(); }
@@ -190,7 +196,7 @@ namespace WechatDuokai.Tests
         {
             try
             {
-                foreach (var theme in new[] { "Halloween", "HalloweenLight", "Christmas", "ChristmasLight" })
+                foreach (var theme in new[] { "Halloween", "HalloweenLight", "Christmas", "ChristmasLight", "NewYear", "NewYearLight" })
                 {
                     Program.BootstrapWpf(typeof(MainWindow), theme);
                     var window = new MainWindow();
@@ -215,16 +221,26 @@ namespace WechatDuokai.Tests
                             }
                             window.SetSettingsViewVisible(false);
                             FlushLayout(window);
-                            if (theme.StartsWith("Christmas", StringComparison.Ordinal))
-                        {
-                            var image = window.WinterGiftsImage;
-                            var hint = window.CountSaveHint;
-                            Assert(image.IsVisible && !image.IsHitTestVisible && image.Source != null &&
-                                image.TranslatePoint(new Point(), window.CountPanel).Y >=
-                                hint.TranslatePoint(new Point(0, hint.ActualHeight), window.CountPanel).Y,
-                                "Christmas decoration overlaps the saved-count hint.");
-                        }
-                        foreach (var name in new[] { "QQButton", "WeChatButton", "WeComButton" })
+                            var newYear = theme.StartsWith("NewYear", StringComparison.Ordinal);
+                            Assert(window.PlumSprig.IsVisible == newYear, "Plum branch visibility leaked between themes.");
+                            if (newYear)
+                            {
+                                var branch = window.PlumSprig;
+                                Assert(!branch.IsHitTestVisible && branch.Source is DrawingImage && branch.Source.IsFrozen &&
+                                    branch.TranslatePoint(new Point(0, branch.ActualHeight), window.CountPanel).Y + 3 <=
+                                    window.CountSectionHeader.TranslatePoint(new Point(), window.CountPanel).Y,
+                                    "Plum branch crowds the target heading at " + size);
+                            }
+                            if (newYear || theme.StartsWith("Christmas", StringComparison.Ordinal))
+                            {
+                                var image = window.SeasonalFooter;
+                                var hint = window.CountSaveHint;
+                                Assert(image.IsVisible && !image.IsHitTestVisible && image.Source != null &&
+                                    image.TranslatePoint(new Point(), window.CountPanel).Y >=
+                                    hint.TranslatePoint(new Point(0, hint.ActualHeight), window.CountPanel).Y,
+                                    "Seasonal decoration overlaps the saved-count hint.");
+                            }
+                            foreach (var name in new[] { "QQButton", "WeChatButton", "WeComButton" })
                             {
                                 var button = (Button)window.FindName(name);
                                 var glyph = button.Template.FindName("SeasonalActionGlyph", button) as Image;
@@ -275,7 +291,7 @@ namespace WechatDuokai.Tests
                 CheckButtonBounds(VisualTreeHelper.GetChild(root, index));
         }
 
-        private static void CheckNativeIcon(Window window, bool holiday, bool winter)
+        private static void CheckNativeIcon(Window window, bool holiday, bool winter, bool newYear)
         {
             // Read the actual HICON supplied to the native window, not just Window.Icon.
             var handle = SendMessage(new WindowInteropHelper(window).Handle, 0x007F, new IntPtr(1), IntPtr.Zero);
@@ -290,7 +306,12 @@ namespace WechatDuokai.Tests
                     {
                         var pixel = bitmap.GetPixel(x, y);
                         if (pixel.A < 32) continue;
-                        if (winter)
+                        if (newYear)
+                        {
+                            if (pixel.R >= pixel.G + 38 && pixel.G < 125) first++;
+                            if (pixel.R >= pixel.G + 14 && pixel.G >= pixel.B + 30 && pixel.G >= 125) second++;
+                        }
+                        else if (winter)
                         {
                             if (pixel.R >= pixel.G + 38 && pixel.R >= pixel.B + 36) first++;
                             if (pixel.G >= pixel.R + 20 && pixel.G >= pixel.B + 10) second++;
@@ -369,22 +390,22 @@ namespace WechatDuokai.Tests
             {
                 ShowOffscreen(window);
                 window.SetSettingsViewVisible(true, MainWindow.SettingsSection.Themes);
-                var families = new[] { window.DefaultThemeRadio, window.HalloweenThemeRadio, window.ChristmasThemeRadio };
+                var families = new[] { window.DefaultThemeRadio, window.HalloweenThemeRadio, window.ChristmasThemeRadio, window.NewYearThemeRadio };
                 var modes = new[] { window.SystemModeRadio, window.LightThemeRadio, window.DarkThemeRadio };
                 string[,] keys = { { "System", "Light", "Dark" }, { "HalloweenSystem", "HalloweenLight", "Halloween" },
-                                   { "ChristmasSystem", "ChristmasLight", "Christmas" } };
+                                   { "ChristmasSystem", "ChristmasLight", "Christmas" }, { "NewYearSystem", "NewYearLight", "NewYear" } };
                 for (var mode = 0; mode < 3; mode++)
                 {
                     modes[mode].IsChecked = true;
-                    var preview = window.ChristmasPreview.Source;
-                    for (var family = 0; family < 3; family++)
+                    var preview = window.NewYearPreview.Source;
+                    for (var family = 0; family < families.Length; family++)
                     {
                         families[family].IsChecked = true;
                         FlushLayout(window);
-                        Assert(ReferenceEquals(window.ChristmasPreview.Source, preview),
+                        Assert(ReferenceEquals(window.NewYearPreview.Source, preview),
                             "Selecting another family changed the common preview brightness.");
                         Assert(modes[mode].IsChecked == true && families[family].IsChecked == true &&
-                            window.ThemeCards.Children.Count == 3, "Family and tone are not independent.");
+                            window.ThemeCards.Children.Count == 4, "Family and tone are not independent.");
                         var saved = manager.GetMethod("LoadPreferenceFromDirectory", StaticInternal)
                             .Invoke(null, new object[] { UserPreferences.DataDirectory });
                         Assert(saved.ToString() == keys[family, mode], "Wrong theme preference saved: " + saved);
@@ -397,11 +418,11 @@ namespace WechatDuokai.Tests
                     }
                 }
                 window.LightThemeRadio.IsChecked = true;
-                var dayPreview = window.ChristmasPreview.Source;
-                Assert(window.ChristmasThemeRadio.IsChecked == true && window.ThemeLabel.Text == "圣诞节",
+                var dayPreview = window.NewYearPreview.Source;
+                Assert(window.NewYearThemeRadio.IsChecked == true && window.ThemeLabel.Text == "元旦",
                     "Tone change reset the family.");
                 window.DarkThemeRadio.IsChecked = true;
-                Assert(!ReferenceEquals(dayPreview, window.ChristmasPreview.Source), "Day/night preview is stale.");
+                Assert(!ReferenceEquals(dayPreview, window.NewYearPreview.Source), "Day/night preview is stale.");
             }
             finally
             {
@@ -412,23 +433,26 @@ namespace WechatDuokai.Tests
             }
         }
 
-        internal static void ChristmasPalette()
+        internal static void ChristmasPalette() => SeasonalPalette("Christmas");
+        internal static void NewYearPalette() => SeasonalPalette("NewYear");
+
+        private static void SeasonalPalette(string family)
         {
             try
             {
                 foreach (var anchor in new[] { typeof(MainWindow), typeof(InstallWindow), Program.LoadCleanupWindowType() })
                 {
                     var manager = anchor.Assembly.GetType("WechatDuokai.Presentation.ThemeManager", true);
-                    foreach (var name in new[] { "Christmas", "ChristmasLight" })
+                    foreach (var name in new[] { family, family + "Light" })
                     {
-                        var dark = name == "Christmas";
+                        var dark = name == family;
                         Program.BootstrapWpf(anchor, name);
                         var normalized = ApplicationUpdateService.NormalizeThemeName(name.ToUpperInvariant());
                         var parsed = manager.GetMethod("ParseForcedTheme", StaticInternal)
                             .Invoke(null, new object[] { new[] { "--theme=" + normalized } });
-                        Assert(parsed.ToString() == name && (bool)manager.GetProperty("IsChristmas", StaticInternal).GetValue(null) &&
+                        Assert(parsed.ToString() == name && manager.GetProperty("Family", StaticInternal).GetValue(null).ToString() == family &&
                                (bool)manager.GetProperty("IsDark", StaticInternal).GetValue(null) == dark,
-                            "Christmas identity was lost during handoff.");
+                            family + " identity was lost during handoff.");
                         Assert(ApplicationUpdateService.NormalizeThemeName(name + " --other") == "light",
                             "Only exact theme names are allowed.");
                         foreach (var pair in new[] { ("TextBrush", "SurfaceBrush", 7.0),
@@ -439,7 +463,7 @@ namespace WechatDuokai.Tests
                             Assert((Math.Max(a,b)+.05)/(Math.Min(a,b)+.05) >= pair.Item3, "Unreadable " + pair.Item1);
                         }
                         var toggled = manager.GetMethod("Toggle", StaticInternal).Invoke(null, new object[] { false });
-                        Assert(toggled.ToString() == (dark ? "ChristmasLight" : "Christmas"), "Toggle exited Christmas.");
+                        Assert(toggled.ToString() == (dark ? family + "Light" : family), "Toggle exited " + family);
                     }
                 }
             }
@@ -465,14 +489,14 @@ namespace WechatDuokai.Tests
                     window.UpdateLayout();
                     var panel = (FrameworkElement)window.FindName("ThemeSettingsPanel");
                     var panelBounds = new Rect(new Point(), panel.RenderSize);
-                    Assert(window.ThemeCards.Children.Count == 3, "Each family must have exactly one preview card.");
+                    Assert(window.ThemeCards.Children.Count == 4, "Each family must have exactly one preview card.");
                     foreach (var mode in new[] { window.SystemModeRadio, window.LightThemeRadio, window.DarkThemeRadio })
                     {
                         var bounds = mode.TransformToAncestor(panel).TransformBounds(new Rect(mode.RenderSize));
                         Assert(mode.IsVisible && mode.ActualWidth >= 60 && panelBounds.Contains(bounds) &&
                             !string.IsNullOrWhiteSpace(AutomationProperties.GetName(mode)), "Appearance option is clipped.");
                     }
-                    foreach (var name in new[] { "DefaultThemeRadio", "HalloweenThemeRadio", "ChristmasThemeRadio" })
+                    foreach (var name in new[] { "DefaultThemeRadio", "HalloweenThemeRadio", "ChristmasThemeRadio", "NewYearThemeRadio" })
                     {
                         var radio = (RadioButton)window.FindName(name);
                         Assert(AutomationProperties.GetName(radio).Length > 0 &&
@@ -499,7 +523,7 @@ namespace WechatDuokai.Tests
 
         internal static void ReadyToInstallLayouts()
         {
-            foreach (var theme in new[] { "Light", "Dark", "HalloweenLight", "Halloween", "ChristmasLight", "Christmas" })
+            foreach (var theme in new[] { "Light", "Dark", "HalloweenLight", "Halloween", "ChristmasLight", "Christmas", "NewYearLight", "NewYear" })
             {
                 Program.BootstrapWpf(typeof(MainWindow), theme);
                 var main = new MainWindow();

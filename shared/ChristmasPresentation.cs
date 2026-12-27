@@ -8,7 +8,7 @@ namespace WechatDuokai.Presentation
     internal static partial class SeasonalPresentation
     {
         // Each card shows the same time of day as the active window.
-        private static readonly DrawingImage[,] Previews = new DrawingImage[3, 2];
+        private static readonly DrawingImage[,] Previews = new DrawingImage[Enum.GetValues(typeof(ThemeFamily)).Length, 2];
 
         private static void ApplyPreviewResources(Application app, bool dark)
         {
@@ -18,25 +18,27 @@ namespace WechatDuokai.Presentation
 
         private static DrawingImage Preview(ThemeFamily family, bool dark) => Draw(dc =>
         {
+            var newYear = family == ThemeFamily.NewYear;
             var winter = family == ThemeFamily.Christmas;
             var autumn = family == ThemeFamily.Halloween;
             Brush Pick(string light, string night) => B(dark ? night : light);
-            var paper = winter ? Pick("#E0EFEB", "#142F31") :
+            var paper = newYear ? Pick("#FAEBD9", "#301A22") : winter ? Pick("#E0EFEB", "#142F31") :
                 autumn ? Pick("#FFF0D9", "#21172E") : Pick("#EAF1F5", "#10191C");
-            var panel = winter ? Pick("#FFFDF5", "#254041") :
+            var panel = newYear ? Pick("#FFFDF8", "#40292F") : winter ? Pick("#FFFDF5", "#254041") :
                 autumn ? Pick("#FFFCF4", "#35293E") : Pick("#FFFFFF", "#202D31");
-            var accent = winter ? Pick("#17654E", "#87C6A7") :
+            var accent = newYear ? Pick("#A02F2B", "#E6B577") : winter ? Pick("#17654E", "#87C6A7") :
                 autumn ? Pick("#A95723", "#D39560") : Pick("#138858", "#387F61");
-            var line = winter ? Pick("#90B9AD", "#72958A") :
+            var line = newYear ? Pick("#CDAB83", "#AF8070") : winter ? Pick("#90B9AD", "#72958A") :
                 autumn ? Pick("#DEB891", "#9E81AF") : Pick("#A6C4C1", "#637C80");
             void Box(Brush brush, double x, double y, double w, double h, double r) =>
                 dc.DrawRoundedRectangle(brush, null, new Rect(x, y, w, h), r, r);
 
             Box(paper, 0, 0, 208, 112, 9);
-            dc.DrawImage(winter ? ChristmasArt.Logo(dark) : autumn ? (dark ? NightLogo : DayLogo) : _classicLogo,
+            dc.DrawImage(newYear ? NewYearArt.Logo(dark) : winter ? ChristmasArt.Logo(dark) : autumn ? (dark ? NightLogo : DayLogo) : _classicLogo,
                 new Rect(8, 5, 22, 22));
             Box(line, 34, 13, 35, 5, 2.5);
-            if (winter) dc.DrawImage(ChristmasArt.Village(dark), new Rect(78, 0, 120, 30));
+            if (newYear) dc.DrawImage(NewYearArt.Landscape(dark), new Rect(72, 0, 133, 30));
+            else if (winter) dc.DrawImage(ChristmasArt.Village(dark), new Rect(78, 0, 120, 30));
             else if (autumn)
             {
                 Bat(dc, new Point(110, 16), 22, line);
@@ -59,7 +61,8 @@ namespace WechatDuokai.Presentation
             Box(line, 150, 66, 7, 2, 1);
             Box(line, 185, 66, 7, 2, 1);
             Box(line, 187.5, 63.5, 2, 7, 1);
-            if (winter) dc.DrawImage(ChristmasArt.Tree(dark), new Rect(160, 53, 22, 26));
+            if (newYear) dc.DrawImage(NewYearArt.Lantern(dark), new Rect(160, 52, 22, 28));
+            else if (winter) dc.DrawImage(ChristmasArt.Tree(dark), new Rect(160, 53, 22, 26));
             else if (autumn) dc.DrawImage((ImageSource)Application.Current.FindResource("HalloweenPumpkinImage"),
                 new Rect(161, 56, 21, 21));
             else Box(accent, 166, 60, 10, 14, 3);
@@ -121,7 +124,7 @@ namespace WechatDuokai.Presentation
                 app.Resources["RaisedCardBackgroundBrush"] = Shade("#FBFCF8", "#F0F6F1", "#234041", "#1D3335");
                 app.Resources["CountSurfaceBrush"] = Shade("#E0F0E6", "#FBFCF4", "#22473E", "#182D2B");
                 app.Resources["PrimaryFillBrush"] = Shade("#197257", "#115640", "#94CEB3", "#75B699");
-                app.Resources["WinterGifts"] = Gifts[dark ? 1 : 0];
+                app.Resources["CountArtwork"] = Gifts[dark ? 1 : 0];
                 var rim = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
                 rim.GradientStops.Add(new GradientStop(C(dark ? "#99805D" : "#C2A770"), 0));
                 rim.GradientStops.Add(new GradientStop(C(dark ? "#365955" : "#BDD9CE"), 0.32));
