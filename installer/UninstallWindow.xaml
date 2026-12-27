@@ -15,7 +15,7 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="70" />
         </Grid.RowDefinitions>
-        <theme:SeasonalScene x:Name="HolidayScene" Scene="Installer" Grid.RowSpan="3" Panel.ZIndex="20" />
+        <theme:SeasonalScene x:Name="HolidayScene" Scene="Installer" Grid.RowSpan="3" Panel.ZIndex="{DynamicResource SeasonalSceneLayer}" />
 
         <Border Padding="26,12">
             <Grid>
@@ -27,9 +27,9 @@
                 <Image x:Name="HeaderLogo" Width="{DynamicResource ProductLogoSize}" Height="{DynamicResource ProductLogoSize}" Source="{DynamicResource ProductLogoImage}" Stretch="Uniform"
                        RenderOptions.BitmapScalingMode="HighQuality" />
                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="卸载微窗助手" Style="{StaticResource WindowTitleStyle}" />
+                    <TextBlock Text="卸载微窗助手" Foreground="{DynamicResource HeaderTitleBrush}" Style="{StaticResource WindowTitleStyle}" />
                     <TextBlock Text="选择要移除的内容" Margin="0,4,0,0"
-                               Style="{StaticResource BodyStyle}" />
+                               Foreground="{DynamicResource HeaderCaptionBrush}" Style="{StaticResource BodyStyle}" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="ThemeButton" Margin="10,0,0,0" Style="{StaticResource SecondaryButtonStyle}" Height="36" Padding="13,0" Click="ThemeButton_Click"

@@ -26,9 +26,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/v1.6.1-main-dark-901x513.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/v1.6.1-main-light-901x513.png">
-    <img src="docs/assets/v1.6.1-main-light-901x513.png" width="901" alt="微窗助手 V1.6.1 主界面">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/v1.6.2-main-dark-901x513.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/v1.6.2-main-light-901x513.png">
+    <img src="docs/assets/v1.6.2-main-light-901x513.png" width="901" alt="微窗助手 V1.6.2 主界面">
   </picture>
 </p>
 
@@ -42,21 +42,21 @@
 
 ## 下载
 
-当前正式版本为 **V1.6.1**。请只从本仓库的
+当前正式版本为 **V1.6.2**。请只从本仓库的
 [GitHub Releases](https://github.com/PascalePaF/wechat-wecom-duokai/releases/latest) 下载。
 
 | 版本 | 适合谁 | 下载 |
 | --- | --- | --- |
-| 安装版（推荐） | 希望自选安装目录、创建快捷方式并使用完整卸载功能 | [下载 `wechat_duokai-setup-v1.6.1.exe`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.6.1/wechat_duokai-setup-v1.6.1.exe) |
-| 绿色免安装版 | 希望解压即用，不写入安装登记 | [下载 `wechat_duokai-portable-v1.6.1.zip`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.6.1/wechat_duokai-portable-v1.6.1.zip) |
-| 独立清理器 | 需要完整卸载，或清理本项目安装包与带标记的源码目录 | [下载 `wechat_duokai-cleanup-v1.6.1.exe`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.6.1/wechat_duokai-cleanup-v1.6.1.exe) |
+| 安装版（推荐） | 希望自选安装目录、创建快捷方式并使用完整卸载功能 | [下载 `wechat_duokai-setup-v1.6.2.exe`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.6.2/wechat_duokai-setup-v1.6.2.exe) |
+| 绿色免安装版 | 希望解压即用，不写入安装登记 | [下载 `wechat_duokai-portable-v1.6.2.zip`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.6.2/wechat_duokai-portable-v1.6.2.zip) |
+| 独立清理器 | 需要完整卸载，或清理本项目安装包与带标记的源码目录 | [下载 `wechat_duokai-cleanup-v1.6.2.exe`](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.6.2/wechat_duokai-cleanup-v1.6.2.exe) |
 
 发布核验资料：
 
-- [SHA256SUMS.txt](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.6.1/SHA256SUMS.txt)：正式附件 SHA-256 清单；
-- [SPDX 2.2 SBOM](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.6.1/manifest.spdx.json)：软件物料清单；
-- [Kaspersky 扫描记录（路径已脱敏）](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.6.1/kaspersky-scan-v1.6.1.txt)：对正式发布原件的扫描记录；
-- [V1.6.1 发布说明](https://github.com/PascalePaF/wechat-wecom-duokai/releases/tag/v1.6.1)：变化、限制和全部附件。
+- [SHA256SUMS.txt](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.6.2/SHA256SUMS.txt)：正式附件 SHA-256 清单；
+- [SPDX 2.2 SBOM](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.6.2/manifest.spdx.json)：软件物料清单；
+- [Kaspersky 扫描记录（路径已脱敏）](https://github.com/PascalePaF/wechat-wecom-duokai/releases/download/v1.6.2/kaspersky-scan-v1.6.2.txt)：对正式发布原件的扫描记录；
+- [V1.6.2 发布说明](https://github.com/PascalePaF/wechat-wecom-duokai/releases/tag/v1.6.2)：变化、限制和全部附件。
 
 > [!CAUTION]
 > 当前版本没有受公共信任的 Authenticode 代码签名，首次运行可能出现“未知发布者”、SmartScreen 或
@@ -94,34 +94,36 @@
 | 确认式一键更新 | 可选发现版本后自动下载并校验；安装仍需确认，支持验证缓存复用、独立安装进程与失败回滚 |
 | 可核验发布 | 源码标签、干净 Windows CI、哈希、SPDX SBOM、UI 回归矩阵与扫描日志公开 |
 
-## V1.6.1 春节主题 · 双鲤迎福
+## V1.6.2 春节主题 · 醒狮贺岁
 
 点击右上角的主题按钮，或打开 **设置 → 主题**。选中 **春节**，再用右上方的明暗选项调整外观。再次点击窗口右上角的按钮即可回到主界面。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/v1.6.1-themes-springfestival-901x513.png">
-  <img src="docs/assets/v1.6.1-themes-springfestival-light-901x513.png" width="901" alt="默认、万圣节、圣诞节、元旦和春节五张预览卡，明暗单独控制">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/v1.6.2-themes-springfestival-901x513.png">
+  <img src="docs/assets/v1.6.2-themes-springfestival-light-901x513.png" width="901" alt="默认、万圣节、圣诞节、元旦和春节五张预览卡，明暗单独控制">
 </picture>
 
-春节的窗顶是一对剪纸锦鲤、福字和烟花，目标窗口数面板换成带金扣的红包。点击加减按钮或直接输入数字即可调整数量。元旦原来的山水和宫灯仍可单独选择。
+醒狮旁是一条灯市，烟花在牌楼两侧绽放。把窗口拉宽，两侧会挂起成串的灯笼。右侧红包以福字封口，双鲤托起金元宝。直接输入数字或点加减按钮就能调整目标窗口数。
+
+窗口底部空闲时显示「新春大吉」。启动应用或调整设置时，这里会优先显示操作结果。图案全部内置，烟花保持静止。
 
 **主题和明暗会分别记住。** 选「跟随系统」时，春节主题会随 Windows 切换日夜。选定「夜间」再切到元旦，会保留夜间模式。升级会保留原来的选择。
 
 | 春节 · 日间 | 春节 · 夜间 |
 | --- | --- |
-| ![浅桃色、胭脂红与剪纸锦鲤](docs/assets/v1.6.1-main-springfestival-light-901x513.png) | ![靛蓝夜幕下的烟花和暗红金扣红包](docs/assets/v1.6.1-main-springfestival-901x513.png) |
+| ![朱红绸缎下的醒狮、金色烟花与双鲤](docs/assets/v1.6.2-main-springfestival-light-901x513.png) | ![深紫夜空下的灯市与福字红包](docs/assets/v1.6.2-main-springfestival-901x513.png) |
 
 | 元旦 · 日间 | 元旦 · 夜间 |
 | --- | --- |
-| ![暖白纸色、朱红初日与金线云纹](docs/assets/v1.6.1-main-newyear-light-901x513.png) | ![深绛夜色、金色灯光与飞檐](docs/assets/v1.6.1-main-newyear-901x513.png) |
+| ![暖白纸色、朱红初日与金线云纹](docs/assets/v1.6.2-main-newyear-light-901x513.png) | ![深绛夜色、金色灯光与飞檐](docs/assets/v1.6.2-main-newyear-901x513.png) |
 
 ## 如何设置托盘与自动补开
 
 打开右下角的 **设置 → 托盘与补开**。两个开关默认关闭，可以单独启用。下图演示了选中微信和企业微信后的效果。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/v1.6.1-launch-dark-901x513.png">
-  <img src="docs/assets/v1.6.1-launch-light-901x513.png" width="901" alt="微窗助手托盘常驻、启动后自动补开与桌面快捷方式设置">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/v1.6.2-launch-dark-901x513.png">
+  <img src="docs/assets/v1.6.2-launch-light-901x513.png" width="901" alt="微窗助手托盘常驻、启动后自动补开与桌面快捷方式设置">
 </picture>
 
 **想在开机后自动补齐窗口**，以目标 3 个为例，先在主界面设置数量，在「常规」开启「开机启动」，再到「托盘与补开」开启「启动后自动补开」，勾选微信和企业微信。例如启动时已有两个微信和一个企业微信，助手会补一个微信、两个企业微信，QQ 保持原状。手动关闭后要补回时，点击主界面或托盘中的补开按钮。
@@ -130,7 +132,7 @@
 
 **想在桌面快速补开微信**，在微信一行点击「创建」。以后双击「微窗助手 · 补开微信」只处理微信，即便助手已在托盘运行也能使用。点击「移除」删除该快捷方式。移动绿色版前请先移除旧链接。若另一份助手正在运行，请先退出该副本。
 
-详见[主题、启动行为和验证范围](docs/V1.6.1-全项目自查报告.md)。
+详见[主题、启动行为和验证范围](docs/V1.6.2-全项目自查报告.md)。
 
 在「设置 → 常规 → 本地诊断」查看设置文件的读写状态，点击“打开数据目录”查看当前副本的 `data` 文件夹。
 
@@ -141,43 +143,43 @@
 <details>
 <summary><strong>查看节日主题、独立主题页和大尺寸适配</strong></summary>
 
-![春节日间安装器](docs/assets/v1.6.1-installer-springfestival-light.png)
+![春节日间安装器](docs/assets/v1.6.2-installer-springfestival-light.png)
 
-![春节夜间清理器](docs/assets/v1.6.1-uninstaller-springfestival.png)
+![春节夜间清理器](docs/assets/v1.6.2-uninstaller-springfestival.png)
 
-![元旦日间安装器](docs/assets/v1.6.1-installer-newyear-light.png)
+![元旦日间安装器](docs/assets/v1.6.2-installer-newyear-light.png)
 
-![元旦夜间清理器](docs/assets/v1.6.1-uninstaller-newyear.png)
+![元旦夜间清理器](docs/assets/v1.6.2-uninstaller-newyear.png)
 
-![圣诞日间](docs/assets/v1.6.1-main-christmas-light-901x513.png)
+![圣诞日间](docs/assets/v1.6.2-main-christmas-light-901x513.png)
 
-![圣诞夜间](docs/assets/v1.6.1-main-christmas-901x513.png)
+![圣诞夜间](docs/assets/v1.6.2-main-christmas-901x513.png)
 
-![V1.6.1 圣诞日间安装器](docs/assets/v1.6.1-installer-christmas-light.png)
+![V1.6.2 圣诞日间安装器](docs/assets/v1.6.2-installer-christmas-light.png)
 
-![V1.6.1 圣诞夜间清理器](docs/assets/v1.6.1-uninstaller-christmas.png)
+![V1.6.2 圣诞夜间清理器](docs/assets/v1.6.2-uninstaller-christmas.png)
 
-![V1.6.1 万圣日间主题](docs/assets/v1.6.1-main-halloween-light-901x513.png)
+![V1.6.2 万圣日间主题](docs/assets/v1.6.2-main-halloween-light-901x513.png)
 
-![V1.6.1 万圣日间主题页](docs/assets/v1.6.1-themes-halloween-light-901x513.png)
+![V1.6.2 万圣日间主题页](docs/assets/v1.6.2-themes-halloween-light-901x513.png)
 
-![V1.6.1 万圣夜主题](docs/assets/v1.6.1-main-halloween-901x513.png)
+![V1.6.2 万圣夜主题](docs/assets/v1.6.2-main-halloween-901x513.png)
 
-![V1.6.1 独立主题页](docs/assets/v1.6.1-themes-halloween-901x513.png)
+![V1.6.2 独立主题页](docs/assets/v1.6.2-themes-halloween-901x513.png)
 
-![V1.6.1 夜间主题](docs/assets/v1.6.1-main-dark-901x513.png)
+![V1.6.2 夜间主题](docs/assets/v1.6.2-main-dark-901x513.png)
 
-![V1.6.1 设置页](docs/assets/v1.6.1-settings-light-901x513.png)
+![V1.6.2 设置页](docs/assets/v1.6.2-settings-light-901x513.png)
 
-![V1.6.1 软件介绍页](docs/assets/v1.6.1-about-light-901x513.png)
+![V1.6.2 软件介绍页](docs/assets/v1.6.2-about-light-901x513.png)
 
-![V1.6.1 1920×1080 夜间界面](docs/assets/v1.6.1-main-dark-1920x1080.png)
+![V1.6.2 1920×1080 夜间界面](docs/assets/v1.6.2-main-dark-1920x1080.png)
 
-![V1.6.1 3440×1392 超宽屏界面](docs/assets/v1.6.1-main-ultrawide-light-3440x1392.png)
+![V1.6.2 3440×1392 超宽屏界面](docs/assets/v1.6.2-main-ultrawide-light-3440x1392.png)
 
-![V1.6.1 统一主题的确认弹窗](docs/assets/v1.6.1-confirm-dark.png)
+![V1.6.2 统一主题的确认弹窗](docs/assets/v1.6.2-confirm-dark.png)
 
-![V1.6.1 统一主题的路径选择器](docs/assets/v1.6.1-picker-folder-light.png)
+![V1.6.2 统一主题的路径选择器](docs/assets/v1.6.2-picker-folder-light.png)
 
 </details>
 
@@ -185,13 +187,13 @@
 
 ### 安装版
 
-1. 运行 `wechat_duokai-setup-v1.6.1.exe`；
+1. 运行 `wechat_duokai-setup-v1.6.2.exe`；
 2. 点击“选择文件夹”，选择或新建专用安装目录；
 3. 选择是否创建桌面快捷方式，然后点击“立即安装”；
 4. 如果旧版正在运行，安装器会询问是否关闭对应目录中的助手后覆盖；
 5. 安装完成后不会自行启动，只有点击“确认并启动”才会运行。
 
-![V1.6.1 安装器](docs/assets/v1.6.1-installer-light.png)
+![V1.6.2 安装器](docs/assets/v1.6.2-installer-light.png)
 
 更新中断后请先重新打开微窗助手。程序会核对文件并继续未完成的更新。如果首次安装中断或暂存文件损坏，请重新运行安装程序，选择原目录。
 
@@ -270,17 +272,17 @@ Windows 用户的标准 `Run` 启动项。桌面补开链接由用户创建，�
 
 安全资料：
 
-- [V1.6.1 完整安全审计报告](docs/微窗助手_V1.6.1_完整安全审计报告.txt)
-- [V1.6.1 更新与安装安全验证报告](docs/V1.6.1-一键更新安全验证报告.md)
-- [V1.6.1 全项目自查报告](docs/V1.6.1-全项目自查报告.md)
-- [V1.6.1 UI 回归矩阵](docs/V1.6.1-UI回归矩阵.md)
+- [V1.6.2 完整安全审计报告](docs/微窗助手_V1.6.2_完整安全审计报告.txt)
+- [V1.6.2 更新与安装安全验证报告](docs/V1.6.2-一键更新安全验证报告.md)
+- [V1.6.2 全项目自查报告](docs/V1.6.2-全项目自查报告.md)
+- [V1.6.2 UI 回归矩阵](docs/V1.6.2-UI回归矩阵.md)
 - [源码与旧版二进制安全审计（历史）](SECURITY-AUDIT.md)
 - [旧版 EXE 硬编码路径说明](docs/旧版EXE硬编码路径说明与风险评估报告.txt)
 
 ### 在 Windows 中核对 SHA-256
 
 ```powershell
-Get-FileHash .\wechat_duokai-setup-v1.6.1.exe -Algorithm SHA256
+Get-FileHash .\wechat_duokai-setup-v1.6.2.exe -Algorithm SHA256
 ```
 
 将结果与同一 Release 中的 `SHA256SUMS.txt` 比较。文件名相同但哈希不同，不要运行。
@@ -347,7 +349,7 @@ Get-FileHash .\wechat_duokai-setup-v1.6.1.exe -Algorithm SHA256
 3. **可选清理发布包和项目源码**。这两项会删除整个目录及其子目录。只有目录标记和结构通过校验才可选，源码还需额外勾选。确认框会列出所选路径。
 4. **点击确认清理**。如果 Windows 无法安排临时清理器在重启后删除，程序会给出对应的临时目录。
 
-![V1.6.1 完整卸载器](docs/assets/v1.6.1-uninstaller-light.png)
+![V1.6.2 完整卸载器](docs/assets/v1.6.2-uninstaller-light.png)
 
 ## 兼容性与限制
 
@@ -366,10 +368,10 @@ Get-FileHash .\wechat_duokai-setup-v1.6.1.exe -Algorithm SHA256
 ```powershell
 MSBuild .\duokai.sln /restore /t:Rebuild /p:Configuration=Release
 .\tests\bin\Release\net48\WechatDuokai.Tests.exe
-PowerShell -ExecutionPolicy Bypass -File .\build-release.ps1 -Version 1.6.1
+PowerShell -ExecutionPolicy Bypass -File .\build-release.ps1 -Version 1.6.2
 ```
 
-产物位于 `artifacts\V1.6.1`。构建脚本会重新编译、执行测试、分别打包 setup/cleanup、生成绿色版、
+产物位于 `artifacts\V1.6.2`。构建脚本会重新编译、执行测试、分别打包 setup/cleanup、生成绿色版、
 发布清单、静态更新清单和 SHA-256。GitHub Actions 会在全新的 Windows Server 2022 环境重复构建，
 复核哈希并生成、验证 SPDX 2.2 SBOM。
 

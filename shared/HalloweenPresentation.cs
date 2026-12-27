@@ -51,7 +51,11 @@ namespace WechatDuokai.Presentation
                 ThemeFamily.Halloween => night ? NightIcon : DayIcon,
                 _ => _classicIcon
             };
-            app.Resources["ProductLogoSize"] = holiday ? 50d : 42d;
+            app.Resources["ProductLogoSize"] = spring ? 62d : holiday ? 50d : 42d;
+            // The street spans the full header. Keep title text and live controls in front of it.
+            app.Resources["SeasonalSceneLayer"] = spring ? -1 : 20;
+            app.Resources["HeaderTitleBrush"] = app.Resources["TextBrush"];
+            app.Resources["HeaderCaptionBrush"] = app.Resources["TextSecondaryBrush"];
             app.Resources["SeasonalIsNight"] = night;
             // The app, installer and cleanup host each compile their own ThemeFamily enum.
             // Pass a common CLR type through the WPF resource dictionary.
@@ -79,14 +83,14 @@ namespace WechatDuokai.Presentation
             };
             DrawingImage Glyph(Color color) => family switch
             {
-                ThemeFamily.SpringFestival => SpringArt.Knot(color),
+                ThemeFamily.SpringFestival => SpringStreet.ButtonLantern(color),
                 ThemeFamily.NewYear => NewYearArt.Blossom(color),
                 ThemeFamily.Christmas => ChristmasArt.Spruce(color),
                 _ => CreateGhostGlyph(color)
             };
             app.Resources["SeasonalDoneGlyph"] = Glyph(ColorOf(app, "StatusAccentBrush"));
             app.Resources["SeasonalButtonGlyph"] = Glyph(ColorOf(app, "AccentTextBrush"));
-            app.Resources["SeasonalDialogImage"] = countArtwork ? app.Resources["SeasonalHeaderImage"] :
+            app.Resources["SeasonalDialogImage"] = spring ? SpringArt.Logo(night) : countArtwork ? app.Resources["SeasonalHeaderImage"] :
                 CreateGhostGlyph(night ? C("#E7DDEB") : C("#8E70A9"));
             app.Resources["SeasonalPrimaryPadding"] = new Thickness(holiday ? 10 : 18, 0, holiday ? 10 : 18, 0);
             app.Resources["SeasonalCardThickness"] = new Thickness(holiday ? 1.25 : 1);

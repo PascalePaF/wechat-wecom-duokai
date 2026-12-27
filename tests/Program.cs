@@ -108,6 +108,7 @@ namespace WechatDuokai.Tests
                 Run("Christmas day and night retain contrast and survive installer handoff", ThemeRegressionTests.ChristmasPalette);
                 Run("New Year day and night retain contrast and survive installer handoff", ThemeRegressionTests.NewYearPalette);
                 Run("Spring Festival retains its red packet, readable labels and installer handoff", ThemeRegressionTests.SpringFestivalPalette);
+                Run("Spring Festival street yields to controls and live status messages", ThemeRegressionTests.SpringStreetAndGreeting);
                 Run("Halloween day palette remains readable and toggles within the seasonal pair", ThemeRegressionTests.HalloweenDayPalette);
                 Run("Seasonal artwork, native window icons and classic resources switch together", ThemeRegressionTests.SeasonalArtworkRoundTrip);
                 Run("Seasonal layouts keep decoration passive and button labels inside controls", ThemeRegressionTests.SeasonalLayoutMatrix);

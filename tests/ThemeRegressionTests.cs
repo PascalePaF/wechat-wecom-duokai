@@ -148,6 +148,7 @@ namespace WechatDuokai.Tests
                                    ReferenceEquals(window.Icon, resources["ProductWindowIcon"]),
                                 "Header and native window icon diverged from the active theme: " + anchor.Name + "/" + theme);
                             Assert(scene != null && !scene.IsHitTestVisible && !scene.Focusable &&
+                                   Panel.GetZIndex(scene) == (spring ? -1 : 20) &&
                                    scene.Visibility == (holiday ? Visibility.Visible : Visibility.Collapsed),
                                 "Seasonal scene intercepted input or leaked into another theme.");
                             var expectedFamily = spring ? "SpringFestival" : newYear ? "NewYear" :
@@ -198,6 +199,46 @@ namespace WechatDuokai.Tests
                                     "Red packet decoration or text colors leaked across theme changes: " + theme);
                             }
                         }
+                    }
+                    finally { window.Close(); }
+                }
+            }
+            finally { Program.BootstrapWpf(typeof(MainWindow), "Light"); }
+        }
+
+        internal static void SpringStreetAndGreeting()
+        {
+            try
+            {
+                foreach (var theme in new[] { "SpringFestivalLight", "SpringFestival" })
+                {
+                    Program.BootstrapWpf(typeof(MainWindow), theme);
+                    var window = new MainWindow();
+                    try
+                    {
+                        ShowOffscreen(window);
+                        foreach (var size in new[] { new Size(901, 513), new Size(1280, 720), new Size(3440, 1392) })
+                        {
+                            window.Width = size.Width;
+                            window.Height = size.Height;
+                            window.FooterStatus.Text = string.Empty;
+                            FlushLayout(window);
+                            var greeting = window.SpringGreeting;
+                            Assert(greeting.IsVisible && !greeting.IsHitTestVisible && greeting.ActualWidth >= 240 &&
+                                greeting.ActualWidth <= ((FrameworkElement)greeting.Parent).ActualWidth &&
+                                ReferenceEquals(window.BrandTitle.Foreground, Application.Current.Resources["HeaderTitleBrush"]),
+                                "Spring greeting or street title is missing or clipped: " + theme + "/" + size);
+                            window.FooterStatus.Text = "设置未保存";
+                            FlushLayout(window);
+                            Assert(!greeting.IsVisible && window.FooterStatus.IsVisible && window.FooterStatus.Text == "设置未保存",
+                                "Spring greeting covered an application status.");
+                        }
+                        window.FooterStatus.Text = string.Empty;
+                        Program.BootstrapWpf(typeof(MainWindow), "NewYearLight");
+                        FlushLayout(window);
+                        Assert(!window.SpringGreeting.IsVisible &&
+                            ReferenceEquals(window.BrandTitle.Foreground, Application.Current.Resources["TextBrush"]),
+                            "Spring greeting or header colors leaked into New Year.");
                     }
                     finally { window.Close(); }
                 }

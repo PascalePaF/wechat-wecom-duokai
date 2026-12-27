@@ -40,9 +40,10 @@ namespace WechatDuokai.Presentation
                 dc.DrawRoundedRectangle(brush, null, new Rect(x, y, w, h), r, r);
 
             Box(paper, 0, 0, 208, 112, 9);
+            if (spring) Box(Pick("#A51520", "#301A34"), 0, 0, 208, 39, 9);
             dc.DrawImage(LogoFor(family, dark), new Rect(8, 5, 22, 22));
-            Box(line, 34, 13, 35, 5, 2.5);
-            if (spring) dc.DrawImage(SpringArt.Header(dark), new Rect(72, 3, 133, 24));
+            Box(spring ? B("#FFE3A8") : line, 34, 13, 35, 5, 2.5);
+            if (spring) dc.DrawImage(SpringArt.Header(dark), new Rect(72, 1, 133, 30));
             else if (newYear) dc.DrawImage(NewYearArt.Landscape(dark), new Rect(72, 0, 133, 30));
             else if (winter) dc.DrawImage(ChristmasArt.Village(dark), new Rect(78, 0, 120, 30));
             else if (autumn)
@@ -68,7 +69,7 @@ namespace WechatDuokai.Presentation
             Box(line, 150, 66, 7, 2, 1);
             Box(line, 185, 66, 7, 2, 1);
             Box(line, 187.5, 63.5, 2, 7, 1);
-            if (spring) dc.DrawImage(SpringArt.Coin(dark), new Rect(160, 56, 22, 22));
+            if (spring) dc.DrawImage(SpringArt.Fu(dark), new Rect(160, 56, 22, 22));
             else if (newYear) dc.DrawImage(NewYearArt.Lantern(dark), new Rect(160, 52, 22, 28));
             else if (winter) dc.DrawImage(ChristmasArt.Tree(dark), new Rect(160, 53, 22, 26));
             else if (autumn) dc.DrawImage((ImageSource)Application.Current.FindResource("HalloweenPumpkinImage"),

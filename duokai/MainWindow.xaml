@@ -22,13 +22,13 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="68" />
         </Grid.RowDefinitions>
-        <theme:SeasonalScene x:Name="HolidayScene" Scene="Main" Grid.RowSpan="3" Panel.ZIndex="20" />
+        <theme:SeasonalScene x:Name="HolidayScene" Scene="Main" Grid.RowSpan="3" Panel.ZIndex="{DynamicResource SeasonalSceneLayer}" />
 
         <Grid Margin="26,0">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Image x:Name="BrandLogo" Width="{DynamicResource ProductLogoSize}" Height="{DynamicResource ProductLogoSize}"
                        Source="{DynamicResource ProductLogoImage}" RenderOptions.BitmapScalingMode="HighQuality" />
-                <TextBlock Text="微窗助手" FontSize="21" Margin="12,0,0,0" VerticalAlignment="Center"
+                <TextBlock x:Name="BrandTitle" Foreground="{DynamicResource HeaderTitleBrush}" Text="微窗助手" FontSize="21" Margin="12,0,0,0" VerticalAlignment="Center"
                            Style="{StaticResource WindowTitleStyle}" />
             </StackPanel>
             <Button x:Name="ThemeButton" HorizontalAlignment="Right" Style="{StaticResource SecondaryButtonStyle}"
@@ -60,6 +60,10 @@
                         </Grid.RowDefinitions>
                         <Rectangle Grid.Row="1" Fill="{DynamicResource BorderBrush}" />
                         <Rectangle Grid.Row="3" Fill="{DynamicResource BorderBrush}" />
+                            <Image Grid.Row="1" Source="{DynamicResource SpringDivider}" Visibility="{DynamicResource SpringFestivalVisibility}"
+                                   IsHitTestVisible="False" Width="72" Height="12" Margin="0,-6" />
+                            <Image Grid.Row="3" Source="{DynamicResource SpringDivider}" Visibility="{DynamicResource SpringFestivalVisibility}"
+                                   IsHitTestVisible="False" Width="72" Height="12" Margin="0,-6" />
                         <Grid x:Name="QQClientCard" Grid.Row="0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="62" /><ColumnDefinition Width="*" />
@@ -167,7 +171,7 @@
                         <Grid x:Name="CountEnvelope" Visibility="{DynamicResource SpringFestivalVisibility}"
                               Height="49" VerticalAlignment="Top" IsHitTestVisible="False">
                             <Image Source="{DynamicResource EnvelopeFlap}" Stretch="Fill" />
-                            <Image Source="{DynamicResource EnvelopeSeal}" Width="30" Height="30"
+                            <Image Source="{DynamicResource EnvelopeSeal}" Width="45" Height="45"
                                    HorizontalAlignment="Center" VerticalAlignment="Bottom" />
                         </Grid>
                         <Image x:Name="SeasonalFooter" Source="{DynamicResource CountArtwork}" Visibility="{DynamicResource CountArtworkVisibility}"
@@ -532,6 +536,26 @@
             <TextBlock x:Name="FooterStatus" Grid.Column="2" Text="" FontSize="13" Margin="12,0" TextAlignment="Center"
                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                        AutomationProperties.LiveSetting="Polite" />
+                    <Grid Grid.Column="2" IsHitTestVisible="False" Visibility="{DynamicResource SpringFestivalVisibility}">
+                        <StackPanel x:Name="SpringGreeting" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=FooterStatus}" Value="">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <Image Width="88" Height="33" Source="{DynamicResource SpringClouds}" />
+                            <TextBlock Text="新 春 大 吉" FontFamily="KaiTi, STKaiti, Microsoft YaHei UI" FontWeight="Bold"
+                                       Foreground="{DynamicResource StatusAccentBrush}" FontSize="18" Margin="10,0" VerticalAlignment="Center" />
+                            <Image Width="88" Height="33" Source="{DynamicResource SpringClouds}" RenderTransformOrigin="0.5,0.5">
+                                <Image.RenderTransform><ScaleTransform ScaleX="-1" /></Image.RenderTransform>
+                            </Image>
+                        </StackPanel>
+                    </Grid>
             <Button x:Name="SettingsButton" Grid.Column="3" Style="{StaticResource QuietButtonStyle}" Padding="10,0"
                     Foreground="{DynamicResource TextBrush}" AutomationProperties.Name="打开设置界面" Click="SettingsButton_Click">
                 <StackPanel Orientation="Horizontal">

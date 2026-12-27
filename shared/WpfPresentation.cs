@@ -199,7 +199,7 @@ namespace WechatDuokai.Presentation
 
         private static readonly ThemeColors SpringFestival = new ThemeColors
         {
-            Window = "#16182A", WindowTop = "#22203B", Surface = "#232438",
+            Window = "#191627", WindowTop = "#25192A", Surface = "#232438",
             SurfaceRaised = "#302E46", SurfaceHover = "#40374C",
             Border = "#443B50", BorderStrong = "#8D6C69",
             Text = "#F4E8D9", TextSecondary = "#D1BCC0", TextTertiary = "#B29FAF",
@@ -211,7 +211,7 @@ namespace WechatDuokai.Presentation
         };
         private static readonly ThemeColors SpringFestivalLight = new ThemeColors
         {
-            Window = "#FFF2EA", WindowTop = "#FFE3DB", Surface = "#FFFDFC",
+            Window = "#FFF5E6", WindowTop = "#FFF1DB", Surface = "#FFFDFC",
             SurfaceRaised = "#FFF5F1", SurfaceHover = "#FFE7E2",
             Border = "#F0D8CE", BorderStrong = "#CB9282",
             Text = "#431F2B", TextSecondary = "#765060", TextTertiary = "#8A6070",
