@@ -23,10 +23,12 @@ namespace WechatDuokai.Presentation
         Christmas,
         ChristmasLight,
         NewYear,
-        NewYearLight
+        NewYearLight,
+        SpringFestival,
+        SpringFestivalLight
     }
 
-    internal enum ThemeFamily { Default, Halloween, Christmas, NewYear }
+    internal enum ThemeFamily { Default, Halloween, Christmas, NewYear, SpringFestival }
     internal enum ThemeTone { System, Light, Dark }
 
     // These names are also the persisted identifiers used by earlier versions.
@@ -44,7 +46,10 @@ namespace WechatDuokai.Presentation
         ChristmasSystem,
         NewYear,
         NewYearLight,
-        NewYearSystem
+        NewYearSystem,
+        SpringFestival,
+        SpringFestivalLight,
+        SpringFestivalSystem
     }
 
     internal static class ThemeManager
@@ -192,8 +197,33 @@ namespace WechatDuokai.Presentation
             QqIconSurface = "#E9EEF6", Shadow = "#243C190D"
         };
 
+        private static readonly ThemeColors SpringFestival = new ThemeColors
+        {
+            Window = "#16182A", WindowTop = "#22203B", Surface = "#232438",
+            SurfaceRaised = "#302E46", SurfaceHover = "#40374C",
+            Border = "#443B50", BorderStrong = "#8D6C69",
+            Text = "#F4E8D9", TextSecondary = "#D1BCC0", TextTertiary = "#B29FAF",
+            Accent = "#F1AA83", AccentHover = "#F8BA92", AccentPressed = "#DF956E", AccentText = "#3C1722",
+            Green = "#A0CAB3", GreenSurface = "#2B383D", Blue = "#A3C5E5", Warning = "#F1BB7A",
+            Danger = "#A72D4A", DangerHover = "#972339", DangerSurface = "#522938",
+            Selection = "#51303B", WeChatIconSurface = "#223638", WeComIconSurface = "#253247",
+            QqIconSurface = "#28314D", Shadow = "#820C0A1A"
+        };
+        private static readonly ThemeColors SpringFestivalLight = new ThemeColors
+        {
+            Window = "#FFF2EA", WindowTop = "#FFE3DB", Surface = "#FFFDFC",
+            SurfaceRaised = "#FFF5F1", SurfaceHover = "#FFE7E2",
+            Border = "#F0D8CE", BorderStrong = "#CB9282",
+            Text = "#431F2B", TextSecondary = "#765060", TextTertiary = "#8A6070",
+            Accent = "#B31336", AccentHover = "#99142E", AccentPressed = "#85102C", AccentText = "#FFF9E9",
+            Green = "#306553", GreenSurface = "#E5F1E8", Blue = "#4B6286", Warning = "#944510",
+            Danger = "#A01336", DangerHover = "#860C2E", DangerSurface = "#FCE2E6",
+            Selection = "#FDE0DB", WeChatIconSurface = "#EFF6ED", WeComIconSurface = "#ECF2F7",
+            QqIconSurface = "#ECF0FA", Shadow = "#29A0212B"
+        };
+
         internal static AppTheme Current { get; private set; }
-        internal static bool IsDark => Current is AppTheme.Dark or AppTheme.Halloween or AppTheme.Christmas or AppTheme.NewYear;
+        internal static bool IsDark => Current == ThemeFor(Preference).Dark;
         internal static bool IsHalloween => Family == ThemeFamily.Halloween;
         internal static bool IsChristmas => Family == ThemeFamily.Christmas;
         internal static bool IsSeasonal => Family != ThemeFamily.Default;
@@ -218,7 +248,8 @@ namespace WechatDuokai.Presentation
             new(ThemeFamily.Default, "默认", AppThemePreference.System, AppTheme.Light, AppTheme.Dark),
             new(ThemeFamily.Halloween, "万圣节", AppThemePreference.HalloweenSystem, AppTheme.HalloweenLight, AppTheme.Halloween),
             new(ThemeFamily.Christmas, "圣诞节", AppThemePreference.ChristmasSystem, AppTheme.ChristmasLight, AppTheme.Christmas),
-            new(ThemeFamily.NewYear, "元旦", AppThemePreference.NewYearSystem, AppTheme.NewYearLight, AppTheme.NewYear)
+            new(ThemeFamily.NewYear, "元旦", AppThemePreference.NewYearSystem, AppTheme.NewYearLight, AppTheme.NewYear),
+            new(ThemeFamily.SpringFestival, "春节", AppThemePreference.SpringFestivalSystem, AppTheme.SpringFestivalLight, AppTheme.SpringFestival)
         };
 
         private static ThemeSet ThemeFor(AppThemePreference preference)
@@ -338,6 +369,8 @@ namespace WechatDuokai.Presentation
 
             var colors = theme switch
             {
+                AppTheme.SpringFestival => SpringFestival,
+                AppTheme.SpringFestivalLight => SpringFestivalLight,
                 AppTheme.NewYear => NewYear,
                 AppTheme.NewYearLight => NewYearLight,
                 AppTheme.Christmas => Christmas,

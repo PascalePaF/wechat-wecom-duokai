@@ -68,7 +68,7 @@ $scenarios = @(
 )
 
 $seasonal = foreach ($scenario in @($scenarios | Where-Object { $_.Theme -eq 'Halloween' })) {
-    foreach ($theme in 'HalloweenLight', 'Christmas', 'ChristmasLight', 'NewYear', 'NewYearLight') {
+    foreach ($theme in 'HalloweenLight', 'Christmas', 'ChristmasLight', 'NewYear', 'NewYearLight', 'SpringFestival', 'SpringFestivalLight') {
         $sample = $scenario.Clone()
         $sample.Theme = $theme
         $suffix = $theme.Replace('Light', '-light').ToLowerInvariant()

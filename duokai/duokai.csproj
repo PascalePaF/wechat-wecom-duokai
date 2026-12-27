@@ -35,6 +35,7 @@
     <Compile Include="..\shared\HalloweenPresentation.cs" Link="Presentation\HalloweenPresentation.cs" />
     <Compile Include="..\shared\ChristmasPresentation.cs" Link="Presentation\ChristmasPresentation.cs" />
     <Compile Include="..\shared\NewYearPresentation.cs" Link="Presentation\NewYearPresentation.cs" />
+    <Compile Include="..\shared\SpringFestivalPresentation.cs" Link="Presentation\SpringFestivalPresentation.cs" />
     <Reference Include="System.Security" />
     <Compile Include="..\shared\PayloadJournal.cs" Link="Update\PayloadJournal.cs" />
     <Compile Include="..\shared\SafeLocalFile.cs" Link="IO\SafeLocalFile.cs" />

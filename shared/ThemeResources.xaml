@@ -402,6 +402,8 @@
     </Style>
 
     <Style x:Key="StepButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+        <Setter Property="Background" Value="{DynamicResource CountStepFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CountStepRim}" />
         <Setter Property="Width" Value="42" />
         <Setter Property="Height" Value="42" />
         <Setter Property="Padding" Value="0" />

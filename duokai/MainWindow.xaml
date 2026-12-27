@@ -153,6 +153,23 @@
                                 <Image.RenderTransform><RotateTransform Angle="-19" CenterX="84" CenterY="84" /></Image.RenderTransform>
                             </Image>
                         </Grid>
+                        <Border Margin="1" CornerRadius="16" Background="{DynamicResource EnvelopePattern}"
+                                Visibility="{DynamicResource SpringFestivalVisibility}" IsHitTestVisible="False">
+                            <Border.OpacityMask>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#80FFFFFF" Offset="0" />
+                                    <GradientStop Color="Transparent" Offset="0.29" />
+                                    <GradientStop Color="Transparent" Offset="0.71" />
+                                    <GradientStop Color="#80FFFFFF" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.OpacityMask>
+                        </Border>
+                        <Grid x:Name="CountEnvelope" Visibility="{DynamicResource SpringFestivalVisibility}"
+                              Height="49" VerticalAlignment="Top" IsHitTestVisible="False">
+                            <Image Source="{DynamicResource EnvelopeFlap}" Stretch="Fill" />
+                            <Image Source="{DynamicResource EnvelopeSeal}" Width="30" Height="30"
+                                   HorizontalAlignment="Center" VerticalAlignment="Bottom" />
+                        </Grid>
                         <Image x:Name="SeasonalFooter" Source="{DynamicResource CountArtwork}" Visibility="{DynamicResource CountArtworkVisibility}"
                                IsHitTestVisible="False" VerticalAlignment="Bottom" Height="40" Margin="{DynamicResource CountArtworkMargin}"
                                    Stretch="{DynamicResource CountArtworkStretch}" />
@@ -165,9 +182,9 @@
                                 <RowDefinition Height="76" /><RowDefinition Height="30" /><RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <StackPanel HorizontalAlignment="Center">
-                                <TextBlock x:Name="CountSectionHeader" Text="目标窗口数" FontWeight="SemiBold" FontSize="17" HorizontalAlignment="Center" />
+                                <TextBlock x:Name="CountSectionHeader" Foreground="{DynamicResource CountTitleBrush}" Text="目标窗口数" FontWeight="SemiBold" FontSize="17" HorizontalAlignment="Center" />
                                 <TextBlock x:Name="CountScopeText" Text="三个应用共用" FontSize="13" Margin="0,6,0,0"
-                                           Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" />
+                                           Foreground="{DynamicResource CountSubtitleBrush}" HorizontalAlignment="Center" />
                             </StackPanel>
                             <Grid Grid.Row="2" MaxWidth="222">
                                 <Grid.ColumnDefinitions>
@@ -178,7 +195,7 @@
                                     <Path Data="M 0,0 H 14" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.5" VerticalAlignment="Center" />
                                 </Button>
                                 <TextBox x:Name="TargetCountBox" Grid.Column="1" Margin="4,0" FontFamily="Segoe UI" FontSize="55"
-                                         FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}"
+                                         FontWeight="SemiBold" Foreground="{DynamicResource CountTitleBrush}" CaretBrush="{DynamicResource CountCaretBrush}"
                                          Background="Transparent" BorderThickness="0" TextAlignment="Center" VerticalContentAlignment="Center"
                                          MaxLength="2" AutomationProperties.Name="目标窗口数量" ToolTip="输入 1 到 10，或使用上下方向键"
                                          PreviewKeyDown="TargetCountBox_PreviewKeyDown" PreviewTextInput="TargetCountBox_PreviewTextInput"
@@ -190,10 +207,15 @@
                             </Grid>
                             <Grid Grid.Row="4" Height="30">
                                 <TextBlock x:Name="CountSaveHint" Text="正在读取设置…" FontSize="13" VerticalAlignment="Center"
-                                           Foreground="{DynamicResource StatusAccentBrush}" HorizontalAlignment="Center" />
+                                           Foreground="{DynamicResource CountStatusBrush}" HorizontalAlignment="Center" />
                                 <Button x:Name="RetryCountButton" Content="未保存 · 点击重试" Visibility="Collapsed" Height="30"
-                                        Foreground="{DynamicResource WarningBrush}" Style="{StaticResource QuietButtonStyle}"
-                                        Click="RetryCountButton_Click" />
+                                    Foreground="{DynamicResource WarningBrush}" Click="RetryCountButton_Click">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource QuietButtonStyle}">
+                                        <Setter Property="Background" Value="{DynamicResource CountRetryFill}" />
+                                    </Style>
+                                </Button.Style>
+                            </Button>
                             </Grid>
                         </Grid>
                     </Grid>
@@ -400,8 +422,8 @@
                                 </RadioButton>
                             </StackPanel>
                         </Border>
-                        <UniformGrid Grid.Row="1" Rows="1" Columns="4" Margin="-4,0,-4,3" x:Name="ThemeCards">
-                            <RadioButton x:Name="DefaultThemeRadio" GroupName="ThemeFamily" Tag="Default" Margin="7,0"
+                        <UniformGrid Grid.Row="1" Rows="1" Columns="5" Margin="0,0,0,3" x:Name="ThemeCards">
+                            <RadioButton x:Name="DefaultThemeRadio" GroupName="ThemeFamily" Tag="Default" Margin="5,0"
                                          Style="{StaticResource ThemeChoiceCardStyle}" Checked="ThemePreference_Checked"
                                          AutomationProperties.Name="默认主题">
                                 <Grid>
@@ -411,7 +433,7 @@
                                     <TextBlock Grid.Row="1" Text="默认" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" />
                                 </Grid>
                             </RadioButton>
-                            <RadioButton x:Name="HalloweenThemeRadio" GroupName="ThemeFamily" Tag="Halloween" Margin="7,0"
+                            <RadioButton x:Name="HalloweenThemeRadio" GroupName="ThemeFamily" Tag="Halloween" Margin="5,0"
                                          Style="{StaticResource ThemeChoiceCardStyle}" Checked="ThemePreference_Checked"
                                          AutomationProperties.Name="万圣节主题">
                                 <Grid>
@@ -421,7 +443,7 @@
                                     <TextBlock Grid.Row="1" Text="万圣节" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" />
                                 </Grid>
                             </RadioButton>
-                            <RadioButton x:Name="ChristmasThemeRadio" GroupName="ThemeFamily" Tag="Christmas" Margin="7,0"
+                            <RadioButton x:Name="ChristmasThemeRadio" GroupName="ThemeFamily" Tag="Christmas" Margin="5,0"
                                          Style="{StaticResource ThemeChoiceCardStyle}" Checked="ThemePreference_Checked"
                                          AutomationProperties.Name="圣诞节主题">
                                 <Grid>
@@ -431,7 +453,7 @@
                                     <TextBlock Grid.Row="1" Text="圣诞节" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" />
                                 </Grid>
                             </RadioButton>
-                            <RadioButton x:Name="NewYearThemeRadio" GroupName="ThemeFamily" Tag="NewYear" Margin="7,0"
+                            <RadioButton x:Name="NewYearThemeRadio" GroupName="ThemeFamily" Tag="NewYear" Margin="5,0"
                                          Style="{StaticResource ThemeChoiceCardStyle}" Checked="ThemePreference_Checked"
                                          AutomationProperties.Name="元旦主题">
                                 <Grid>
@@ -439,6 +461,16 @@
                                     <Image x:Name="NewYearPreview" Source="{DynamicResource NewYearPreviewImage}"
                                            Stretch="Uniform" Margin="0,0,0,3" MaxHeight="160" />
                                     <TextBlock Grid.Row="1" Text="元旦" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                </Grid>
+                            </RadioButton>
+                            <RadioButton x:Name="SpringFestivalThemeRadio" GroupName="ThemeFamily" Tag="SpringFestival" Margin="5,0"
+                                         Style="{StaticResource ThemeChoiceCardStyle}" Checked="ThemePreference_Checked"
+                                         AutomationProperties.Name="春节主题">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="36" /></Grid.RowDefinitions>
+                                    <Image x:Name="SpringFestivalPreview" Source="{DynamicResource SpringFestivalPreviewImage}"
+                                           Stretch="Uniform" Margin="0,0,0,3" MaxHeight="160" />
+                                    <TextBlock Grid.Row="1" Text="春节" FontSize="14" Margin="4,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" />
                                 </Grid>
                             </RadioButton>
                         </UniformGrid>

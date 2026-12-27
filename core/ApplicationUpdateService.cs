@@ -266,6 +266,8 @@ namespace WechatDuokai.Core
 
         internal static string NormalizeThemeName(string themeName)
         {
+            if (string.Equals(themeName, "springfestivallight", StringComparison.OrdinalIgnoreCase)) return "springfestivallight";
+            if (string.Equals(themeName, "springfestival", StringComparison.OrdinalIgnoreCase)) return "springfestival";
             if (string.Equals(themeName, "newyearlight", StringComparison.OrdinalIgnoreCase)) return "newyearlight";
             if (string.Equals(themeName, "newyear", StringComparison.OrdinalIgnoreCase)) return "newyear";
             if (string.Equals(themeName, "christmaslight", StringComparison.OrdinalIgnoreCase)) return "christmaslight";

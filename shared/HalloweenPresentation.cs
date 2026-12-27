@@ -16,11 +16,23 @@ namespace WechatDuokai.Presentation
         private static readonly BitmapSource DayIcon = Rasterize(DayLogo);
         private static readonly BitmapSource NightIcon = Rasterize(NightLogo);
 
+        private static ImageSource LogoFor(ThemeFamily family, bool dark) => family switch
+        {
+            ThemeFamily.SpringFestival => SpringArt.Logo(dark),
+            ThemeFamily.NewYear => NewYearArt.Logo(dark),
+            ThemeFamily.Christmas => ChristmasArt.Logo(dark),
+            ThemeFamily.Halloween => dark ? NightLogo : DayLogo,
+            _ => _classicLogo
+        };
+
         internal static void ApplyResources(Application app)
         {
             var holiday = ThemeManager.IsSeasonal;
-            var christmas = ThemeManager.IsChristmas;
-            var newYear = ThemeManager.Family == ThemeFamily.NewYear;
+            var family = ThemeManager.Family;
+            var christmas = family == ThemeFamily.Christmas;
+            var newYear = family == ThemeFamily.NewYear;
+            var spring = family == ThemeFamily.SpringFestival;
+            var countArtwork = christmas || newYear || spring;
             var night = ThemeManager.IsDark;
             if (_classicLogo == null)
             {
@@ -30,33 +42,57 @@ namespace WechatDuokai.Presentation
                 _classicIcon = BitmapFrame.Create(new Uri("pack://application:,,,/" + assembly + ";component/Resources/AppIcon.ico"));
                 _classicIcon.Freeze();
             }
-            app.Resources["ProductLogoImage"] = newYear ? NewYearArt.Logo(night) : christmas ? ChristmasArt.Logo(night) :
-                holiday ? (night ? NightLogo : DayLogo) : _classicLogo;
-            app.Resources["ProductWindowIcon"] = newYear ? NewYearArt.Icon(night) : christmas ? ChristmasArt.Icon(night) :
-                holiday ? (night ? NightIcon : DayIcon) : _classicIcon;
+            app.Resources["ProductLogoImage"] = LogoFor(family, night);
+            app.Resources["ProductWindowIcon"] = family switch
+            {
+                ThemeFamily.SpringFestival => SpringArt.Icon(night),
+                ThemeFamily.NewYear => NewYearArt.Icon(night),
+                ThemeFamily.Christmas => ChristmasArt.Icon(night),
+                ThemeFamily.Halloween => night ? NightIcon : DayIcon,
+                _ => _classicIcon
+            };
             app.Resources["ProductLogoSize"] = holiday ? 50d : 42d;
             app.Resources["SeasonalIsNight"] = night;
             // The app, installer and cleanup host each compile their own ThemeFamily enum.
             // Pass a common CLR type through the WPF resource dictionary.
-            app.Resources["SceneFamily"] = ThemeManager.Family.ToString();
+            app.Resources["SceneFamily"] = family.ToString();
+            app.Resources["SpringFestivalVisibility"] = spring ? Visibility.Visible : Visibility.Collapsed;
             app.Resources["NewYearVisibility"] = newYear ? Visibility.Visible : Visibility.Collapsed;
-            app.Resources["CountArtworkVisibility"] = christmas || newYear ? Visibility.Visible : Visibility.Collapsed;
+            app.Resources["CountArtworkVisibility"] = countArtwork ? Visibility.Visible : Visibility.Collapsed;
             app.Resources["CountArtworkMargin"] = newYear ? new Thickness(0) : new Thickness(6, 0, 6, 4);
             app.Resources["CountArtworkStretch"] = newYear ? Stretch.Fill : Stretch.Uniform;
-            app.Resources["BrandWatermarkVisibility"] = christmas || newYear ? Visibility.Collapsed : Visibility.Visible;
+            app.Resources["BrandWatermarkVisibility"] = countArtwork ? Visibility.Collapsed : Visibility.Visible;
+            app.Resources["CountTitleBrush"] = app.Resources["TextBrush"];
+            app.Resources["CountSubtitleBrush"] = app.Resources["TextSecondaryBrush"];
+            app.Resources["CountCaretBrush"] = app.Resources["AccentBrush"];
+            app.Resources["CountStatusBrush"] = app.Resources["StatusAccentBrush"];
+            app.Resources["CountRetryFill"] = Brushes.Transparent;
+            app.Resources["CountStepFill"] = app.Resources["SurfaceBrush"];
+            app.Resources["CountStepRim"] = app.Resources["BorderBrush"];
             ApplyPreviewResources(app, night);
-            app.Resources["SeasonalHeaderImage"] = newYear ? NewYearArt.Lantern(night) :
-                christmas ? ChristmasArt.Tree(night) : app.FindResource("HalloweenPumpkinImage");
-            DrawingImage Glyph(Color color) => newYear ? NewYearArt.Blossom(color) :
-                christmas ? ChristmasArt.Spruce(color) : CreateGhostGlyph(color);
+            app.Resources["SeasonalHeaderImage"] = family switch
+            {
+                ThemeFamily.SpringFestival => SpringArt.Fu(night),
+                ThemeFamily.NewYear => NewYearArt.Lantern(night),
+                ThemeFamily.Christmas => ChristmasArt.Tree(night),
+                _ => app.FindResource("HalloweenPumpkinImage")
+            };
+            DrawingImage Glyph(Color color) => family switch
+            {
+                ThemeFamily.SpringFestival => SpringArt.Knot(color),
+                ThemeFamily.NewYear => NewYearArt.Blossom(color),
+                ThemeFamily.Christmas => ChristmasArt.Spruce(color),
+                _ => CreateGhostGlyph(color)
+            };
             app.Resources["SeasonalDoneGlyph"] = Glyph(ColorOf(app, "StatusAccentBrush"));
             app.Resources["SeasonalButtonGlyph"] = Glyph(ColorOf(app, "AccentTextBrush"));
-            app.Resources["SeasonalDialogImage"] = newYear || christmas ? app.Resources["SeasonalHeaderImage"] :
+            app.Resources["SeasonalDialogImage"] = countArtwork ? app.Resources["SeasonalHeaderImage"] :
                 CreateGhostGlyph(night ? C("#E7DDEB") : C("#8E70A9"));
             app.Resources["SeasonalPrimaryPadding"] = new Thickness(holiday ? 10 : 18, 0, holiday ? 10 : 18, 0);
             app.Resources["SeasonalCardThickness"] = new Thickness(holiday ? 1.25 : 1);
             app.Resources["SeasonalIconThickness"] = new Thickness(holiday ? 1 : 0);
-            app.Resources["SeasonalIconBorderBrush"] = newYear ? B(night ? "#775048" : "#E3C7A5") :
+            app.Resources["SeasonalIconBorderBrush"] = spring ? B(night ? "#634358" : "#EBD1BD") :
+                newYear ? B(night ? "#775048" : "#E3C7A5") :
                 christmas ? B(night ? "#496962" : "#BFD9CF") :
                 holiday ? B(night ? "#776080" : "#D8B797") : Brushes.Transparent;
             app.Resources["SeasonalControlRadius"] = new CornerRadius(holiday ? 12 : 10);
@@ -74,6 +110,11 @@ namespace WechatDuokai.Presentation
                 return;
             }
 
+            if (spring)
+            {
+                SpringArt.Apply(app, night);
+                return;
+            }
             if (newYear)
             {
                 NewYearArt.Apply(app, night);
@@ -215,6 +256,12 @@ namespace WechatDuokai.Presentation
             var width = ActualWidth; var height = ActualHeight;
             if (width < 100 || height < 100) return;
             dc.PushClip(new RectangleGeometry(new Rect(RenderSize)));
+            if (FamilyName == nameof(ThemeFamily.SpringFestival))
+            {
+                SeasonalPresentation.DrawSpringScene(dc, Scene, width, height, IsNight);
+                dc.Pop();
+                return;
+            }
             if (FamilyName == nameof(ThemeFamily.NewYear))
             {
                 SeasonalPresentation.DrawNewYearScene(dc, Scene, width, height, IsNight);

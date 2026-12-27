@@ -18,26 +18,32 @@ namespace WechatDuokai.Presentation
 
         private static DrawingImage Preview(ThemeFamily family, bool dark) => Draw(dc =>
         {
-            var newYear = family == ThemeFamily.NewYear;
+            var spring = family == ThemeFamily.SpringFestival;
             var winter = family == ThemeFamily.Christmas;
             var autumn = family == ThemeFamily.Halloween;
+            var newYear = family == ThemeFamily.NewYear;
             Brush Pick(string light, string night) => B(dark ? night : light);
-            var paper = newYear ? Pick("#FAEBD9", "#301A22") : winter ? Pick("#E0EFEB", "#142F31") :
-                autumn ? Pick("#FFF0D9", "#21172E") : Pick("#EAF1F5", "#10191C");
-            var panel = newYear ? Pick("#FFFDF8", "#40292F") : winter ? Pick("#FFFDF5", "#254041") :
-                autumn ? Pick("#FFFCF4", "#35293E") : Pick("#FFFFFF", "#202D31");
-            var accent = newYear ? Pick("#A02F2B", "#E6B577") : winter ? Pick("#17654E", "#87C6A7") :
-                autumn ? Pick("#A95723", "#D39560") : Pick("#138858", "#387F61");
-            var line = newYear ? Pick("#CDAB83", "#AF8070") : winter ? Pick("#90B9AD", "#72958A") :
-                autumn ? Pick("#DEB891", "#9E81AF") : Pick("#A6C4C1", "#637C80");
+            var (paper, panel, accent, line) = family switch
+            {
+                ThemeFamily.SpringFestival => (Pick("#FFE2D9", "#1F1F3B"), Pick("#FFFDFC", "#2B2B43"),
+                    Pick("#B31336", "#F1AA83"), Pick("#D39A85", "#AB7F89")),
+                ThemeFamily.NewYear => (Pick("#FAEBD9", "#301A22"), Pick("#FFFDF8", "#40292F"),
+                    Pick("#A02F2B", "#E6B577"), Pick("#CDAB83", "#AF8070")),
+                ThemeFamily.Christmas => (Pick("#E0EFEB", "#142F31"), Pick("#FFFDF5", "#254041"),
+                    Pick("#17654E", "#87C6A7"), Pick("#90B9AD", "#72958A")),
+                ThemeFamily.Halloween => (Pick("#FFF0D9", "#21172E"), Pick("#FFFCF4", "#35293E"),
+                    Pick("#A95723", "#D39560"), Pick("#DEB891", "#9E81AF")),
+                _ => (Pick("#EAF1F5", "#10191C"), Pick("#FFFFFF", "#202D31"),
+                    Pick("#138858", "#387F61"), Pick("#A6C4C1", "#637C80"))
+            };
             void Box(Brush brush, double x, double y, double w, double h, double r) =>
                 dc.DrawRoundedRectangle(brush, null, new Rect(x, y, w, h), r, r);
 
             Box(paper, 0, 0, 208, 112, 9);
-            dc.DrawImage(newYear ? NewYearArt.Logo(dark) : winter ? ChristmasArt.Logo(dark) : autumn ? (dark ? NightLogo : DayLogo) : _classicLogo,
-                new Rect(8, 5, 22, 22));
+            dc.DrawImage(LogoFor(family, dark), new Rect(8, 5, 22, 22));
             Box(line, 34, 13, 35, 5, 2.5);
-            if (newYear) dc.DrawImage(NewYearArt.Landscape(dark), new Rect(72, 0, 133, 30));
+            if (spring) dc.DrawImage(SpringArt.Header(dark), new Rect(72, 3, 133, 24));
+            else if (newYear) dc.DrawImage(NewYearArt.Landscape(dark), new Rect(72, 0, 133, 30));
             else if (winter) dc.DrawImage(ChristmasArt.Village(dark), new Rect(78, 0, 120, 30));
             else if (autumn)
             {
@@ -48,7 +54,7 @@ namespace WechatDuokai.Presentation
             }
             else Box(panel, 167, 10, 30, 11, 5);
             Box(panel, 8, 31, 128, 73, 6);
-            Box(panel, 142, 31, 58, 73, 6);
+            Box(spring ? Pick("#B8223A", "#73223A") : panel, 142, 31, 58, 73, 6);
             for (var i = 0; i < 3; i++)
             {
                 var y = 40 + 23 * i;
@@ -57,11 +63,13 @@ namespace WechatDuokai.Presentation
                 Box(paper, 32, y + 7, 38, 3, 1.5);
                 Box(accent, 93, y - 1, 34, 13, 5);
             }
+            if (spring) line = Pick("#FDD18D", "#E9AF82");
             Box(line, 158, 43, 26, 4, 2);
             Box(line, 150, 66, 7, 2, 1);
             Box(line, 185, 66, 7, 2, 1);
             Box(line, 187.5, 63.5, 2, 7, 1);
-            if (newYear) dc.DrawImage(NewYearArt.Lantern(dark), new Rect(160, 52, 22, 28));
+            if (spring) dc.DrawImage(SpringArt.Coin(dark), new Rect(160, 56, 22, 22));
+            else if (newYear) dc.DrawImage(NewYearArt.Lantern(dark), new Rect(160, 52, 22, 28));
             else if (winter) dc.DrawImage(ChristmasArt.Tree(dark), new Rect(160, 53, 22, 26));
             else if (autumn) dc.DrawImage((ImageSource)Application.Current.FindResource("HalloweenPumpkinImage"),
                 new Rect(161, 56, 21, 21));
